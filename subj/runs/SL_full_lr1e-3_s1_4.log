@@ -1,0 +1,4 @@
+init: <All keys matched successfully> grown from 0
+step 0 loss 3.8703 t 0.3
+step 374 loss 3.9351 t 16.7
+RESULT SL_full_lr1e-3_s1_4 {"loss_nat": 4.3422, "loss_spliced": 4.4219, "loss_sp_near": 4.5977, "loss_sp_far": 4.3166, "L1_nmi": null, "L3_nmi": null, "L3_matched_acc": null, "removal_own": null, "removal_other": null, "removal_specificity": null, "swap_other_minus_own": null, "train_secs": 16.7}

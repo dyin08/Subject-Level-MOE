@@ -1,0 +1,9 @@
+init: <All keys matched successfully>
+step 0 loss 4.2362 t 1.0
+step 500 loss 4.1476 t 101.2
+step 1000 loss 3.8601 t 172.3
+step 1500 loss 3.7879 t 235.7
+step 2000 loss 3.8859 t 294.9
+step 2500 loss 3.9764 t 357.0
+step 2999 loss 3.8675 t 426.4
+RESULT CE_law {"loss_nat": 4.8796, "loss_spliced": 5.1027, "loss_sp_near": 5.3095, "loss_sp_far": 4.9568, "L1_nmi": 0.0079, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.142, "removal_other": 0.1136, "removal_specificity": 1.2914, "swap_other_minus_own": 0.1015, "train_secs": 426.4}

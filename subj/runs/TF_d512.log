@@ -1,0 +1,9 @@
+init: <All keys matched successfully> grown from 0
+step 0 loss 3.4653 t 0.3
+step 500 loss 3.355 t 80.8
+step 1000 loss 3.7571 t 160.7
+step 1500 loss 3.3713 t 250.3
+step 2000 loss 3.4596 t 340.2
+step 2500 loss 3.4961 t 430.8
+step 2999 loss 3.5433 t 522.7
+RESULT TF_d512 {"loss_nat": 3.3816, "loss_spliced": 3.6074, "loss_sp_near": 3.9171, "loss_sp_far": 3.4784, "L1_nmi": null, "L3_nmi": null, "L3_matched_acc": null, "removal_own": null, "removal_other": null, "removal_specificity": null, "swap_other_minus_own": null, "train_secs": 522.7}

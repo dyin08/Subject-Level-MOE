@@ -1,0 +1,9 @@
+init: <All keys matched successfully> grown from 0
+step 0 loss 3.3854 t 0.4
+step 500 loss 3.6253 t 127.4
+step 1000 loss 3.5224 t 260.5
+step 1500 loss 3.3643 t 388.7
+step 2000 loss 3.5264 t 519.7
+step 2500 loss 3.2798 t 894.1
+step 2999 loss 3.3714 t 3351.6
+RESULT TF1_d2048 {"loss_nat": 3.2731, "loss_spliced": 3.4917, "loss_sp_near": 3.8046, "loss_sp_far": 3.3554, "L1_nmi": null, "L3_nmi": null, "L3_matched_acc": null, "removal_own": null, "removal_other": null, "removal_specificity": null, "swap_other_minus_own": null, "train_secs": 3351.6}

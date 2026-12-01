@@ -1,0 +1,5 @@
+init: <All keys matched successfully> grown from 0
+TRAINONLY  FFSLICE 96 trainable 49344 of 904448
+step 0 loss 3.699 t 0.2
+step 374 loss 3.6287 t 12.9
+RESULT SL_s96_lr1e-3_s1_0 {"loss_nat": 4.154, "loss_spliced": 4.2557, "loss_sp_near": 4.4103, "loss_sp_far": 4.1784, "L1_nmi": null, "L3_nmi": null, "L3_matched_acc": null, "removal_own": null, "removal_other": null, "removal_specificity": null, "swap_other_minus_own": null, "train_secs": 12.9}

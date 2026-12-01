@@ -1,0 +1,14 @@
+{"dev": "cpu", "batch": 1, "arm": "dense 384 (= subject model)", "us_per_token": 9.39}
+{"dev": "cpu", "batch": 1, "arm": "dense 768", "us_per_token": 9.92}
+{"dev": "cpu", "batch": 1, "arm": "dense 3072", "us_per_token": 26.12}
+{"dev": "cpu", "batch": 1, "arm": "MoE 8 dispatch", "us_per_token": 16.19}
+{"dev": "cpu", "batch": 1, "arm": "MoE 8 gather", "us_per_token": 63.09}
+{"dev": "cpu", "batch": 1, "arm": "MoE 88 dispatch", "us_per_token": 49.15}
+{"dev": "cpu", "batch": 1, "arm": "MoE 88 gather", "us_per_token": 101.18}
+{"dev": "cpu", "batch": 16, "arm": "dense 384 (= subject model)", "us_per_token": 8.21}
+{"dev": "cpu", "batch": 16, "arm": "dense 768", "us_per_token": 9.7}
+{"dev": "cpu", "batch": 16, "arm": "dense 3072", "us_per_token": 19.01}
+{"dev": "cpu", "batch": 16, "arm": "MoE 8 dispatch", "us_per_token": 9.51}
+{"dev": "cpu", "batch": 16, "arm": "MoE 8 gather", "us_per_token": 90.16}
+{"dev": "cpu", "batch": 16, "arm": "MoE 88 dispatch", "us_per_token": 14.63}
+{"dev": "cpu", "batch": 16, "arm": "MoE 88 gather", "us_per_token": 97.85}

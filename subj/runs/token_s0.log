@@ -1,0 +1,8 @@
+step 0 loss 8.3869 t 2.8
+step 500 loss 5.2245 t 199.0
+step 1000 loss 4.8446 t 432.5
+step 1500 loss 4.2345 t 662.7
+step 2000 loss 4.1476 t 887.9
+step 2500 loss 4.057 t 1139.6
+step 2999 loss 4.1078 t 1388.3
+RESULT token_s0 {"loss_nat": 3.9316, "loss_spliced": 4.1196, "loss_sp_near": 4.3965, "loss_sp_far": 4.0186, "L1_nmi": 0.0161, "L3_nmi": 0.0229, "L3_matched_acc": 0.1667, "removal_own": 0.2176, "removal_other": 0.1423, "removal_specificity": 1.487, "swap_other_minus_own": 0.1278, "train_secs": 1388.3}

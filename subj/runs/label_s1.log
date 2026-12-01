@@ -1,0 +1,21 @@
+step 0 loss 8.3663 t 1.0
+step 500 loss 5.4636 t 323.5
+step 1000 loss 5.0166 t 664.3
+step 1500 loss 4.5865 t 986.2
+step 2000 loss 4.6142 t 1339.9
+step 2500 loss 4.263 t 1716.0
+step 2999 loss 4.2713 t 2096.7
+/Users/davinyin1/Library/Application Support/Claude/scratch-workspaces/72109c77-b6ef-43be-83de-8128b689e477/06f88a99-9105-4941-a8cf-87e6b02aff65/scratch-2026-11-07-3fdc42/subj/subj_moe.py:510: RuntimeWarning: Mean of empty slice.
+  out[k] = float(v.mean()); out[k + "_se"] = float(v.std(ddof=1) / np.sqrt(len(v))); out[k + "_pos"] = float((v > 0).mean())
+/opt/anaconda3/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/opt/anaconda3/lib/python3.12/site-packages/numpy/core/_methods.py:206: RuntimeWarning: Degrees of freedom <= 0 for slice
+  ret = _var(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+/opt/anaconda3/lib/python3.12/site-packages/numpy/core/_methods.py:163: RuntimeWarning: invalid value encountered in divide
+  arrmean = um.true_divide(arrmean, div, out=arrmean,
+/opt/anaconda3/lib/python3.12/site-packages/numpy/core/_methods.py:198: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/opt/anaconda3/lib/python3.12/site-packages/numpy/core/fromnumeric.py:3504: RuntimeWarning: Mean of empty slice.
+  return _methods._mean(a, axis=axis, dtype=dtype,
+XM label_s1 {"ordinary": NaN, "ordinary_se": NaN, "ordinary_pos": NaN, "routed": NaN, "routed_se": NaN, "routed_pos": NaN, "matched": NaN, "matched_se": NaN, "matched_pos": NaN, "share": NaN, "coverage": NaN}
+RESULT label_s1 {"loss_nat": 4.2029, "loss_spliced": 4.313, "loss_sp_near": 4.4282, "loss_sp_far": 4.2798, "L1_nmi": 1.0, "L3_nmi": 1.0, "L3_matched_acc": 1.0, "removal_own": 0.5768, "removal_other": 0.0, "removal_specificity": 576.8386, "swap_other_minus_own": 0.6659, "train_secs": 2096.7}

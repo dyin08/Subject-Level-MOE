@@ -1,0 +1,11 @@
+step 0 loss 8.3506 t 24.2
+/Users/davinyin1/Library/Application Support/Claude/scratch-workspaces/72109c77-b6ef-43be-83de-8128b689e477/06f88a99-9105-4941-a8cf-87e6b02aff65/scratch-2026-11-07-3fdc42/subj/subj_moe.py:549: UserWarning: The operator 'aten::linalg_svd' is not currently supported on the MPS backend and will fall back to run on the CPU. This may have performance implications. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/mps/MPSFallback.mm:34.)
+  v = torch.linalg.svd(Gc, full_matrices=False)[2][0]           # main direction tokens disagree along
+step 500 loss 5.679 t 160.3
+step 1000 loss 5.4134 t 365.5
+step 1500 loss 4.9317 t 564.8
+step 2000 loss 5.0563 t 773.1
+step 2500 loss 4.8442 t 1307.5
+step 3000 loss 4.6301 t 1662.3
+step 3500 loss 4.4224 t 1992.7
+step 4000 loss 4.4009 t 2367.0

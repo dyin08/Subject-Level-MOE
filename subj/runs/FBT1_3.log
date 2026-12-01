@@ -1,0 +1,4 @@
+init: <All keys matched successfully>
+step 0 loss 3.3386 t 0.9
+step 374 loss 2.9507 t 172.4
+RESULT FBT1_3 {"loss_nat": 3.4179, "loss_spliced": 3.7163, "loss_sp_near": 4.1969, "loss_sp_far": 3.4987, "L1_nmi": 0.0073, "L3_nmi": 0.0354, "L3_matched_acc": 0.1741, "removal_own": 0.1912, "removal_other": 0.1456, "removal_specificity": 1.387, "swap_other_minus_own": 0.0904, "train_secs": 172.4}

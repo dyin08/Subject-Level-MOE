@@ -1,0 +1,24 @@
+init: <All keys matched successfully> grown from 0
+TRAINONLY emb FFSLICE 0 trainable 786432 of 1763904
+step 0 loss 3.1914 t 1.5
+step 500 loss 3.0231 t 59.3
+step 1000 loss 3.3281 t 117.2
+step 1500 loss 3.5594 t 179.0
+step 2000 loss 3.4066 t 240.6
+step 2500 loss 3.3329 t 302.5
+step 3000 loss 3.3709 t 356.8
+step 3500 loss 3.1873 t 409.1
+step 4000 loss 3.0919 t 469.8
+step 4500 loss 3.0349 t 530.2
+step 5000 loss 3.2109 t 594.7
+step 5500 loss 2.9842 t 658.1
+step 6000 loss 3.2685 t 743.4
+step 6500 loss 3.334 t 812.1
+step 7000 loss 3.2599 t 889.7
+step 7500 loss 3.1057 t 966.1
+step 8000 loss 3.1339 t 1038.7
+step 8500 loss 3.0916 t 1111.8
+step 9000 loss 3.1558 t 1180.8
+step 9500 loss 3.2599 t 1247.4
+step 9749 loss 3.1755 t 1273.9
+RESULT CAPMID_emb3_1e-3 {"loss_nat": 3.8768, "loss_spliced": 4.073, "loss_sp_near": 4.4187, "loss_sp_far": 3.872, "L1_nmi": null, "L3_nmi": null, "L3_matched_acc": null, "removal_own": null, "removal_other": null, "removal_specificity": null, "swap_other_minus_own": null, "train_secs": 1273.9}

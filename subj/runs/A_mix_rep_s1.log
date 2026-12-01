@@ -1,0 +1,6 @@
+init: <All keys matched successfully> grown from 88
+step 0 loss 4.3934 t 0.5
+step 500 loss 4.3833 t 94.2
+step 1000 loss 4.0001 t 187.6
+step 1499 loss 4.225 t 280.2
+RESULT A_mix_rep_s1 {"loss_nat": 4.0048, "loss_spliced": 4.1116, "loss_sp_near": 4.2884, "loss_sp_far": 4.0115, "L1_nmi": 0.2102, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.0406, "removal_other": 0.0034, "removal_specificity": 31.4137, "swap_other_minus_own": 0.1283, "train_secs": 280.2}

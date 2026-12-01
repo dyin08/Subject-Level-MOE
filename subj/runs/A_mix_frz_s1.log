@@ -1,0 +1,7 @@
+init: <All keys matched successfully> grown from 88
+FREEZE_OLD: training only rows >= 88 of ['blocks.0.ff.w1', 'blocks.0.ff.w2', 'blocks.0.ff.router.weight', 'blocks.1.ff.w1', 'blocks.1.ff.w2', 'blocks.1.ff.router.weight', 'clemb.weight']
+step 0 loss 5.2795 t 0.4
+step 500 loss 4.6697 t 93.2
+step 1000 loss 4.6148 t 184.7
+step 1499 loss 4.6143 t 276.2
+RESULT A_mix_frz_s1 {"loss_nat": 4.0328, "loss_spliced": 4.1297, "loss_sp_near": 4.2987, "loss_sp_far": 4.0409, "L1_nmi": 0.1959, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.0402, "removal_other": 0.008, "removal_specificity": 20.4987, "swap_other_minus_own": 0.1149, "train_secs": 276.2}

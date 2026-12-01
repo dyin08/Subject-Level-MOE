@@ -1,0 +1,311 @@
+"""Subject-expert MoE on Stack Exchange text: does chunk routing produce genuine subject experts?
+
+FFN variants (--ffn):
+  dense               : plain FFN (hidden --hid)
+  moe                 : E experts, top-1, router mode --route:
+      token           : per-token routing
+      chunk           : fixed chunks of --chunk tokens; chunk k routed by mean hidden state of chunk k-1
+                        (chunk 0: its first token)  [causal]
+      label           : oracle, expert = true subject of the token (needs E == #subjects)  [upper bound]
+  --delta_rank r>0    : experts = shared base FFN + per-expert rank-r deltas (else independent experts)
+  --nudge w           : extra router loss: cross-entropy of router logits vs subject label (E == #subjects)
+
+Training data: mix of 'natural' windows (one subject) and 'spliced' sequences (segments from different subjects).
+Evaluation (written to --out, routes to --routes):
+  per-subject loss, spliced loss near/far from switches, routing purity (NMI, matched accuracy, purity),
+  removal test (ban each subject's matched expert in every layer), swap test (force subject s text through
+  subject s' experts).
+"""
+import argparse, json, math, os, time
+import numpy as np, torch, torch.nn as nn, torch.nn.functional as F
+from scipy.optimize import linear_sum_assignment
+
+p = argparse.ArgumentParser()
+p.add_argument("--ffn", default="moe")
+p.add_argument("--route", default="token")
+p.add_argument("--chunk", type=int, default=64)
+p.add_argument("--experts", type=int, default=8)
+p.add_argument("--delta_rank", type=int, default=0)
+p.add_argument("--nudge", type=float, default=0.0)
+p.add_argument("--aux", type=float, default=0.01)
+p.add_argument("--d", type=int, default=256)
+p.add_argument("--hid", type=int, default=512)
+p.add_argument("--layers", type=int, default=4)
+p.add_argument("--heads", type=int, default=4)
+p.add_argument("--T", type=int, default=256)
+p.add_argument("--bs", type=int, default=32)
+p.add_argument("--steps", type=int, default=4000)
+p.add_argument("--lr", type=float, default=1e-3)
+p.add_argument("--spliced_frac", type=float, default=0.5)
+p.add_argument("--seg_mean", type=float, default=96)
+p.add_argument("--subjects", default="math,physics,biology,chemistry,cs,law,history,cooking")
+p.add_argument("--seed", type=int, default=0)
+p.add_argument("--eval_seqs", type=int, default=32)
+p.add_argument("--tag", default="")
+p.add_argument("--out", default="runs/results.jsonl")
+p.add_argument("--routes", default="")
+p.add_argument("--save", default="")
+args = p.parse_args()
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, "data")
+dev = os.environ.get("DEV") or ("mps" if torch.backends.mps.is_available() else "cpu")
+torch.manual_seed(args.seed)
+meta = json.load(open(os.path.join(DATA, "meta.json")))
+SUBJ = args.subjects.split(",")
+S, V, T = len(SUBJ), meta["vocab"], args.T
+load = lambda s, split: np.load(os.path.join(DATA, f"{s}_{split}.npy")).astype(np.int64)
+TRAIN = [load(s, "train") for s in SUBJ]
+VAL = [load(s, "val") for s in SUBJ]
+if args.route == "label" or args.nudge > 0:
+    assert args.experts == S, "label routing / nudge need one expert per subject"
+
+
+# ---------------- data ----------------
+def natural(n, rng, streams):
+    x = np.zeros((n, T + 1), np.int64); y = np.zeros((n, T + 1), np.int64)
+    for i in range(n):
+        s = rng.integers(S); st = streams[s]; o = rng.integers(len(st) - T - 1)
+        x[i] = st[o:o + T + 1]; y[i] = s
+    return x, y
+
+
+def spliced(n, rng, streams):
+    x = np.zeros((n, T + 1), np.int64); y = np.zeros((n, T + 1), np.int64)
+    for i in range(n):
+        t, prev = 0, -1
+        while t < T + 1:
+            s = rng.integers(S - 1); s = s + (s >= prev) if prev >= 0 else rng.integers(S)
+            L = min(T + 1 - t, max(16, int(rng.geometric(1 / args.seg_mean))))
+            st = streams[s]; o = rng.integers(len(st) - L)
+            x[i, t:t + L] = st[o:o + L]; y[i, t:t + L] = s; t += L; prev = s
+    return x, y
+
+
+def batch(n, rng, streams=TRAIN):
+    k = int(round(n * args.spliced_frac))
+    xs, ys = zip(natural(n - k, rng, streams), spliced(k, rng, streams))
+    return np.concatenate(xs), np.concatenate(ys)
+
+
+# ---------------- model ----------------
+class MoE(nn.Module):
+    def __init__(s):
+        super().__init__()
+        E, d, h, r = args.experts, args.d, args.hid, args.delta_rank
+        if r > 0:
+            s.w1s = nn.Parameter(torch.randn(d, h) / math.sqrt(d)); s.w2s = nn.Parameter(torch.randn(h, d) / math.sqrt(h))
+            s.a1 = nn.Parameter(torch.randn(E, d, r) / math.sqrt(d)); s.b1 = nn.Parameter(torch.randn(E, r, h) * 0.5 / math.sqrt(r))
+            s.a2 = nn.Parameter(torch.randn(E, h, r) / math.sqrt(h)); s.b2 = nn.Parameter(torch.randn(E, r, d) * 0.5 / math.sqrt(r))
+        else:
+            s.w1 = nn.Parameter(torch.randn(E, d, h) / math.sqrt(d)); s.w2 = nn.Parameter(torch.randn(E, h, d) / math.sqrt(h))
+        s.router = nn.Linear(d, E, bias=False)
+        s.force = None   # LongTensor [B,T] of expert ids to use instead of the router's choice
+        s.ban = None     # list of expert ids the router may not pick
+
+    def experts(s, buf):  # buf [E, n, d] -> [E, n, d], each slice through its own expert
+        if args.delta_rank > 0:
+            z = F.gelu(buf @ s.w1s + torch.bmm(torch.bmm(buf, s.a1), s.b1))
+            return z @ s.w2s + torch.bmm(torch.bmm(z, s.a2), s.b2)
+        return torch.bmm(F.gelu(torch.bmm(buf, s.w1)), s.w2)
+
+    def route_input(s, h):
+        if args.route != "chunk":
+            return h
+        B, Tn, d = h.shape; C = args.chunk; nc = Tn // C
+        hc = h.view(B, nc, C, d)
+        rep = torch.cat([hc[:, :1, 0], hc.mean(2)[:, :-1]], 1)
+        return rep.unsqueeze(2).expand(B, nc, C, d).reshape(B, Tn, d)
+
+    def forward(s, h, labels):
+        logits = s.router(s.route_input(h))
+        if s.ban is not None:
+            logits = logits.clone(); logits[..., s.ban] = float("-inf")
+        probs = logits.softmax(-1)
+        if s.force is not None:
+            idx = s.force
+        elif args.route == "label":
+            idx = labels
+            if s.ban is not None:  # removed subject's tokens fall back to the next expert
+                for b in s.ban:
+                    idx = torch.where(idx == b, (idx + 1) % args.experts, idx)
+        else:
+            idx = probs.argmax(-1)
+        gate = torch.ones_like(idx, dtype=h.dtype)[..., None] if args.route == "label" else probs.gather(-1, idx[..., None])
+        # batched dispatch: sort tokens by expert, pad to the largest group, one bmm per weight
+        fh, fi = h.reshape(-1, h.shape[-1]), idx.reshape(-1)
+        order = torch.argsort(fi); ids = fi[order]
+        counts = torch.bincount(fi, minlength=args.experts)
+        rank = torch.arange(ids.numel(), device=h.device) - (torch.cumsum(counts, 0) - counts)[ids]
+        buf = fh.new_zeros(args.experts, int(counts.max()), fh.shape[-1]).index_put((ids, rank), fh[order])
+        ob = s.experts(buf)[ids, rank]
+        out = torch.empty_like(fh).index_put((order,), ob).view_as(h)
+        onehot = F.one_hot(idx, args.experts).float()
+        aux = args.experts * (onehot.mean((0, 1)) * probs.mean((0, 1))).sum()
+        if args.nudge > 0:
+            aux = aux + (args.nudge / args.aux) * F.cross_entropy(logits.reshape(-1, args.experts), labels.reshape(-1))
+        return out * gate, aux, idx
+
+
+class FFN(nn.Module):
+    def __init__(s):
+        super().__init__()
+        s.l1, s.l2 = nn.Linear(args.d, args.hid), nn.Linear(args.hid, args.d)
+
+    def forward(s, h, labels):
+        return s.l2(F.gelu(s.l1(h))), h.new_zeros(()), None
+
+
+class Block(nn.Module):
+    def __init__(s):
+        super().__init__()
+        s.ln1, s.ln2 = nn.LayerNorm(args.d), nn.LayerNorm(args.d)
+        s.qkv, s.proj = nn.Linear(args.d, 3 * args.d), nn.Linear(args.d, args.d)
+        s.ff = MoE() if args.ffn == "moe" else FFN()
+
+    def forward(s, h, labels):
+        B, Tn, d = h.shape
+        q, k, v = s.qkv(s.ln1(h)).view(B, Tn, 3, args.heads, d // args.heads).permute(2, 0, 3, 1, 4)
+        a = F.scaled_dot_product_attention(q, k, v, is_causal=True).transpose(1, 2).reshape(B, Tn, d)
+        h = h + s.proj(a)
+        y, aux, idx = s.ff(s.ln2(h), labels)
+        return h + y, aux, idx
+
+
+class LM(nn.Module):
+    def __init__(s):
+        super().__init__()
+        s.emb, s.pos = nn.Embedding(V, args.d), nn.Embedding(T, args.d)
+        s.blocks = nn.ModuleList(Block() for _ in range(args.layers))
+        s.lnf = nn.LayerNorm(args.d)
+        nn.init.normal_(s.emb.weight, std=0.02); nn.init.normal_(s.pos.weight, std=0.02)
+
+    def forward(s, x, labels):
+        h = s.emb(x) + s.pos(torch.arange(x.shape[1], device=x.device))
+        aux, idxs = 0.0, []
+        for b in s.blocks:
+            h, a, i = b(h, labels); aux = aux + a; idxs.append(i)
+        return s.lnf(h) @ s.emb.weight.T, aux, idxs
+
+
+model = LM().to(dev)
+moes = [b.ff for b in model.blocks if isinstance(b.ff, MoE)]
+nparam = sum(p.numel() for p in model.parameters())
+opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.1, betas=(0.9, 0.95))
+warm = 200
+sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda t: min(1, (t + 1) / warm) * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * min(1, t / args.steps)))))
+rng = np.random.default_rng(args.seed)
+t0 = time.time(); log = []
+for step in range(args.steps):
+    xb, yb = batch(args.bs, rng)
+    xb, yb = torch.from_numpy(xb).to(dev), torch.from_numpy(yb).to(dev)
+    logits, aux, _ = model(xb[:, :-1], yb[:, :-1])
+    loss = F.cross_entropy(logits.reshape(-1, V), xb[:, 1:].reshape(-1))
+    opt.zero_grad(set_to_none=True); (loss + args.aux * aux).backward()
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt.step(); sched.step()
+    if step % 500 == 0 or step == args.steps - 1:
+        log.append((step, round(loss.item(), 4), round(time.time() - t0, 1)))
+        print("step", step, "loss", round(loss.item(), 4), "t", round(time.time() - t0, 1), flush=True)
+train_secs = time.time() - t0
+if args.save:
+    torch.save(model.state_dict(), args.save)
+
+# ---------------- evaluation ----------------
+model.eval()
+erng = np.random.default_rng(777)
+
+
+def windows(s, n):  # n non-overlapping windows from subject s val stream
+    st = VAL[s]; step = (len(st) - T - 1) // n
+    return np.stack([st[i * step:i * step + T + 1] for i in range(n)])
+
+
+NAT = [torch.from_numpy(windows(s, args.eval_seqs)).to(dev) for s in range(S)]
+SPX, SPY = spliced(S * args.eval_seqs, erng, VAL)
+SPX, SPY = torch.from_numpy(SPX).to(dev), torch.from_numpy(SPY).to(dev)
+
+
+@torch.no_grad()
+def run(x, y, force=None, ban=None):
+    """returns per-token loss [N,T] and list of per-layer expert ids. force/ban: per-layer lists"""
+    for l, m in enumerate(moes):
+        m.ban = None if ban is None else ban[l]
+    losses, routes = [], [[] for _ in moes]
+    for i in range(0, x.shape[0], 32):
+        xb, yb = x[i:i + 32], y[i:i + 32]
+        for l, m in enumerate(moes):
+            m.force = None if force is None else torch.full_like(yb[:, :-1], force[l])
+        lg, _, idxs = model(xb[:, :-1], yb[:, :-1])
+        losses.append(F.cross_entropy(lg.transpose(1, 2), xb[:, 1:], reduction="none"))
+        for l, ix in enumerate(idxs):
+            if ix is not None: routes[l].append(ix)
+    for m in moes: m.force = m.ban = None
+    return torch.cat(losses).cpu().numpy(), [torch.cat(r).cpu().numpy() for r in routes if r]
+
+
+def nmi(a, b, na, nb):
+    j = np.zeros((na, nb)); np.add.at(j, (a, b), 1); j /= j.sum()
+    pa, pb = j.sum(1), j.sum(0); nz = j > 0
+    mi = (j[nz] * np.log(j[nz] / np.outer(pa, pb)[nz])).sum()
+    ha = -(pa[pa > 0] * np.log(pa[pa > 0])).sum(); hb = -(pb[pb > 0] * np.log(pb[pb > 0])).sum()
+    return float(mi / max(1e-9, math.sqrt(ha * hb)))
+
+
+res = dict(vars(args)); res.update(params=nparam, train_secs=round(train_secs, 1), log=log)
+labels_nat = np.concatenate([np.full((args.eval_seqs, T), s) for s in range(S)])
+nat_x = torch.cat(NAT); nat_y = torch.from_numpy(np.concatenate([np.full((args.eval_seqs, T + 1), s) for s in range(S)])).to(dev)
+L_nat, R_nat = run(nat_x, nat_y)
+base_subj = np.array([L_nat[labels_nat[:, 0] == s].mean() for s in range(S)])
+res["loss_nat"] = float(L_nat.mean()); res["loss_by_subject"] = dict(zip(SUBJ, map(float, base_subj.round(4))))
+L_sp, R_sp = run(SPX, SPY)
+ysp = SPY[:, :-1].cpu().numpy()
+since = np.zeros_like(ysp)
+for t in range(1, T):
+    since[:, t] = np.where(ysp[:, t] == ysp[:, t - 1], since[:, t - 1] + 1, 0)
+since[:, 0] = 999
+res["loss_spliced"] = float(L_sp.mean())
+res["loss_sp_near"] = float(L_sp[since < 16].mean()); res["loss_sp_far"] = float(L_sp[since >= 64].mean())
+
+match = []  # per layer: subject -> expert it is mostly routed to
+if moes:
+    for l, (rn, rs) in enumerate(zip(R_nat, R_sp)):
+        conf = np.zeros((args.experts, S)); np.add.at(conf, (rn.ravel(), labels_nat.ravel()), 1)
+        r_, c_ = linear_sum_assignment(-conf) if args.experts >= S else ([], [])
+        res[f"L{l}_nmi"] = nmi(rn.ravel(), labels_nat.ravel(), args.experts, S)
+        res[f"L{l}_nmi_spliced"] = nmi(rs.ravel(), ysp.ravel(), args.experts, S)
+        res[f"L{l}_matched_acc"] = float(conf[r_, c_].sum() / conf.sum()) if len(r_) else None
+        res[f"L{l}_purity"] = float(conf.max(1).sum() / conf.sum())          # each expert -> its main subject
+        res[f"L{l}_concentration"] = float((conf.max(0) / conf.sum(0)).mean())  # share of a subject in its top expert
+        res[f"L{l}_util"] = (conf.sum(1) / conf.sum()).round(3).tolist()
+        res[f"L{l}_conf"] = conf.astype(int).tolist()
+        match.append(conf.argmax(0))  # subject s -> expert most of its tokens go to
+        # routing switch rate within natural text, and lag after a subject switch in spliced text
+        res[f"L{l}_switch_rate"] = float((rn[:, 1:] != rn[:, :-1]).mean())
+    # removal: ban subject s's matched expert in every layer; delta loss on every subject
+    rem = np.zeros((S, S))
+    for s in range(S):
+        Ls, _ = run(nat_x, nat_y, ban=[[int(m[s])] for m in match])
+        rem[s] = [Ls[labels_nat[:, 0] == t].mean() - base_subj[t] for t in range(S)]
+    res["removal"] = rem.round(4).tolist()
+    diag = np.diag(rem); off = (rem.sum(1) - diag) / (S - 1)
+    res["removal_own"] = float(diag.mean()); res["removal_other"] = float(off.mean())
+    res["removal_specificity"] = float(np.mean(diag / np.maximum(off, 1e-3)))
+    # swap: subject t's text forced through subject s's matched experts in every layer
+    swap = np.zeros((S, S))
+    for t in range(S):
+        xt, yt = NAT[t], nat_y[labels_nat[:, 0] == t]
+        for s in range(S):
+            Ls, _ = run(xt, yt, force=[int(m[s]) for m in match])
+            swap[t, s] = Ls.mean()
+    res["swap"] = swap.round(4).tolist()
+    sd = np.diag(swap); so = (swap.sum(1) - sd) / (S - 1)
+    res["swap_own_minus_base"] = float((sd - base_subj).mean()); res["swap_other_minus_own"] = float((so - sd).mean())
+    if args.routes:
+        np.savez_compressed(args.routes, nat=np.stack(R_nat), sp=np.stack(R_sp), ysp=ysp)
+
+os.makedirs(os.path.dirname(os.path.join(HERE, args.out)), exist_ok=True)
+with open(os.path.join(HERE, args.out), "a") as f:
+    f.write(json.dumps(res) + "\n")
+keys = ["loss_nat", "loss_spliced", "loss_sp_near", "loss_sp_far", "L1_nmi", "L3_nmi", "L3_matched_acc",
+        "removal_own", "removal_other", "removal_specificity", "swap_other_minus_own", "train_secs"]
+print("RESULT", args.tag, json.dumps({k: (round(res[k], 4) if isinstance(res.get(k), float) else res.get(k)) for k in keys}))

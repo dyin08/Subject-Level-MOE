@@ -1,0 +1,8 @@
+step 0 loss 8.3672 t 2.5
+step 500 loss 5.4482 t 396.9
+step 1000 loss 5.2156 t 837.2
+step 1500 loss 4.6462 t 1295.1
+step 2000 loss 4.5077 t 1757.9
+step 2500 loss 4.4176 t 2196.5
+step 2999 loss 4.4757 t 2528.7
+RESULT cl_km_window_s0 {"loss_nat": 4.3183, "loss_spliced": 4.5053, "loss_sp_near": 4.7119, "loss_sp_far": 4.4113, "L1_nmi": 0.3724, "L3_nmi": 0.3724, "L3_matched_acc": 0.4727, "removal_own": 0.102, "removal_other": 0.0124, "removal_specificity": 31.1975, "swap_other_minus_own": 0.1427, "train_secs": 2528.7}

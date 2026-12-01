@@ -1,0 +1,16 @@
+EVALLAB tokloss/evallab_unigram_T128.npy agrees with the true label on 0.7423
+saved tokloss/lib_tiny_d384_30k_ulab.npz
+EVALLAB tokloss/evallab_unigram_T128.npy agrees with the true label on 0.7423
+saved tokloss/lib_tiny_m8_30k_ulab.npz
+EVALLAB tokloss/evallab_unigram_T128.npy agrees with the true label on 0.7423
+saved tokloss/lib_tiny_m88_30k_ulab.npz
+EVALLAB tokloss/evallab_wrong_T128.npy agrees with the true label on 0.0
+saved tokloss/lib_tiny_d384_30k_wlab.npz
+EVALLAB tokloss/evallab_wrong_T128.npy agrees with the true label on 0.0
+saved tokloss/lib_tiny_m8_30k_wlab.npz
+EVALLAB tokloss/evallab_unigram_T256.npy agrees with the true label on 0.7914
+saved tokloss/lib_full_m8_ulab.npz
+EVALLAB tokloss/evallab_wrong_T256.npy agrees with the true label on 0.0
+saved tokloss/lib_full_m8_wlab.npz
+EVALLAB tokloss/evallab_unigram_T256.npy agrees with the true label on 0.7914
+saved tokloss/lib_full_m64_ulab.npz

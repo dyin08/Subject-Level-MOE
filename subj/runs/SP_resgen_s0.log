@@ -1,0 +1,10 @@
+SPECSEL bot:0.75 blocks per subject [17578, 17578, 15143, 17578, 17578, 14639, 12863, 13401]
+init: <All keys matched successfully> grown from 0
+step 0 loss 4.2443 t 0.3
+step 500 loss 4.3496 t 20.6
+step 1000 loss 4.3726 t 41.5
+step 1500 loss 4.4475 t 59.6
+step 2000 loss 4.2737 t 77.7
+step 2500 loss 4.222 t 95.6
+step 2999 loss 4.0264 t 115.0
+RESULT SP_resgen_s0 {"loss_nat": 4.1024, "loss_spliced": 4.2187, "loss_sp_near": 4.3894, "loss_sp_far": 4.1175, "L1_nmi": null, "L3_nmi": null, "L3_matched_acc": null, "removal_own": null, "removal_other": null, "removal_specificity": null, "swap_other_minus_own": null, "train_secs": 115.0}

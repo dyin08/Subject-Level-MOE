@@ -1,0 +1,4 @@
+init: <All keys matched successfully> grown from 0
+step 0 loss 3.2234 t 0.3
+step 374 loss 3.3005 t 68.2
+RESULT TF_d512_branch_3 {"loss_nat": 3.4421, "loss_spliced": 3.6761, "loss_sp_near": 3.9899, "loss_sp_far": 3.5433, "L1_nmi": null, "L3_nmi": null, "L3_matched_acc": null, "removal_own": null, "removal_other": null, "removal_specificity": null, "swap_other_minus_own": null, "train_secs": 68.2}

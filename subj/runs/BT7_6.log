@@ -1,0 +1,4 @@
+init: <All keys matched successfully>
+step 0 loss 4.677 t 1.3
+step 374 loss 4.5034 t 70.2
+RESULT BT7_6 {"loss_nat": 4.3332, "loss_spliced": 4.4656, "loss_sp_near": 4.6683, "loss_sp_far": 4.3764, "L1_nmi": 0.0189, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.2165, "removal_other": 0.1406, "removal_specificity": 1.5554, "swap_other_minus_own": 0.0996, "train_secs": 70.2}

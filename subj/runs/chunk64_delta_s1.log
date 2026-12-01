@@ -1,0 +1,8 @@
+step 0 loss 8.363 t 0.8
+step 500 loss 5.4372 t 1364.1
+step 1000 loss 4.8151 t 1891.3
+step 1500 loss 4.4385 t 2162.4
+step 2000 loss 4.5289 t 2550.7
+step 2500 loss 4.1818 t 2923.0
+step 2999 loss 4.2568 t 3641.0
+RESULT chunk64_delta_s1 {"loss_nat": 4.112, "loss_spliced": 4.2885, "loss_sp_near": 4.544, "loss_sp_far": 4.193, "L1_nmi": 0.1113, "L3_nmi": 0.2079, "L3_matched_acc": 0.3096, "removal_own": 0.0214, "removal_other": 0.0105, "removal_specificity": 2.0786, "swap_other_minus_own": 0.0992, "train_secs": 3641.0}

@@ -1,0 +1,5 @@
+init: <All keys matched successfully> grown from 0
+TRAINONLY bitfit FFSLICE 0 trainable 3328 of 904448
+step 0 loss 3.8958 t 0.2
+step 374 loss 4.5014 t 15.1
+RESULT SL_bitfit_lr3e-3_s0_3 {"loss_nat": 4.5526, "loss_spliced": 4.6479, "loss_sp_near": 4.8102, "loss_sp_far": 4.588, "L1_nmi": null, "L3_nmi": null, "L3_matched_acc": null, "removal_own": null, "removal_other": null, "removal_specificity": null, "swap_other_minus_own": null, "train_secs": 15.1}

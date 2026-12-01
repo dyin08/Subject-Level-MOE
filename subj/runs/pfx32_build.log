@@ -1,0 +1,6 @@
+val subject NMI of document-memory clusters, all positions: 0.337
+   tokens    0-  16 into the document: NMI 0.077  (3% of tokens)
+   tokens   16-  64 into the document: NMI 0.193  (8% of tokens)
+   tokens   64- 256 into the document: NMI 0.302  (28% of tokens)
+   tokens  256- end into the document: NMI 0.403  (61% of tokens)
+   cluster sizes [8106, 10068, 10502, 11399, 10561, 11535, 9858, 10235, 11968, 12520, 10368, 8679, 10344, 10955, 14759, 13287, 11291, 13851, 9391, 8989, 9475, 13733, 15768, 13062, 11655, 13312, 10460, 11967, 15834, 12309, 11305, 8849]

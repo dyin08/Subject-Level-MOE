@@ -1,0 +1,9 @@
+init: <All keys matched successfully>
+step 0 loss 4.1046 t 1.9
+step 500 loss 4.2303 t 104.2
+step 1000 loss 4.3906 t 204.5
+step 1500 loss 4.1435 t 305.6
+step 2000 loss 4.4432 t 406.4
+step 2500 loss 4.3527 t 509.2
+step 2999 loss 4.3212 t 620.7
+RESULT G7_s0 {"loss_nat": 4.1212, "loss_spliced": 4.2512, "loss_sp_near": 4.4612, "loss_sp_far": 4.1549, "L1_nmi": 0.0242, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.2282, "removal_other": 0.1458, "removal_specificity": 1.5895, "swap_other_minus_own": 0.1203, "train_secs": 620.7}

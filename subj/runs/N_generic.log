@@ -1,0 +1,10 @@
+init: _IncompatibleKeys(missing_keys=['ow1', 'ow2', 'ogate.weight', 'ogate.bias'], unexpected_keys=[])
+step 0 loss 3.9384 t 2.7
+step 500 loss 4.072 t 172.0
+step 1000 loss 4.2405 t 342.6
+step 1500 loss 3.9805 t 518.6
+step 2000 loss 4.2984 t 683.8
+step 2500 loss 4.2789 t 845.9
+step 2999 loss 4.2419 t 1009.1
+AG {'0.0': 4.0314, '0.5': 3.9992, '1.0': 3.9853, '1.25': 3.9842, '1.5': 3.9865, '2.0': 4.0006}
+RESULT N_generic {"loss_nat": 3.9853, "loss_spliced": 4.1369, "loss_sp_near": 4.392, "loss_sp_far": 4.008, "L1_nmi": 0.0143, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.1889, "removal_other": 0.1277, "removal_specificity": 1.5278, "swap_other_minus_own": 0.1233, "train_secs": 1009.1}

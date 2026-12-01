@@ -1,0 +1,9 @@
+init: <All keys matched successfully>
+step 0 loss 3.2752 t 1.2
+step 500 loss 3.1683 t 330.4
+step 1000 loss 3.5486 t 660.1
+step 1500 loss 3.1605 t 1735.2
+step 2000 loss 3.239 t 2066.9
+step 2500 loss 3.2716 t 2407.5
+step 2999 loss 3.2881 t 2739.5
+RESULT FG64L_s0 {"loss_nat": 3.1873, "loss_spliced": 3.4018, "loss_sp_near": 3.7159, "loss_sp_far": 3.2726, "L1_nmi": 0.0328, "L3_nmi": 0.0398, "L3_matched_acc": 0.0527, "removal_own": 0.0476, "removal_other": 0.0158, "removal_specificity": 3.8023, "swap_other_minus_own": 0.0823, "train_secs": 2739.5}

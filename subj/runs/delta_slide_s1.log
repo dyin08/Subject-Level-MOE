@@ -1,0 +1,8 @@
+step 0 loss 8.3656 t 1.8
+step 500 loss 5.3595 t 696.2
+step 1000 loss 4.7449 t 1393.9
+step 1500 loss 4.3597 t 1757.4
+step 2000 loss 4.4312 t 2039.6
+step 2500 loss 4.0359 t 3597.0
+step 2999 loss 4.1253 t 3867.1
+RESULT delta_slide_s1 {"loss_nat": 3.9756, "loss_spliced": 4.1709, "loss_sp_near": 4.4509, "loss_sp_far": 4.0634, "L1_nmi": 0.006, "L3_nmi": 0.0125, "L3_matched_acc": 0.1554, "removal_own": 0.2138, "removal_other": 0.1547, "removal_specificity": 1.4119, "swap_other_minus_own": 0.0797, "train_secs": 3867.1}

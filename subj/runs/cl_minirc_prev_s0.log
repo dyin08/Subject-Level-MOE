@@ -1,0 +1,11 @@
+W1122 12:43:06.219000 90891 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 4335.52it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+step 0 loss 8.3716 t 7.5
+step 500 loss 5.5065 t 457.0
+step 1000 loss 5.2757 t 924.2
+step 1500 loss 4.6995 t 1355.2
+step 2000 loss 4.5755 t 1776.9
+step 2500 loss 4.5145 t 2200.1
+step 2999 loss 4.5334 t 2673.0
+RESULT cl_minirc_prev_s0 {"loss_nat": 4.4133, "loss_spliced": 4.5629, "loss_sp_near": 4.7445, "loss_sp_far": 4.4802, "L1_nmi": 0.0743, "L3_nmi": 0.0743, "L3_matched_acc": 0.2529, "removal_own": 0.0186, "removal_other": 0.0012, "removal_specificity": 12.9395, "swap_other_minus_own": 0.0499, "train_secs": 2673.0}

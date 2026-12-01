@@ -1,0 +1,4 @@
+init: <All keys matched successfully> grown from 0
+step 0 loss 3.9114 t 0.2
+step 374 loss 3.8154 t 22.7
+RESULT TM_d768_branch_2 {"loss_nat": 3.7194, "loss_spliced": 3.9023, "loss_sp_near": 4.2108, "loss_sp_far": 3.7433, "L1_nmi": null, "L3_nmi": null, "L3_matched_acc": null, "removal_own": null, "removal_other": null, "removal_specificity": null, "swap_other_minus_own": null, "train_secs": 22.7}

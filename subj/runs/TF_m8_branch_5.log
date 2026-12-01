@@ -1,0 +1,4 @@
+init: <All keys matched successfully> grown from 0
+step 0 loss 3.5572 t 0.4
+step 374 loss 3.3867 t 94.8
+RESULT TF_m8_branch_5 {"loss_nat": 3.339, "loss_spliced": 3.5595, "loss_sp_near": 3.8773, "loss_sp_far": 3.4232, "L1_nmi": 0.0129, "L3_nmi": 0.0124, "L3_matched_acc": 0.1626, "removal_own": 0.2201, "removal_other": 0.1464, "removal_specificity": 1.573, "swap_other_minus_own": 0.1025, "train_secs": 94.8}

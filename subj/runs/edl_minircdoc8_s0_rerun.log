@@ -1,0 +1,8 @@
+step 0 loss 8.3869 t 2.8
+step 500 loss 5.2022 t 448.6
+step 1000 loss 4.838 t 2591.9
+step 1500 loss 4.2701 t 3247.7
+step 2000 loss 4.188 t 3819.6
+step 2500 loss 4.0846 t 4415.1
+step 2999 loss 4.1417 t 4999.8
+RESULT edl_minircdoc8_s0 {"loss_nat": 3.9726, "loss_spliced": 4.1564, "loss_sp_near": 4.4452, "loss_sp_far": 4.0563, "L1_nmi": 0.3403, "L3_nmi": 0.2684, "L3_matched_acc": 0.3971, "removal_own": 0.4031, "removal_other": 0.1853, "removal_specificity": 2.3039, "swap_other_minus_own": 0.458, "train_secs": 4999.8}

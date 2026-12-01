@@ -1,0 +1,22 @@
+step 0 loss 8.3467 t 1.4
+step 500 loss 5.7372 t 89.8
+step 1000 loss 4.9911 t 173.5
+step 1500 loss 5.2245 t 245.3
+step 2000 loss 5.0213 t 304.4
+step 2500 loss 4.7144 t 365.7
+step 3000 loss 4.6924 t 432.8
+step 3500 loss 4.4809 t 485.6
+step 4000 loss 4.7334 t 536.3
+step 4500 loss 4.407 t 590.6
+step 5000 loss 4.2258 t 645.6
+step 5500 loss 4.5697 t 698.8
+step 6000 loss 4.183 t 756.3
+step 6500 loss 4.2117 t 813.4
+step 7000 loss 4.2868 t 867.5
+step 7500 loss 4.3298 t 920.7
+step 8000 loss 3.9945 t 971.3
+step 8500 loss 4.0052 t 1042.5
+step 9000 loss 4.2925 t 1103.4
+step 9500 loss 4.2333 t 1157.3
+step 9999 loss 4.0436 t 1204.5
+RESULT G_moe_s1 {"loss_nat": 4.1258, "loss_spliced": 4.2452, "loss_sp_near": 4.4504, "loss_sp_far": 4.1539, "L1_nmi": 0.0148, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.2554, "removal_other": 0.1923, "removal_specificity": 1.3714, "swap_other_minus_own": 0.0992, "train_secs": 1204.5}

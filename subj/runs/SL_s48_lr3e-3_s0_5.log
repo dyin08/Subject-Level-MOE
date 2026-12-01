@@ -1,0 +1,5 @@
+init: <All keys matched successfully> grown from 0
+TRAINONLY  FFSLICE 48 trainable 24672 of 904448
+step 0 loss 4.2944 t 0.2
+step 374 loss 4.3147 t 13.4
+RESULT SL_s48_lr3e-3_s0_5 {"loss_nat": 4.1465, "loss_spliced": 4.2608, "loss_sp_near": 4.4271, "loss_sp_far": 4.166, "L1_nmi": null, "L3_nmi": null, "L3_matched_acc": null, "removal_own": null, "removal_other": null, "removal_specificity": null, "swap_other_minus_own": null, "train_secs": 13.4}

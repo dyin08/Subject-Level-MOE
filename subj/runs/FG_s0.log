@@ -1,0 +1,9 @@
+init: <All keys matched successfully>
+step 0 loss 3.3707 t 1.3
+step 500 loss 3.2504 t 212.8
+step 1000 loss 3.6657 t 338.0
+step 1500 loss 3.2986 t 453.5
+step 2000 loss 3.3543 t 586.2
+step 2500 loss 3.3979 t 713.2
+step 2999 loss 3.4321 t 836.7
+RESULT FG_s0 {"loss_nat": 3.2639, "loss_spliced": 3.5387, "loss_sp_near": 4.0102, "loss_sp_far": 3.3452, "L1_nmi": 0.0072, "L3_nmi": 0.0307, "L3_matched_acc": 0.1746, "removal_own": 0.2121, "removal_other": 0.1552, "removal_specificity": 1.3641, "swap_other_minus_own": 0.0795, "train_secs": 836.7}

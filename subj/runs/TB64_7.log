@@ -1,0 +1,4 @@
+init: <All keys matched successfully>
+step 0 loss 4.0066 t 0.8
+step 374 loss 3.8595 t 93.3
+RESULT TB64_7 {"loss_nat": 3.977, "loss_spliced": 4.0831, "loss_sp_near": 4.2609, "loss_sp_far": 3.9937, "L1_nmi": 0.0567, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.0605, "removal_other": 0.0208, "removal_specificity": 4.0853, "swap_other_minus_own": 0.0803, "train_secs": 93.3}

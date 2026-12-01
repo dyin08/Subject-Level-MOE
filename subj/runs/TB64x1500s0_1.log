@@ -1,0 +1,6 @@
+init: <All keys matched successfully>
+step 0 loss 3.6662 t 0.6
+step 500 loss 3.7574 t 125.4
+step 1000 loss 3.1471 t 251.2
+step 1499 loss 3.6586 t 376.7
+RESULT TB64x1500s0_1 {"loss_nat": 4.0739, "loss_spliced": 4.1738, "loss_sp_near": 4.3761, "loss_sp_far": 4.0689, "L1_nmi": 0.0589, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.0697, "removal_other": 0.0233, "removal_specificity": 3.3721, "swap_other_minus_own": 0.0896, "train_secs": 376.7}

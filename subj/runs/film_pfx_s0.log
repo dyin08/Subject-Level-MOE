@@ -1,0 +1,9 @@
+step 0 loss 8.3869 t 0.7
+step 500 loss 5.2067 t 186.2
+step 1000 loss 4.8188 t 361.2
+step 1500 loss 4.2313 t 543.1
+step 2000 loss 4.1479 t 729.9
+step 2500 loss 4.0479 t 919.1
+step 2999 loss 4.1017 t 1111.1
+XM film_pfx_s0 {"ordinary": 0.01330220521776937, "ordinary_se": 0.003657219319069471, "ordinary_pos": 0.78125, "routed": -0.026172091980697587, "routed_se": 0.017759914373211887, "routed_pos": 0.40625, "matched": -0.01865322679187531, "matched_se": 0.01051829892592975, "matched_pos": 0.375, "share": 0.16231515848618855, "coverage": 0.9714070231289784}
+RESULT film_pfx_s0 {"loss_nat": 3.9472, "loss_spliced": 4.1069, "loss_sp_near": 4.3261, "loss_sp_far": 4.0347, "L1_nmi": 0.0077, "L3_nmi": 0.0084, "L3_matched_acc": 0.1615, "removal_own": 0.1822, "removal_other": 0.1262, "removal_specificity": 1.4154, "swap_other_minus_own": 0.0909, "train_secs": 1111.1}

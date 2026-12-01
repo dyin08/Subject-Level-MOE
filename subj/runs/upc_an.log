@@ -1,0 +1,12 @@
+dense 384, generalist              3.7724   CPU x1 / GPU x16 us/token 6.6 / 2.0   math 3.280 phys 3.578 biol 3.987 chem 3.600 cs 3.631 law 3.999 hist 4.240 cook 3.864
+dense 384, 8 subject experts       3.5635   CPU x1 / GPU x16 us/token 6.6 / 2.0   math 3.065 phys 3.410 biol 3.790 chem 3.396 cs 3.453 law 3.790 hist 3.991 cook 3.613
+MoE 8 from scratch, generalist     3.5587   CPU x1 / GPU x16 us/token 9.6 / 5.4   math 3.077 phys 3.385 biol 3.773 chem 3.361 cs 3.431 law 3.798 hist 4.010 cook 3.634
+MoE 8, 8 subject experts           3.4230   CPU x1 / GPU x16 us/token 9.6 / 5.4   math 2.939 phys 3.271 biol 3.633 chem 3.241 cs 3.325 law 3.662 hist 3.850 cook 3.464
+MoE 88, generalist                 3.4128   CPU x1 / GPU x16 us/token 31 / 30   math 2.966 phys 3.239 biol 3.611 chem 3.212 cs 3.298 law 3.653 hist 3.845 cook 3.478
+MoE 8 upcycled, lr 1e-3            3.6716   CPU x1 / GPU x16 us/token 9.6 / 5.4   math 3.196 phys 3.485 biol 3.882 chem 3.497 cs 3.543 law 3.904 hist 4.116 cook 3.750
+MoE 8 upcycled, lr 3e-4            3.6825   CPU x1 / GPU x16 us/token 9.6 / 5.4   math 3.202 phys 3.499 biol 3.899 chem 3.500 cs 3.548 law 3.916 hist 4.131 cook 3.765
+MoE 8 upcycled (best lr)           3.6716   CPU x1 / GPU x16 us/token 9.6 / 5.4   math 3.196 phys 3.485 biol 3.882 chem 3.497 cs 3.543 law 3.904 hist 4.116 cook 3.750
+dense 384, 8 subject experts vs MoE 8 upcycled (best lr): first better by +0.1081 +/- 0.0059, on 8 of 8 subjects
+MoE 8, 8 subject experts vs MoE 8 upcycled (best lr): first better by +0.2486 +/- 0.0063, on 8 of 8 subjects
+MoE 8 upcycled (best lr) vs dense 384, generalist: first better by +0.1007 +/- 0.0024, on 8 of 8 subjects
+MoE 8 upcycled (best lr) vs MoE 8 from scratch, generalist: first better by -0.1129 +/- 0.0026, on 0 of 8 subjects

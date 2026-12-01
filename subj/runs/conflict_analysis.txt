@@ -1,0 +1,8 @@
+most conflicting previous tokens (nats of info the subject gives about the next token):
+  'jor':1.36, 'ittle':1.33, 'ready':1.32, ' central':1.27, 'iform':1.26, '�':1.26, 'til':1.26, 'nb':1.25, ' internal':1.24, '�':1.24, 'rt':1.23, '�':1.22, '�':1.22, '�':1.22, '�':1.22, 'inary':1.21, '�':1.20, ' philosophical':1.17, 'bit':1.17, 'tt':1.16, 'upper':1.16, 'sp':1.15, '�':1.15, ' natural':1.14, ' primary':1.14, '�':1.14, 'orld':1.13, 'oly':1.12, 'iol':1.12, 'gor':1.12
+
+conflict of previous token      tokens loss share  MoE CE |  subj-MoE MoE+info-MoE real-random
+low (bottom 50%)                 50.0%      51.3%   3.390 |   +0.0231      +0.0013     -0.0139
+medium (50-80%)                  29.9%      31.9%   3.531 |   +0.0548      +0.0095     -0.0139
+high (80-95%)                    15.1%      12.5%   2.745 |   +0.0843      +0.0295     -0.0197
+very high (top 5%)                5.0%       4.2%   2.800 |   +0.0638      +0.0303     -0.0221

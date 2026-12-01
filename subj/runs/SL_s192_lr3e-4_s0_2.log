@@ -1,0 +1,5 @@
+init: <All keys matched successfully> grown from 0
+TRAINONLY  FFSLICE 192 trainable 98688 of 904448
+step 0 loss 4.3426 t 0.2
+step 374 loss 4.327 t 12.6
+RESULT SL_s192_lr3e-4_s0_2 {"loss_nat": 4.1325, "loss_spliced": 4.2416, "loss_sp_near": 4.41, "loss_sp_far": 4.1477, "L1_nmi": null, "L3_nmi": null, "L3_matched_acc": null, "removal_own": null, "removal_other": null, "removal_specificity": null, "swap_other_minus_own": null, "train_secs": 12.6}

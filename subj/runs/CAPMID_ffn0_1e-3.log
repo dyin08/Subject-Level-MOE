@@ -1,0 +1,24 @@
+init: <All keys matched successfully> grown from 0
+TRAINONLY ffn FFSLICE 0 trainable 444096 of 1763904
+step 0 loss 3.1018 t 1.2
+step 500 loss 3.0467 t 48.4
+step 1000 loss 3.1429 t 103.6
+step 1500 loss 2.9866 t 152.4
+step 2000 loss 3.0351 t 203.2
+step 2500 loss 3.0252 t 258.8
+step 3000 loss 3.2495 t 312.1
+step 3500 loss 2.658 t 371.5
+step 4000 loss 3.1888 t 423.9
+step 4500 loss 2.9816 t 474.4
+step 5000 loss 2.9067 t 526.1
+step 5500 loss 2.9398 t 577.7
+step 6000 loss 2.9246 t 630.0
+step 6500 loss 3.1766 t 684.2
+step 7000 loss 3.0111 t 737.3
+step 7500 loss 3.0553 t 790.8
+step 8000 loss 2.9742 t 844.8
+step 8500 loss 2.9147 t 896.8
+step 9000 loss 2.7742 t 951.2
+step 9500 loss 2.9002 t 1003.4
+step 9749 loss 2.8149 t 1029.0
+RESULT CAPMID_ffn0_1e-3 {"loss_nat": 3.8034, "loss_spliced": 4.0365, "loss_sp_near": 4.3989, "loss_sp_far": 3.8274, "L1_nmi": null, "L3_nmi": null, "L3_matched_acc": null, "removal_own": null, "removal_other": null, "removal_specificity": null, "swap_other_minus_own": null, "train_secs": 1029.0}

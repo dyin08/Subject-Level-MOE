@@ -1,0 +1,9 @@
+step 0 loss 8.3794 t 0.9
+step 500 loss 5.2108 t 419.8
+step 1000 loss 4.8952 t 839.9
+step 1500 loss 4.2838 t 1245.3
+step 2000 loss 4.1646 t 1647.0
+step 2500 loss 4.0276 t 2100.1
+step 3000 loss 3.9666 t 2490.6
+step 3500 loss 3.98 t 2784.2
+step 4000 loss 3.6525 t 3855.0

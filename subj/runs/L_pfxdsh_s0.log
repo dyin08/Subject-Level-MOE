@@ -1,0 +1,20 @@
+step 0 loss 8.3606 t 1.0
+step 500 loss 5.1782 t 381.8
+step 1000 loss 4.8091 t 782.8
+step 1500 loss 4.2295 t 1183.8
+step 2000 loss 4.1228 t 1584.3
+step 2500 loss 4.0252 t 1985.0
+step 3000 loss 3.971 t 2221.2
+step 3500 loss 3.993 t 2379.6
+step 4000 loss 3.6652 t 2537.5
+step 4500 loss 3.7265 t 2695.2
+step 5000 loss 3.6764 t 2852.9
+step 5500 loss 3.5584 t 3010.1
+step 6000 loss 3.429 t 3166.8
+step 6500 loss 3.6261 t 3324.1
+step 7000 loss 3.6818 t 3480.7
+step 7500 loss 3.5472 t 3637.1
+step 8000 loss 3.4435 t 3793.8
+step 8500 loss 3.3127 t 3950.4
+step 8999 loss 3.489 t 4106.6
+RESULT L_pfxdsh_s0 {"loss_nat": 3.3702, "loss_spliced": 3.6399, "loss_sp_near": 4.0854, "loss_sp_far": 3.4484, "L1_nmi": 0.0109, "L3_nmi": 0.0107, "L3_matched_acc": 0.1618, "removal_own": 0.1694, "removal_other": 0.1271, "removal_specificity": 1.3191, "swap_other_minus_own": 0.0918, "train_secs": 4106.6}

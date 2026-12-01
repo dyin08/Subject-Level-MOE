@@ -1,0 +1,8 @@
+step 0 loss 8.3695 t 1.6
+step 500 loss 5.4168 t 396.9
+step 1000 loss 4.7863 t 2533.6
+step 1500 loss 4.3799 t 2811.0
+step 2000 loss 4.4698 t 3557.1
+step 2500 loss 4.0877 t 4998.5
+step 2999 loss 4.1652 t 5449.5
+RESULT edl_subj_s1 {"loss_nat": 4.0241, "loss_spliced": 4.2091, "loss_sp_near": 4.4953, "loss_sp_far": 4.1124, "L1_nmi": 0.3603, "L3_nmi": 0.2262, "L3_matched_acc": 0.3606, "removal_own": 0.3448, "removal_other": 0.1306, "removal_specificity": 2.7967, "swap_other_minus_own": 0.4441, "train_secs": 5449.5}

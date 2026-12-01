@@ -1,0 +1,22 @@
+step 0 loss 8.3263 t 0.7
+step 500 loss 6.2575 t 84.2
+step 1000 loss 6.0894 t 155.2
+step 1500 loss 5.622 t 223.2
+step 2000 loss 5.7906 t 291.0
+step 2500 loss 5.5994 t 365.3
+step 3000 loss 5.2573 t 434.5
+step 3500 loss 5.0007 t 506.6
+step 4000 loss 4.9756 t 571.8
+step 4500 loss 5.1253 t 636.6
+step 5000 loss 4.6728 t 721.2
+step 5500 loss 4.7794 t 815.1
+step 6000 loss 4.658 t 898.3
+step 6500 loss 4.6775 t 977.9
+step 7000 loss 4.8457 t 1075.4
+step 7500 loss 4.8726 t 1151.8
+step 8000 loss 4.6709 t 1217.2
+step 8500 loss 4.5435 t 1282.0
+step 9000 loss 4.6502 t 1347.0
+step 9500 loss 4.6402 t 1414.1
+step 9999 loss 4.5831 t 1478.8
+RESULT XGRP88_s0 {"loss_nat": 4.5132, "loss_spliced": 4.5687, "loss_sp_near": 4.6678, "loss_sp_far": 4.538, "L1_nmi": 0.683, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.2169, "removal_other": 0.0, "removal_specificity": 216.9264, "swap_other_minus_own": 1.0789, "train_secs": 1478.8}

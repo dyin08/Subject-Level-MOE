@@ -1,0 +1,15 @@
+init: <All keys matched successfully>
+step 0 loss 3.8247 t 0.3
+step 500 loss 3.993 t 70.2
+step 1000 loss 4.1044 t 139.6
+step 1500 loss 3.8011 t 209.0
+step 2000 loss 4.1934 t 278.8
+step 2500 loss 4.0795 t 348.4
+step 3000 loss 3.9687 t 418.0
+step 3500 loss 3.7715 t 487.4
+step 4000 loss 3.8357 t 556.9
+step 4500 loss 4.0188 t 626.2
+step 5000 loss 3.6854 t 695.2
+step 5500 loss 3.6999 t 764.2
+step 5999 loss 3.8959 t 833.1
+RESULT TG64L6k_s0 {"loss_nat": 3.81, "loss_spliced": 3.927, "loss_sp_near": 4.1285, "loss_sp_far": 3.8322, "L1_nmi": 0.0561, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.0844, "removal_other": 0.033, "removal_specificity": 3.1991, "swap_other_minus_own": 0.0912, "train_secs": 833.1}

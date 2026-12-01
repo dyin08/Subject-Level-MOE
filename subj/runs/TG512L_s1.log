@@ -1,0 +1,9 @@
+init: <All keys matched successfully>
+step 0 loss 3.9043 t 1.0
+step 500 loss 4.1898 t 219.1
+step 1000 loss 3.6712 t 436.8
+step 1500 loss 4.1603 t 654.5
+step 2000 loss 4.0653 t 872.1
+step 2500 loss 3.8496 t 1089.7
+step 2999 loss 3.8066 t 1306.9
+RESULT TG512L_s1 {"loss_nat": 3.8368, "loss_spliced": 3.9545, "loss_sp_near": 4.145, "loss_sp_far": 3.8656, "L1_nmi": 0.0957, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.028, "removal_other": 0.007, "removal_specificity": 13.0042, "swap_other_minus_own": 0.0411, "train_secs": 1306.9}

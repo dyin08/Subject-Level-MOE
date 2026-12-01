@@ -1,0 +1,5 @@
+init: _IncompatibleKeys(missing_keys=['obias'], unexpected_keys=[]) grown from 0
+TRAINONLY obias FFSLICE 0 trainable 4096 of 908544
+step 0 loss 3.7248 t 0.3
+step 374 loss 3.5192 t 8.8
+RESULT SL_obias_lr1e-2_s0_0 {"loss_nat": 4.1436, "loss_spliced": 4.2525, "loss_sp_near": 4.4202, "loss_sp_far": 4.1586, "L1_nmi": null, "L3_nmi": null, "L3_matched_acc": null, "removal_own": null, "removal_other": null, "removal_specificity": null, "swap_other_minus_own": null, "train_secs": 8.8}

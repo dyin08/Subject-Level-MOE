@@ -1,0 +1,9 @@
+init: <All keys matched successfully>
+step 0 loss 4.3578 t 0.5
+step 500 loss 4.521 t 67.4
+step 1000 loss 4.6409 t 132.7
+step 1500 loss 4.3085 t 199.8
+step 2000 loss 4.7102 t 263.8
+step 2500 loss 4.5804 t 327.5
+step 2999 loss 4.6408 t 391.3
+RESULT XGGRP88_s0 {"loss_nat": 4.4349, "loss_spliced": 4.4941, "loss_sp_near": 4.5972, "loss_sp_far": 4.4566, "L1_nmi": 0.6829, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.2361, "removal_other": 0.0, "removal_specificity": 236.1065, "swap_other_minus_own": 1.0592, "train_secs": 391.3}

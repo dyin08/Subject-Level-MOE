@@ -1,0 +1,23 @@
+SPECSEL bot:0.75 blocks per subject [17578, 17578, 15143, 17578, 17578, 14639, 12863, 13401]
+step 0 loss 8.3614 t 0.4
+step 500 loss 5.5886 t 16.2
+step 1000 loss 5.3522 t 31.9
+step 1500 loss 5.1803 t 47.9
+step 2000 loss 4.698 t 67.1
+step 2500 loss 4.7292 t 85.6
+step 3000 loss 4.6212 t 104.2
+step 3500 loss 4.5268 t 123.3
+step 4000 loss 4.4352 t 143.5
+step 4500 loss 4.4162 t 164.4
+step 5000 loss 4.5197 t 185.3
+step 5500 loss 4.3184 t 205.9
+step 6000 loss 4.5092 t 226.0
+step 6500 loss 4.2437 t 245.9
+step 7000 loss 4.1957 t 265.7
+step 7500 loss 4.4636 t 285.6
+step 8000 loss 4.2083 t 306.0
+step 8500 loss 4.5833 t 328.7
+step 9000 loss 4.3309 t 350.1
+step 9500 loss 4.2637 t 372.2
+step 9999 loss 4.2476 t 393.9
+RESULT SP_resbase_s1 {"loss_nat": 4.1594, "loss_spliced": 4.2498, "loss_sp_near": 4.397, "loss_sp_far": 4.1644, "L1_nmi": null, "L3_nmi": null, "L3_matched_acc": null, "removal_own": null, "removal_other": null, "removal_specificity": null, "swap_other_minus_own": null, "train_secs": 393.9}

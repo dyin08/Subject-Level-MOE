@@ -1,0 +1,9 @@
+init: <All keys matched successfully>
+step 0 loss 4.1446 t 1.0
+step 500 loss 4.055 t 80.4
+step 1000 loss 3.8915 t 186.4
+step 1500 loss 3.8365 t 274.3
+step 2000 loss 3.7805 t 361.3
+step 2500 loss 3.5968 t 448.8
+step 2999 loss 3.8834 t 536.4
+RESULT CE_cooking {"loss_nat": 4.823, "loss_spliced": 5.0166, "loss_sp_near": 5.2491, "loss_sp_far": 4.8384, "L1_nmi": 0.008, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.1661, "removal_other": 0.1375, "removal_specificity": 1.1614, "swap_other_minus_own": 0.0945, "train_secs": 536.4}

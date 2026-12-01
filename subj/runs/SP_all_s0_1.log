@@ -1,0 +1,5 @@
+SPECSEL top:1.0 blocks per subject [23437, 23437, 20191, 23437, 23437, 19519, 17151, 17868]
+init: <All keys matched successfully> grown from 0
+step 0 loss 3.8589 t 0.6
+step 374 loss 3.7727 t 16.7
+RESULT SP_all_s0_1 {"loss_nat": 4.1691, "loss_spliced": 4.2797, "loss_sp_near": 4.4564, "loss_sp_far": 4.1819, "L1_nmi": null, "L3_nmi": null, "L3_matched_acc": null, "removal_own": null, "removal_other": null, "removal_specificity": null, "swap_other_minus_own": null, "train_secs": 16.7}

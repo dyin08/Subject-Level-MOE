@@ -1,0 +1,27 @@
+init: <All keys matched successfully>
+step 0 loss 3.8911 t 0.4
+step 500 loss 4.1723 t 41.7
+step 1000 loss 3.7075 t 82.5
+step 1500 loss 4.199 t 123.5
+step 2000 loss 4.1368 t 164.6
+step 2500 loss 3.9147 t 205.8
+step 3000 loss 4.0215 t 246.7
+step 3500 loss 3.8214 t 287.7
+step 4000 loss 4.0646 t 328.8
+step 4500 loss 3.8192 t 369.7
+step 5000 loss 3.7513 t 410.7
+step 5500 loss 4.0325 t 451.6
+step 6000 loss 3.6756 t 492.7
+step 6500 loss 3.7499 t 534.1
+step 7000 loss 3.7997 t 575.3
+step 7500 loss 3.8616 t 616.0
+step 8000 loss 3.6098 t 656.8
+step 8500 loss 3.6476 t 697.6
+step 9000 loss 3.8945 t 738.5
+step 9500 loss 3.8055 t 779.4
+step 10000 loss 4.0074 t 820.4
+step 10500 loss 3.6561 t 861.2
+step 11000 loss 3.9474 t 902.2
+step 11500 loss 3.9291 t 942.9
+step 11999 loss 3.7204 t 984.0
+RESULT TG64L12k_s1 {"loss_nat": 3.7456, "loss_spliced": 3.8632, "loss_sp_near": 4.0787, "loss_sp_far": 3.7606, "L1_nmi": 0.053, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.0832, "removal_other": 0.0333, "removal_specificity": 3.3684, "swap_other_minus_own": 0.0999, "train_secs": 984.0}

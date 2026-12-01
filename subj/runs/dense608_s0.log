@@ -1,0 +1,8 @@
+step 0 loss 8.3777 t 1.1
+step 500 loss 5.1789 t 316.0
+step 1000 loss 4.8441 t 854.3
+step 1500 loss 4.2731 t 1257.3
+step 2000 loss 4.1652 t 2479.9
+step 2500 loss 4.0865 t 3795.9
+step 2999 loss 4.1321 t 4572.9
+RESULT dense608_s0 {"loss_nat": 3.9382, "loss_spliced": 4.1443, "loss_sp_near": 4.435, "loss_sp_far": 4.0264, "L1_nmi": null, "L3_nmi": null, "L3_matched_acc": null, "removal_own": null, "removal_other": null, "removal_specificity": null, "swap_other_minus_own": null, "train_secs": 4572.9}

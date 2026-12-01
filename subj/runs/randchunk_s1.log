@@ -1,0 +1,8 @@
+step 0 loss 8.3607 t 1.0
+step 500 loss 5.5988 t 318.3
+step 1000 loss 5.2217 t 634.2
+step 1500 loss 4.8446 t 941.7
+step 2000 loss 4.9161 t 1212.8
+step 2500 loss 4.6043 t 1424.1
+step 2999 loss 4.6285 t 1599.3
+RESULT randchunk_s1 {"loss_nat": 4.5149, "loss_spliced": 4.6443, "loss_sp_near": 4.827, "loss_sp_far": 4.5809, "L1_nmi": 0.0112, "L3_nmi": 0.0112, "L3_matched_acc": 0.1611, "removal_own": 0.0, "removal_other": 0.0004, "removal_specificity": -0.166, "swap_other_minus_own": -0.0012, "train_secs": 1599.3}

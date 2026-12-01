@@ -1,0 +1,18 @@
+init: <All keys matched successfully> grown from 0
+step 0 loss 3.84 t 0.3
+step 500 loss 4.2307 t 21.9
+step 1000 loss 4.2352 t 42.6
+step 1500 loss 4.1851 t 63.2
+step 2000 loss 4.141 t 83.8
+step 2500 loss 4.2794 t 104.3
+step 3000 loss 4.0296 t 124.8
+step 3500 loss 4.0321 t 145.5
+step 4000 loss 4.0522 t 166.2
+step 4500 loss 4.0266 t 186.8
+step 5000 loss 3.9408 t 211.4
+step 5500 loss 4.1296 t 232.1
+step 6000 loss 3.8333 t 253.4
+step 6500 loss 3.9464 t 274.4
+step 7000 loss 3.8674 t 295.1
+step 7499 loss 4.0499 t 315.8
+RESULT CAP_rp50sub2_1e-3 {"loss_nat": 3.8974, "loss_spliced": 4.0923, "loss_sp_near": 4.4046, "loss_sp_far": 3.896, "L1_nmi": null, "L3_nmi": null, "L3_matched_acc": null, "removal_own": null, "removal_other": null, "removal_specificity": null, "swap_other_minus_own": null, "train_secs": 315.8}

@@ -1,0 +1,9 @@
+step 0 loss 8.3648 t 1.4
+step 500 loss 5.3205 t 426.6
+step 1000 loss 5.0851 t 825.8
+step 1500 loss 4.5172 t 1264.1
+step 2000 loss 4.4112 t 1662.0
+step 2500 loss 4.3106 t 2353.2
+step 2999 loss 4.3982 t 2684.4
+XM hybw_slide_s0 {"ordinary": 0.0014670278594621777, "ordinary_se": 0.00037299284978911337, "ordinary_pos": 0.78125, "routed": 0.0007925030413389322, "routed_se": 0.0014619294565828326, "routed_pos": 0.5625, "matched": 0.001271167348207215, "matched_se": 0.001428978839032587, "matched_pos": 0.5625, "share": 0.272215704698073, "coverage": 1.0}
+RESULT hybw_slide_s0 {"loss_nat": 4.2281, "loss_spliced": 4.3896, "loss_sp_near": 4.6352, "loss_sp_far": 4.2962, "L1_nmi": 0.1295, "L3_nmi": 0.1295, "L3_matched_acc": 0.2576, "removal_own": 0.0101, "removal_other": 0.0036, "removal_specificity": 4.4722, "swap_other_minus_own": 0.0239, "train_secs": 2684.4}

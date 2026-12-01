@@ -1,0 +1,9 @@
+s/step: MoE 88 0.1087, MoE 8 0.0328, MoE-8 subject expert 0.0340; MoE 88 / MoE 8 = 3.31
+MoE 88 from scratch, 90,000 steps: 9787 s. Subject route: base 30,000 x MoE 8 = 985 s, 8 experts x 32402 steps = 8802 s.
+
+MoE 88, 90,000 steps                                     3.4128   math 2.966 phys 3.239 biol 3.611 chem 3.212 cs 3.298 law 3.653 hist 3.845 cook 3.478
+MoE 8, 90,000 steps                                      3.5587   math 3.077 phys 3.385 biol 3.773 chem 3.361 cs 3.431 law 3.798 hist 4.010 cook 3.634
+MoE-8 subject experts, 7,500 steps each (equal steps)    3.4230   math 2.939 phys 3.271 biol 3.633 chem 3.241 cs 3.325 law 3.662 hist 3.850 cook 3.464
+MoE-8 subject experts, equal training time               3.3110   math 2.829 phys 3.167 biol 3.530 chem 3.132 cs 3.219 law 3.537 hist 3.728 cook 3.345
+MoE-8 subject experts, equal training time vs MoE 88, 90,000 steps: first better by +0.1018 +/- 0.0061, on 8 of 8 subjects
+MoE-8 subject experts, equal training time vs MoE-8 subject experts, 7,500 steps each (equal steps): first better by +0.1120 +/- 0.0026, on 8 of 8 subjects

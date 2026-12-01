@@ -1,0 +1,4 @@
+init: <All keys matched successfully> grown from 0
+step 0 loss 3.0492 t 0.3
+step 374 loss 3.0097 t 29.3
+RESULT TM1_m8_branch_0 {"loss_nat": 3.6674, "loss_spliced": 3.8521, "loss_sp_near": 4.1583, "loss_sp_far": 3.6918, "L1_nmi": 0.0078, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.2086, "removal_other": 0.1441, "removal_specificity": 1.4649, "swap_other_minus_own": 0.0872, "train_secs": 29.3}

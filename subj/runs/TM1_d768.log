@@ -1,0 +1,9 @@
+init: <All keys matched successfully> grown from 0
+step 0 loss 3.7017 t 1.4
+step 500 loss 3.8063 t 99.7
+step 1000 loss 3.9981 t 199.7
+step 1500 loss 3.717 t 323.4
+step 2000 loss 3.6474 t 437.2
+step 2500 loss 3.9378 t 548.1
+step 2999 loss 3.9043 t 660.2
+RESULT TM1_d768 {"loss_nat": 3.6525, "loss_spliced": 3.8414, "loss_sp_near": 4.1454, "loss_sp_far": 3.683, "L1_nmi": null, "L3_nmi": null, "L3_matched_acc": null, "removal_own": null, "removal_other": null, "removal_specificity": null, "swap_other_minus_own": null, "train_secs": 660.2}

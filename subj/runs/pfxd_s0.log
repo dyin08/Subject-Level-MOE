@@ -1,0 +1,9 @@
+step 0 loss 8.3606 t 2.5
+step 500 loss 5.154 t 3411.4
+step 1000 loss 4.7824 t 4810.7
+step 1500 loss 4.1977 t 6732.4
+step 2000 loss 4.129 t 6889.6
+step 2500 loss 4.0445 t 7046.7
+step 2999 loss 4.0849 t 7203.3
+XM pfxd_s0 {"ordinary": 0.009861843169346685, "ordinary_se": 0.002350825255246582, "ordinary_pos": 0.78125, "routed": -0.018117825078661554, "routed_se": 0.01350156632763236, "routed_pos": 0.46875, "matched": -0.01899260635460763, "matched_se": 0.011823692635940481, "matched_pos": 0.375, "share": 0.1610670894618946, "coverage": 0.9692854760210015}
+RESULT pfxd_s0 {"loss_nat": 3.9139, "loss_spliced": 4.0866, "loss_sp_near": 4.3288, "loss_sp_far": 3.9965, "L1_nmi": 0.007, "L3_nmi": 0.0117, "L3_matched_acc": 0.1617, "removal_own": 0.1818, "removal_other": 0.1494, "removal_specificity": 1.2326, "swap_other_minus_own": 0.0822, "train_secs": 7203.3}

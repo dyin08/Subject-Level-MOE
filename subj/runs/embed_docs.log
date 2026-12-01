@@ -1,0 +1,32 @@
+W1122 11:48:14.919000 89233 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9229.48it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+embedded math train 15898
+embedded math val 500
+embedded physics train 18984
+embedded physics val 500
+embedded biology train 18277
+embedded biology val 500
+embedded chemistry train 20113
+embedded chemistry val 500
+embedded cs train 19677
+embedded cs val 500
+embedded law train 15133
+embedded law val 500
+embedded history train 9766
+embedded history val 500
+embedded cooking train 21641
+embedded cooking val 500
+mini8 val docs nmi/acc 0.632 0.731 | 64-token windows nmi/acc 0.564 0.703
+   cluster x subject (% of each subject's val docs):   math physi biolo chemi    cs   law histo cooki
+   c0:     0     6     1     1     0    99     4     1   e.g. iTunes account creation Imagine a scenario where I am an artist selling my music on Apple' | Creating and then selling artwork that was derived from a song.. copyright infingement? Th | GDPR vs. Copyright for a recommendation letter Spurred by a discussion on academia.se: sup
+   c1:     0     0     0     2     0     0     0    81   e.g. What are 'boiling potatoes'? If a recipe calls for 'boiling potatoes', what variety(ies) i | How can I adapt rice cooker steamed fish to cooking in a pot? I have seen steamed fish dis | What is the difference between pizza sauce and spaghetti sauce? Pizza sauce and spaghetti 
+   c2:     0     2    86     4     0     0     1     3   e.g. When did western doctors first start predicting prenatal diseases and disabilities? At wha | best book for a comprehensive introduction to biology for a computer science graduate inte | What makes a species "fluorescence quencher"? I just came across an article where they sai
+   c3:     0     6     6    77     0     0     0     0   e.g. Formation of thermodynamic product from 1,4-addition Question: | What is the electrochemical reaction of this battery? I've watched a YouTube video "Soda C | Is it possible to get energy from frozen methane without oxygen? In one of the solar syste
+   c4:    59    30     0     4     0     0     1     0   e.g. Confusion with formally unramified = immersion and formally smooth = submersion From this  | Why internal energy in Lagrangian is treated as a potential energy? To obtain Euler fluid  | Is there a notion of 'local ample/Kähler cone' for resolved singularities? Google searches
+   c5:    17    34     2     4    40     1     2     1   e.g. Language Features Not Translatable into Lambda Calculus Haskell is said to be a pure langu | What is the definition of computable partial function? Let $f:\mathbb{N} \to \mathbb{N}$ b | Linked List fundamental concepts I am trying to understand the basics of Linked List. The 
+   c6:     1    17     3     7     1     0    92    15   e.g. What makes bathroom soap bars to crack during winter season? Is there some relation betwee | Are there any texts/translations of the 4 main Egyptian creation myths? According to wikip | Why didn’t the Franco-Belgian accord of 1920 lead to extending the construction of the Mag
+   c7:    23     6     1     1    58     0     0     0   e.g. Truel extended to n persons n players numbered 1~n play a shooting game. Their accuracy ra | Is the heap in "Data Structures Algorithms in Java" by Goodrich, Tamassia, and Goldwasser  | How can I analyze the time complexity of this Dynamic Time Warping algorithm implemented i
+minirc8 val docs nmi/acc 0.146 0.324 | 64-token windows nmi/acc 0.116 0.306
+mini32 val docs nmi/acc 0.612 0.272 | 64-token windows nmi/acc 0.492 0.242
+minirc32 val docs nmi/acc 0.317 0.186 | 64-token windows nmi/acc 0.283 0.184

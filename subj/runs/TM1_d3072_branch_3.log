@@ -1,0 +1,4 @@
+init: <All keys matched successfully> grown from 0
+step 0 loss 3.4945 t 1.0
+step 374 loss 3.5099 t 95.1
+RESULT TM1_d3072_branch_3 {"loss_nat": 3.5813, "loss_spliced": 3.7734, "loss_sp_near": 4.0865, "loss_sp_far": 3.607, "L1_nmi": null, "L3_nmi": null, "L3_matched_acc": null, "removal_own": null, "removal_other": null, "removal_specificity": null, "swap_other_minus_own": null, "train_secs": 95.1}

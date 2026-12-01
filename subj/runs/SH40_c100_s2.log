@@ -1,0 +1,22 @@
+step 0 loss 8.3374 t 0.5
+step 500 loss 5.6916 t 101.5
+step 1000 loss 5.5869 t 196.6
+step 1500 loss 5.0214 t 291.9
+step 2000 loss 5.0272 t 386.7
+step 2500 loss 4.7857 t 483.2
+step 3000 loss 4.4203 t 581.0
+step 3500 loss 4.6039 t 678.3
+step 4000 loss 4.4936 t 776.6
+step 4500 loss 4.4808 t 875.4
+step 5000 loss 4.4383 t 974.6
+step 5500 loss 4.2863 t 1072.5
+step 6000 loss 4.1726 t 1171.1
+step 6500 loss 4.0798 t 1270.4
+step 7000 loss 4.4294 t 1370.5
+step 7500 loss 4.0477 t 1469.2
+step 8000 loss 4.2115 t 1567.4
+step 8500 loss 3.9614 t 1664.2
+step 9000 loss 3.9078 t 1760.9
+step 9500 loss 4.1468 t 1862.2
+step 9999 loss 4.0616 t 1962.7
+RESULT SH40_c100_s2 {"loss_nat": 4.0859, "loss_spliced": 4.1738, "loss_sp_near": 4.3347, "loss_sp_far": 4.1079, "L1_nmi": 0.2985, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.2009, "removal_other": 0.0001, "removal_specificity": 200.7895, "swap_other_minus_own": 0.4084, "train_secs": 1962.7}

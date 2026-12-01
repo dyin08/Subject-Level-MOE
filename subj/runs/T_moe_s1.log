@@ -1,0 +1,8 @@
+step 0 loss 8.3467 t 0.4
+step 500 loss 5.7366 t 147.1
+step 1000 loss 5.0249 t 282.3
+step 1500 loss 5.2677 t 413.3
+step 2000 loss 5.0765 t 551.4
+step 2500 loss 4.8161 t 674.7
+step 2999 loss 4.6869 t 822.9
+RESULT T_moe_s1 {"loss_nat": 4.7585, "loss_spliced": 4.8323, "loss_sp_near": 4.9474, "loss_sp_far": 4.7822, "L1_nmi": 0.0113, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.1327, "removal_other": 0.1084, "removal_specificity": 1.2295, "swap_other_minus_own": 0.0498, "train_secs": 822.9}

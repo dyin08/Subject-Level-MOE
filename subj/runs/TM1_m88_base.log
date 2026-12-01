@@ -1,0 +1,22 @@
+step 0 loss 8.3601 t 1.0
+step 500 loss 5.3678 t 145.2
+step 1000 loss 5.1813 t 274.8
+step 1500 loss 4.6526 t 394.4
+step 2000 loss 4.3512 t 509.1
+step 2500 loss 4.4693 t 625.7
+step 3000 loss 4.3311 t 742.2
+step 3500 loss 4.3543 t 858.5
+step 4000 loss 4.1413 t 975.5
+step 4500 loss 3.9773 t 1094.5
+step 5000 loss 3.8343 t 1214.2
+step 5500 loss 3.7004 t 1334.5
+step 6000 loss 3.8365 t 1456.5
+step 6500 loss 3.7502 t 1576.2
+step 7000 loss 3.7047 t 1697.0
+step 7500 loss 3.7057 t 1818.5
+step 8000 loss 3.7504 t 1941.5
+step 8500 loss 3.5885 t 2061.6
+step 9000 loss 3.6169 t 2183.7
+step 9500 loss 3.7719 t 2306.0
+step 9999 loss 3.5836 t 2428.4
+RESULT TM1_m88_base {"loss_nat": 3.526, "loss_spliced": 3.708, "loss_sp_near": 4.0142, "loss_sp_far": 3.5526, "L1_nmi": 0.0415, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.0421, "removal_other": 0.0143, "removal_specificity": 5.0299, "swap_other_minus_own": 0.0534, "train_secs": 2428.4}

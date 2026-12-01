@@ -1,0 +1,22 @@
+step 0 loss 8.3621 t 0.5
+step 500 loss 5.9582 t 99.0
+step 1000 loss 5.1301 t 193.9
+step 1500 loss 5.225 t 288.7
+step 2000 loss 4.8539 t 383.3
+step 2500 loss 4.5917 t 477.2
+step 3000 loss 4.3512 t 571.4
+step 3500 loss 4.3035 t 665.5
+step 4000 loss 4.2516 t 761.0
+step 4500 loss 4.446 t 858.4
+step 5000 loss 4.3334 t 955.9
+step 5500 loss 4.5398 t 1053.3
+step 6000 loss 4.1966 t 1151.2
+step 6500 loss 3.8963 t 1249.3
+step 7000 loss 4.3696 t 1347.2
+step 7500 loss 3.8883 t 1444.9
+step 8000 loss 3.7385 t 1542.5
+step 8500 loss 3.5411 t 1641.1
+step 9000 loss 3.6726 t 1738.6
+step 9500 loss 3.9004 t 1836.6
+step 9999 loss 3.8766 t 1933.6
+RESULT WK_mixed_s2 {"loss_nat": 3.7692, "loss_spliced": 3.9452, "loss_sp_near": 4.0924, "loss_sp_far": 3.8473, "L1_nmi": 0.3932, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.1752, "removal_other": 0.0019, "removal_specificity": 157.5168, "swap_other_minus_own": 0.4253, "train_secs": 1933.6}

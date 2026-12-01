@@ -1,0 +1,5 @@
+init: <All keys matched successfully> grown from 0
+TRAINONLY emb FFSLICE 0 trainable 524288 of 904448
+step 0 loss 3.9891 t 0.2
+step 374 loss 3.8872 t 15.5
+RESULT SL_emb_lr3e-4_s0_4 {"loss_nat": 4.1637, "loss_spliced": 4.2639, "loss_sp_near": 4.4357, "loss_sp_far": 4.169, "L1_nmi": null, "L3_nmi": null, "L3_matched_acc": null, "removal_own": null, "removal_other": null, "removal_specificity": null, "swap_other_minus_own": null, "train_secs": 15.5}

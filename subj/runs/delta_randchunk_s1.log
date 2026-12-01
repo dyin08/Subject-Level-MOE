@@ -1,0 +1,8 @@
+step 0 loss 8.3656 t 1.8
+step 500 loss 5.3367 t 638.9
+step 1000 loss 4.7478 t 1316.4
+step 1500 loss 4.3542 t 1708.3
+step 2000 loss 4.4499 t 1999.2
+step 2500 loss 4.0492 t 3556.2
+step 2999 loss 4.1461 t 3800.5
+RESULT delta_randchunk_s1 {"loss_nat": 3.9974, "loss_spliced": 4.1758, "loss_sp_near": 4.431, "loss_sp_far": 4.0837, "L1_nmi": 0.0079, "L3_nmi": 0.0233, "L3_matched_acc": 0.1701, "removal_own": 0.2157, "removal_other": 0.1418, "removal_specificity": 1.4509, "swap_other_minus_own": 0.1045, "train_secs": 3800.5}

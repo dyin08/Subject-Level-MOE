@@ -1,0 +1,4 @@
+init: <All keys matched successfully> grown from 0
+step 0 loss 3.5927 t 0.3
+step 374 loss 3.4845 t 89.5
+RESULT TF1_d2048_branch_2 {"loss_nat": 3.3334, "loss_spliced": 3.5559, "loss_sp_near": 3.8736, "loss_sp_far": 3.417, "L1_nmi": null, "L3_nmi": null, "L3_matched_acc": null, "removal_own": null, "removal_other": null, "removal_specificity": null, "swap_other_minus_own": null, "train_secs": 89.5}

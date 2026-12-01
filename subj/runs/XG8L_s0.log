@@ -1,0 +1,9 @@
+init: <All keys matched successfully>
+step 0 loss 4.5255 t 0.3
+step 500 loss 4.6752 t 44.3
+step 1000 loss 4.8454 t 87.1
+step 1500 loss 4.5244 t 129.9
+step 2000 loss 4.8879 t 172.6
+step 2500 loss 4.8146 t 215.3
+step 2999 loss 4.8419 t 258.0
+RESULT XG8L_s0 {"loss_nat": 4.6085, "loss_spliced": 4.6605, "loss_sp_near": 4.753, "loss_sp_far": 4.6174, "L1_nmi": 0.1985, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.9548, "removal_other": 0.1177, "removal_specificity": 10.6069, "swap_other_minus_own": 1.0613, "train_secs": 258.0}

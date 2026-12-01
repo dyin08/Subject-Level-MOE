@@ -1,0 +1,6 @@
+start (30,000-step general model): 3.8796
+lr 3e-4: generalist +60,000 mixed steps 3.7860 | 8 subject experts x 7,500 own steps 3.5993
+lr 1e-3: generalist +60,000 mixed steps 3.7724 | 8 subject experts x 7,500 own steps 3.5635
+best against best (generalist lr 1e-3, experts lr 1e-3): experts better by +0.2089 +/- 0.0062 (s.e. over 1024 windows), on 8 of 8 subjects
+by subject (generalist, experts): {'math': (3.28, 3.065), 'physics': (3.578, 3.41), 'biology': (3.987, 3.79), 'chemistry': (3.6, 3.396), 'cs': (3.631, 3.453), 'law': (3.999, 3.79), 'history': (4.24, 3.991), 'cooking': (3.864, 3.613)}
+for scale: the same comparison at short training (10,000-step model + 3,000 steps) gave 0.05-0.06

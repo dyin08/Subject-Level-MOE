@@ -1,0 +1,8 @@
+step 0 loss 8.3789 t 1.1
+step 500 loss 5.447 t 286.0
+step 1000 loss 5.2716 t 690.7
+step 1500 loss 4.7053 t 1006.0
+step 2000 loss 4.5818 t 1390.1
+step 2500 loss 4.4707 t 2179.7
+step 2999 loss 4.5481 t 3769.5
+RESULT chunk64_nudge_s0 {"loss_nat": 4.3794, "loss_spliced": 4.5747, "loss_sp_near": 4.796, "loss_sp_far": 4.4482, "L1_nmi": 0.4402, "L3_nmi": 0.4419, "L3_matched_acc": 0.6924, "removal_own": 0.092, "removal_other": -0.0019, "removal_specificity": 92.0058, "swap_other_minus_own": 0.2035, "train_secs": 3769.5}

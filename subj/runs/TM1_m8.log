@@ -1,0 +1,9 @@
+init: <All keys matched successfully> grown from 0
+step 0 loss 3.6036 t 0.5
+step 500 loss 3.74 t 48.9
+step 1000 loss 3.9031 t 96.6
+step 1500 loss 3.6287 t 145.2
+step 2000 loss 3.5339 t 197.3
+step 2500 loss 3.8704 t 246.4
+step 2999 loss 3.8184 t 297.3
+RESULT TM1_m8 {"loss_nat": 3.5741, "loss_spliced": 3.7543, "loss_sp_near": 4.0609, "loss_sp_far": 3.594, "L1_nmi": 0.007, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.2319, "removal_other": 0.1638, "removal_specificity": 1.4411, "swap_other_minus_own": 0.0819, "train_secs": 297.3}

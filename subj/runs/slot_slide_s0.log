@@ -1,0 +1,8 @@
+step 0 loss 8.3506 t 1.8
+step 500 loss 5.1984 t 385.0
+step 1000 loss 4.8369 t 738.3
+step 1500 loss 4.276 t 1090.7
+step 2000 loss 4.2033 t 1432.0
+step 2500 loss 4.1118 t 1775.4
+step 2999 loss 4.1604 t 2148.4
+RESULT slot_slide_s0 {"loss_nat": 3.9976, "loss_spliced": 4.1764, "loss_sp_near": 4.4418, "loss_sp_far": 4.0802, "L1_nmi": null, "L3_nmi": null, "L3_matched_acc": null, "removal_own": null, "removal_other": null, "removal_specificity": null, "swap_other_minus_own": null, "train_secs": 2148.4}

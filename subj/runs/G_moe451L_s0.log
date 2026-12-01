@@ -1,0 +1,22 @@
+step 0 loss 8.3332 t 2.6
+step 500 loss 5.665 t 75.4
+step 1000 loss 5.4235 t 153.9
+step 1500 loss 4.9351 t 257.2
+step 2000 loss 5.042 t 354.9
+step 2500 loss 4.8244 t 444.6
+step 3000 loss 4.5952 t 543.3
+step 3500 loss 4.3963 t 641.5
+step 4000 loss 4.3329 t 747.7
+step 4500 loss 4.5539 t 858.1
+step 5000 loss 4.2005 t 1000.5
+step 5500 loss 4.1961 t 1129.2
+step 6000 loss 4.1542 t 1253.6
+step 6500 loss 4.2221 t 1378.4
+step 7000 loss 4.2999 t 1453.2
+step 7500 loss 4.2514 t 1537.5
+step 8000 loss 4.1943 t 1611.7
+step 8500 loss 4.0717 t 1737.8
+step 9000 loss 4.1009 t 1824.4
+step 9500 loss 4.2209 t 1924.0
+step 9999 loss 4.0934 t 2002.5
+RESULT G_moe451L_s0 {"loss_nat": 4.0141, "loss_spliced": 4.1169, "loss_sp_near": 4.2724, "loss_sp_far": 4.0432, "L1_nmi": 0.0113, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.1675, "removal_other": 0.0997, "removal_specificity": 1.6603, "swap_other_minus_own": 0.1122, "train_secs": 2002.5}

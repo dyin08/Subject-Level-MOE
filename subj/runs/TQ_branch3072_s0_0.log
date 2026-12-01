@@ -1,0 +1,4 @@
+init: <All keys matched successfully> grown from 0
+step 0 loss 3.5053 t 0.3
+step 374 loss 3.3408 t 21.9
+RESULT TQ_branch3072_s0_0 {"loss_nat": 4.0011, "loss_spliced": 4.1115, "loss_sp_near": 4.2937, "loss_sp_far": 4.023, "L1_nmi": null, "L3_nmi": null, "L3_matched_acc": null, "removal_own": null, "removal_other": null, "removal_specificity": null, "swap_other_minus_own": null, "train_secs": 21.9}

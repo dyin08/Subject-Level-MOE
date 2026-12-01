@@ -1,0 +1,2 @@
+s/step: MoE 88 0.1087, MoE 8 0.0328, MoE-8 subject expert 0.0340; MoE 88 / MoE 8 = 3.31
+MoE 88 from scratch, 90,000 steps: 9787 s. Subject route: base 30,000 x MoE 8 = 985 s, 8 experts x 32402 steps = 8802 s.

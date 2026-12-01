@@ -1,0 +1,8 @@
+step 0 loss 8.3528 t 0.4
+step 500 loss 5.6552 t 158.2
+step 1000 loss 5.4526 t 302.4
+step 1500 loss 5.0606 t 446.2
+step 2000 loss 5.2158 t 590.0
+step 2500 loss 5.0395 t 744.5
+step 2999 loss 4.9835 t 912.7
+RESULT T_orc_s0 {"loss_nat": 4.7974, "loss_spliced": 4.8519, "loss_sp_near": 4.9284, "loss_sp_far": 4.8164, "L1_nmi": 1.0, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.276, "removal_other": 0.0, "removal_specificity": 276.0343, "swap_other_minus_own": 0.3108, "train_secs": 912.7}

@@ -1,0 +1,6 @@
+generalist, lr 3e-4: 3.4244
+generalist, lr 1e-3: 3.4210
+full copy          told the subject 3.2352: better than the generalist (lr 1e-3) by +0.1858 +/- 0.0049 on 8/8 subjects | wrong expert costs +1.561 | not told: classifier at 64 3.4489, best of 8 on first 32 3.3137
+feed-forward only  told the subject 3.3672: better than the generalist (lr 1e-3) by +0.0538 +/- 0.0027 on 8/8 subjects | wrong expert costs +0.444 | not told: classifier at 64 3.4343, best of 8 on first 32 3.4165
+word table only    told the subject 3.3647: better than the generalist (lr 1e-3) by +0.0563 +/- 0.0039 on 8/8 subjects | wrong expert costs +1.029 | not told: classifier at 64 3.4590, best of 8 on first 32 3.4184
+tiny-size result for comparison: full copy better by 0.209 (told the subject)

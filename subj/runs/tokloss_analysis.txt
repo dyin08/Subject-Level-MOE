@@ -1,0 +1,83 @@
+
+== overall
+group                         tokens loss share  mean CE | subj(pfxd)-MoE MoE+info-MoE real-random clusters
+all tokens                    100.0%     100.0%    3.305 |        +0.0438      +0.0094              -0.0152
+
+== token type (of the token being predicted)
+group                         tokens loss share  mean CE | subj(pfxd)-MoE MoE+info-MoE real-random clusters
+word continuation              31.4%      20.3%    2.139 |        +0.0626      +0.0032              -0.0137
+common word (top150)           20.8%      18.1%    2.870 |        +0.0275      +0.0134              -0.0145
+other word start               27.4%      47.3%    5.716 |        +0.0354      +0.0102              -0.0272
+punct/symbol/LaTeX             10.0%       7.4%    2.432 |        +0.0645      +0.0276              +0.0050
+number                          6.9%       5.0%    2.387 |        +0.0216      -0.0002              -0.0181
+whitespace/newline              3.5%       1.9%    1.811 |        +0.0227      +0.0023              +0.0091
+
+== frequency rank of the predicted token
+group                         tokens loss share  mean CE | subj(pfxd)-MoE MoE+info-MoE real-random clusters
+rank 0-100                     42.2%      28.6%    2.241 |        +0.0341      +0.0098              -0.0108
+rank 100-1000                  37.2%      40.6%    3.603 |        +0.0552      +0.0128              -0.0136
+rank 1000-4000                 20.6%      30.8%    4.941 |        +0.0436      +0.0024              -0.0270
+rank 4000-1000000000            0.0%       0.0%   14.364 |        -1.4614      +0.1043              -0.6898
+
+== subject-specificity of the predicted token
+group                         tokens loss share  mean CE | subj(pfxd)-MoE MoE+info-MoE real-random clusters
+generic (<1.5x)                50.3%      43.4%    2.853 |        +0.0408      +0.0139              -0.0118
+somewhat (1.5-3x)              39.0%      44.6%    3.783 |        +0.0485      +0.0060              -0.0138
+subject-specific (>=3x)        10.7%      12.0%    3.694 |        +0.0413      +0.0009              -0.0361
+
+== already appeared earlier in the window?
+group                         tokens loss share  mean CE | subj(pfxd)-MoE MoE+info-MoE real-random clusters
+new in window                  57.4%      71.1%    4.096 |        +0.0545      +0.0163              -0.0144
+repeat (copyable)              42.6%      28.9%    2.241 |        +0.0295      +0.0001              -0.0162
+
+== position in the document
+group                         tokens loss share  mean CE | subj(pfxd)-MoE MoE+info-MoE real-random clusters
+tokens 0-16                     2.7%       3.1%    3.726 |        +0.0704      +0.0288              -0.0198
+tokens 16-64                    8.2%       8.2%    3.305 |        +0.0647      +0.0224              +0.0036
+tokens 64-256                  31.6%      31.3%    3.275 |        +0.0447      +0.0152              -0.0109
+tokens 256-1024                48.0%      48.1%    3.312 |        +0.0390      +0.0036              -0.0198
+tokens 1024-1000000000          9.4%       9.3%    3.255 |        +0.0397      +0.0028              -0.0214
+
+== position in the model's window
+group                         tokens loss share  mean CE | subj(pfxd)-MoE MoE+info-MoE real-random clusters
+pos 0-16                        6.2%       7.3%    3.872 |        -0.0040      -0.0397              -0.0550
+pos 16-64                      18.8%      19.2%    3.384 |        +0.0548      +0.0085              -0.0099
+pos 64-256                     75.0%      73.5%    3.239 |        +0.0451      +0.0137              -0.0132
+
+== subject
+group                         tokens loss share  mean CE | subj(pfxd)-MoE MoE+info-MoE real-random clusters
+math                           12.5%      10.7%    2.831 |        +0.0423      +0.0082              -0.0100
+physics                        12.5%      12.1%    3.199 |        +0.0407      +0.0223              -0.0132
+biology                        12.5%      13.3%    3.530 |        +0.0606      +0.0083              -0.0017
+chemistry                      12.5%      11.5%    3.049 |        +0.0434      -0.0007              -0.0161
+cs                             12.5%      11.9%    3.134 |        +0.0500      +0.0135              -0.0025
+law                            12.5%      13.3%    3.527 |        +0.0272      +0.0047              -0.0255
+history                        12.5%      14.2%    3.742 |        +0.0517      +0.0089              -0.0243
+cooking                        12.5%      13.0%    3.431 |        +0.0348      +0.0101              -0.0282
+
+Tokens carrying the most total loss (count, mean CE, share of all loss):
+  ' the'           n= 3689  CE 1.79  1.52%
+  ','              n= 2954  CE 2.05  1.40%
+  '.'              n= 2857  CE 1.69  1.12%
+  ' a'             n= 1790  CE 2.49  1.03%
+  ' in'            n= 1189  CE 3.21  0.88%
+  ' and'           n= 1228  CE 2.95  0.84%
+  ' of'            n= 1966  CE 1.64  0.75%
+  '\n'             n= 3075  CE 1.03  0.73%
+  ' to'            n= 1711  CE 1.84  0.73%
+  ' ('             n=  720  CE 3.83  0.64%
+  ' is'            n= 1434  CE 1.91  0.63%
+  ' that'          n=  977  CE 2.74  0.62%
+  ' for'           n=  637  CE 3.54  0.52%
+  ' I'             n=  769  CE 2.68  0.48%
+  ' it'            n=  669  CE 3.08  0.48%
+  ' $'             n=  899  CE 2.26  0.47%
+  '-'              n=  765  CE 2.60  0.46%
+  ' with'          n=  452  CE 3.65  0.38%
+  's'              n=  966  CE 1.68  0.38%
+  ' '              n=  485  CE 3.21  0.36%
+  ' on'            n=  433  CE 3.58  0.36%
+  ' or'            n=  374  CE 4.05  0.35%
+  ' this'          n=  409  CE 3.61  0.34%
+  ' as'            n=  414  CE 3.53  0.34%
+  ' an'            n=  343  CE 4.16  0.33%

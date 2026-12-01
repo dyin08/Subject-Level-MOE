@@ -1,0 +1,4 @@
+init: <All keys matched successfully>
+step 0 loss 4.7837 t 0.3
+step 374 loss 4.6663 t 36.4
+RESULT XB8_5 {"loss_nat": 4.729, "loss_spliced": 4.7756, "loss_sp_near": 4.8601, "loss_sp_far": 4.7472, "L1_nmi": 0.2031, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.8923, "removal_other": 0.1086, "removal_specificity": 10.7108, "swap_other_minus_own": 0.9892, "train_secs": 36.4}

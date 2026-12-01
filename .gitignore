@@ -1,0 +1,18 @@
+# Large, downloaded or regenerable files stay local (about 11 GB): datasets, tokenised text, checkpoints, per-token losses.
+subj/ckpt/
+subj/data/
+subj/data_wiki/
+subj/data_fine/
+subj/raw/
+subj/wiki_dl/
+subj/clusters/
+subj/shelf/
+subj/emb/
+subj/tokloss/
+*.pt
+*.npz
+*.npy
+*.parquet
+*.zip
+__pycache__/
+.DS_Store

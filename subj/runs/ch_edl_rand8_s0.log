@@ -1,0 +1,8 @@
+step 0 loss 8.3789 t 2.0
+step 500 loss 5.4452 t 376.7
+step 1000 loss 5.1753 t 717.4
+step 1500 loss 4.6121 t 1059.2
+step 2000 loss 4.5049 t 1401.3
+step 2500 loss 4.449 t 3536.9
+step 2999 loss 4.4922 t 7635.0
+RESULT ch_edl_rand8_s0 {"loss_nat": 4.3335, "loss_spliced": 4.4945, "loss_sp_near": 4.6987, "loss_sp_far": 4.4084, "L1_nmi": 0.0917, "L3_nmi": 0.1059, "L3_matched_acc": 0.2334, "removal_own": 0.0327, "removal_other": 0.0133, "removal_specificity": 2.7029, "swap_other_minus_own": 0.126, "train_secs": 7635.0}

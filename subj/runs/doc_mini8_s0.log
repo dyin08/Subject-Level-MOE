@@ -1,0 +1,9 @@
+step 0 loss 8.3734 t 1.2
+step 500 loss 5.2854 t 273.1
+step 1000 loss 5.1277 t 568.3
+step 1500 loss 4.5509 t 899.7
+step 2000 loss 4.4464 t 1292.3
+step 2500 loss 4.2851 t 1625.1
+step 2999 loss 4.3565 t 1956.3
+XM doc_mini8_s0 {"ordinary": 0.11726742307655513, "ordinary_se": 0.011911768896028121, "ordinary_pos": 1.0, "routed": 0.0304285220336169, "routed_se": 0.012857668372964415, "routed_pos": 0.6875, "matched": 0.03268457527375922, "matched_se": 0.012268409538827001, "matched_pos": 0.6875, "share": 0.7421433423784152, "coverage": 1.0}
+RESULT doc_mini8_s0 {"loss_nat": 4.2313, "loss_spliced": 4.3487, "loss_sp_near": 4.475, "loss_sp_far": 4.3057, "L1_nmi": 0.6609, "L3_nmi": 0.6609, "L3_matched_acc": 0.7212, "removal_own": 0.3468, "removal_other": 0.0141, "removal_specificity": 89.573, "swap_other_minus_own": 0.4583, "train_secs": 1956.3}

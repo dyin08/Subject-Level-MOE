@@ -1,0 +1,8 @@
+generalist 3.7724 | experts, told the subject 3.6368 (gain 0.1355)
+swap: mean loss of an expert on the other subjects' windows 3.9774 vs generalist on those 3.7724
+commit at   4: classifier 3.8073 (keeps -25.8%, right subject  43.5%) | best-of-8 on first n 3.8111 (keeps -28.6%, right  42.4%)
+commit at   8: classifier 3.7733 (keeps  -0.7%, right subject  51.4%) | best-of-8 on first n 3.7579 (keeps  10.7%, right  55.7%)
+commit at  16: classifier 3.7492 (keeps  17.1%, right subject  61.2%) | best-of-8 on first n 3.7189 (keeps  39.4%, right  69.6%)
+commit at  32: classifier 3.7268 (keeps  33.6%, right subject  70.6%) | best-of-8 on first n 3.7053 (keeps  49.5%, right  80.2%)
+commit at  64: classifier 3.7327 (keeps  29.3%, right subject  77.9%) | best-of-8 on first n 3.7194 (keeps  39.1%, right  88.1%)
+reference, classifier re-picks every token (needs re-running the prefix on a switch): 3.6891

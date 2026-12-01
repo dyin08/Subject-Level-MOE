@@ -1,0 +1,22 @@
+step 0 loss 8.3473 t 0.3
+step 500 loss 5.7194 t 72.8
+step 1000 loss 4.8815 t 143.4
+step 1500 loss 5.0672 t 213.4
+step 2000 loss 4.8919 t 283.6
+step 2500 loss 4.5622 t 353.4
+step 3000 loss 4.5508 t 423.0
+step 3500 loss 4.3246 t 492.9
+step 4000 loss 4.5094 t 562.6
+step 4500 loss 4.2352 t 631.8
+step 5000 loss 4.0557 t 701.1
+step 5500 loss 4.3989 t 770.4
+step 6000 loss 3.9633 t 838.9
+step 6500 loss 4.0073 t 908.8
+step 7000 loss 4.0338 t 978.9
+step 7500 loss 4.0993 t 1048.4
+step 8000 loss 3.7994 t 1117.7
+step 8500 loss 3.8303 t 1186.4
+step 9000 loss 4.0535 t 1255.2
+step 9500 loss 3.9699 t 1324.3
+step 9999 loss 3.8003 t 1392.7
+RESULT T64L_s1 {"loss_nat": 3.9087, "loss_spliced": 4.0131, "loss_sp_near": 4.2002, "loss_sp_far": 3.9327, "L1_nmi": 0.0527, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.0831, "removal_other": 0.0353, "removal_specificity": 3.1073, "swap_other_minus_own": 0.0853, "train_secs": 1392.7}

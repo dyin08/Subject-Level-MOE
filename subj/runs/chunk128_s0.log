@@ -1,0 +1,8 @@
+step 0 loss 8.3713 t 1.3
+step 500 loss 5.4125 t 241.6
+step 1000 loss 5.1117 t 482.5
+step 1500 loss 4.569 t 2532.4
+step 2000 loss 4.4599 t 5150.2
+step 2500 loss 4.3992 t 7363.2
+step 2999 loss 4.4572 t 9841.6
+RESULT chunk128_s0 {"loss_nat": 4.2949, "loss_spliced": 4.4602, "loss_sp_near": 4.6628, "loss_sp_far": 4.3813, "L1_nmi": 0.1262, "L3_nmi": 0.2257, "L3_matched_acc": 0.3184, "removal_own": 0.0245, "removal_other": 0.0041, "removal_specificity": 10.7211, "swap_other_minus_own": 0.032, "train_secs": 9841.6}

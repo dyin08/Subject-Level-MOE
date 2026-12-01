@@ -1,0 +1,47 @@
+pruned shelf, match lengths (2, 4, 8): 6.6M entries per subject = about 80 MB
+gain from the pruned own-subject shelf, per model:
+  tiny_d384      alone 4.1570  with shelf 3.7189  gain +0.4381 +/- 0.0080
+  tiny_d384sm_s0 alone 4.8680  with shelf 3.8214  gain +1.0466 +/- 0.0129
+  tiny_d384_s1   alone 4.1708  with shelf 3.7221  gain +0.4488 +/- 0.0080
+  tiny_d384sm_s1 alone 4.8552  with shelf 3.8152  gain +1.0400 +/- 0.0129
+  tiny_d384_30k  alone 3.8796  with shelf 3.5749  gain +0.3047 +/- 0.0063
+  tiny_d384sm_30k alone 4.4789  with shelf 3.6702  gain +0.8087 +/- 0.0117
+  tiny_m88_30k   alone 3.5805  with shelf 3.4263  gain +0.1543 +/- 0.0042
+tiny_d384_30k + shelf: 3.5749 (83 MB in use)  vs  tiny_m88_30k alone: 3.5805 (72 MB) | shelf side better by +0.0056 +/- 0.0052 (s.e. over 1024 windows), on 4 of 8 subjects
+tiny_d384sm_30k + shelf: 3.6702 (83 MB in use)  vs  tiny_m88_30k alone: 3.5805 (72 MB) | shelf side better by -0.0897 +/- 0.0063 (s.e. over 1024 windows), on 0 of 8 subjects
+both with shelf | tiny_d384sm_s0: 3.8214 (alone 4.8680)  vs  tiny_d384: 3.7189 (alone 4.1570) | first better by -0.1025 +/- 0.0026, on 0 of 8 subjects
+both with shelf | tiny_d384sm_s1: 3.8152 (alone 4.8552)  vs  tiny_d384_s1: 3.7221 (alone 4.1708) | first better by -0.0932 +/- 0.0023, on 0 of 8 subjects
+both with shelf | tiny_d384sm_30k: 3.6702 (alone 4.4789)  vs  tiny_d384_30k: 3.5749 (alone 3.8796) | first better by -0.0953 +/- 0.0030, on 0 of 8 subjects
+
+tiny_d384 (ordinary)  vs  tiny_d384sm_s0 (trained with the shelf)
+targets where the shelf has   share | alone: ordinary  with-shelf-trained | +shelf: ordinary  with-shelf-trained | blend weight: ordinary, trained
+nothing on the shelf           6.1% |           4.275               4.700 |            4.275               4.700 | 0.00, 0.00
+2-token context, seen 2-4x     3.5% |           4.217               4.700 |            3.875               4.089 | 0.23, 0.28
+2-token context, seen 5+x     54.7% |           4.246               4.990 |            3.809               3.874 | 0.45, 0.60
+4-token, 2-4x                  9.5% |           4.129               4.802 |            3.729               3.896 | 0.25, 0.30
+4-token, 5+x                  24.0% |           3.999               4.738 |            3.479               3.547 | 0.45, 0.50
+8-token, 2-4x                  0.9% |           3.506               4.328 |            2.472               2.574 | 0.50, 0.55
+8-token, 5+x                   1.2% |           3.196               4.179 |            1.973               1.996 | 0.70, 0.75
+all targets                  100.0% |          4.1570              4.8680 |           3.7189              3.8214 |
+
+tiny_d384_s1 (ordinary)  vs  tiny_d384sm_s1 (trained with the shelf)
+targets where the shelf has   share | alone: ordinary  with-shelf-trained | +shelf: ordinary  with-shelf-trained | blend weight: ordinary, trained
+nothing on the shelf           6.1% |           4.262               4.663 |            4.262               4.663 | 0.00, 0.00
+2-token context, seen 2-4x     3.5% |           4.239               4.660 |            3.882               4.060 | 0.23, 0.28
+2-token context, seen 5+x     54.7% |           4.263               4.977 |            3.813               3.871 | 0.45, 0.60
+4-token, 2-4x                  9.5% |           4.141               4.784 |            3.734               3.886 | 0.25, 0.30
+4-token, 5+x                  24.0% |           4.011               4.738 |            3.482               3.545 | 0.45, 0.50
+8-token, 2-4x                  0.9% |           3.553               4.345 |            2.498               2.590 | 0.50, 0.55
+8-token, 5+x                   1.2% |           3.197               4.132 |            1.967               2.004 | 0.70, 0.75
+all targets                  100.0% |          4.1708              4.8552 |           3.7221              3.8152 |
+
+tiny_d384_30k (ordinary)  vs  tiny_d384sm_30k (trained with the shelf)
+targets where the shelf has   share | alone: ordinary  with-shelf-trained | +shelf: ordinary  with-shelf-trained | blend weight: ordinary, trained
+nothing on the shelf           6.1% |           4.045               4.260 |            4.045               4.260 | 0.00, 0.00
+2-token context, seen 2-4x     3.5% |           3.947               4.253 |            3.672               3.827 | 0.20, 0.25
+2-token context, seen 5+x     54.7% |           3.958               4.594 |            3.669               3.755 | 0.40, 0.50
+4-token, 2-4x                  9.5% |           3.871               4.434 |            3.571               3.706 | 0.20, 0.30
+4-token, 5+x                  24.0% |           3.734               4.376 |            3.357               3.422 | 0.35, 0.45
+8-token, 2-4x                  0.9% |           3.186               3.893 |            2.368               2.453 | 0.47, 0.53
+8-token, 5+x                   1.2% |           2.743               3.850 |            1.872               1.920 | 0.62, 0.70
+all targets                  100.0% |          3.8796              4.4789 |           3.5749              3.6702 |
