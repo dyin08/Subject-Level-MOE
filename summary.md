@@ -9,7 +9,7 @@ Can a Mixture-of-Experts language model whose experts are *subject experts* (cho
 ## The answer so far
 
 - **No strong result on real text.** Every subject-expert design tied or lost against a fair per-token MoE on the Stack Exchange data.
-- **One fair, replicated win**, on constructed data: when subjects are made to disagree heavily, subject-grouped experts beat a same-size flat MoE by about 0.07 on three seeds, on a tiny model. At full size it shrinks to 0.00–0.03 over two seeds, and at maximum conflict it reverses (0.05 worse with either wall design, with 2 layers or 4, one seed).
+- **One fair, replicated win**, on constructed data: when subjects are made to disagree heavily, subject-grouped experts beat a same-size flat MoE by about 0.07 on three seeds, on a tiny model. At full size it shrinks to 0.00–0.03 over two seeds, and at maximum conflict it reverses (0.05 worse with either wall design, with 2 layers or 4, one seed). The cause is group size: with 11 private experts per subject instead of 4, full size wins again by 0.013 (one seed so far), and with 4 the tiny win disappears.
 - **The experts are real specialists.** In every design, swapping in the wrong subject's expert hurt. Specialisation was never the problem; it just did not buy accuracy.
 - **Why:** a per-token MoE that is told the subject can already do anything a subject router can, and on this data subjects rarely conflict (0.1–0.3% of gradient conflict is between subjects; about 11% of tokens are subject-specific).
 - **Still running:** a test on Wikipedia in eight languages (natural conflict) and a longer-training test. See the last section.
@@ -377,6 +377,15 @@ Result (12-02 03:44, `runs/depth_an.log`): groups **worse than flat by 0.053 ± 
 
 **Queued 12-02: experts per subject** (`gcount_q.sh`, `gcount_an.py`). Tests the likeliest remaining cause by changing only the expert count, in both directions. (1) Full width, 2 layers, **88 experts (11 per subject)**, CONFLICT=3796, seed 0; otherwise identical to `FX32L2_*`. (2) Tiny model, **32 experts (4 per subject)**, CONFLICT=3700, seed 0; otherwise identical to `CEILT_*` (groups +0.11 at 88 experts). (3) Only if (1) has groups ahead, (1) again with seed 1. Written before running: if group size is the cause, (1) groups beat flat by 0.03 or more and (2) the tiny win falls below 0.03 or reverses; if (1) still loses and (2) still wins by 0.08 or more, group size is not the cause and context 256, hidden 512 and batch 24 are left. Bet: (1) groups win by about 0.04; (2) the tiny win halves to about 0.05. Memory: uncapped, the 88-expert full-size pair took 17 + 10 GB (over the 10 GB cap: the dispatch pads every expert to the busiest one), so the full-size runs go one at a time with the GPU allocator capped at 8 GB. Earlier full-size pairs ran two at a time and their memory was not measured. The 88-expert flat run then trained to the end and saved its checkpoint, but ran out of memory in the after-training swap test (32 sequences forced through one expert; padded to all 88 experts). Fixed without rerunning (`gcount2_q.sh`): `EVAL_BS=8` evaluates 8 sequences at a time (same losses), and missing RESULT lines are recomputed from the checkpoints.
 
+Result, seed 0 (12-02 about 15:30, `runs/gcount_an.log`; paired per window, 1,024 windows, ± s.e.):
+
+| | 4 private experts per subject | 11 private experts per subject |
+|---|---|---|
+| Tiny (2 layers, d128) | **+0.001 ± 0.003** (5/8 subjects) | +0.11 (3 seeds, `loss_nat`) |
+| Full width, 2 layers | −0.053 ± 0.003 (0/8) | **+0.013 ± 0.002** (7/8) |
+
+(+ = groups better than flat; new cells in bold.) Group size is the main cause: 11 → 4 per subject erases the tiny win, and 4 → 11 turns the full-size loss into a win, a swing of 0.066. Predictions: (2) the tiny win fell below 0.03 as the criterion for "group size is the cause" required, but my bet (halves to 0.05) failed; (1) the full-size groups won, but by 0.013, not the 0.03 or more predicted (failed). In both new cells walls help on conflicted targets (tiny +0.020, full +0.023) and cost on the rest (−0.030, −0.003). At full size, even with 11 per subject, the win is a fifth of the tiny one. Seed 1 of the full-size pair is running (`gcount2_q.sh` runs it because groups came out ahead).
+
 **Training curves, no new runs (12-02).** Flat minus groups on training loss (+ = groups better), averaged over bands of steps. Tiny, 88 experts, CONFLICT=3700 (3 seeds): about +0.01 to +0.04 over steps 0–1,500, then a steady +0.09 to +0.13 from step 4,000 to 10,000; the walls' lead does not fade with training. Full width, 32 experts, CONFLICT=3796: 2 layers −0.04/−0.07 (steps 1,500–5,000) to −0.04 (7,500–9,000); 4 layers −0.08 to −0.04. The walls' deficit at full size roughly halves over training. Full width, 2 layers, 88 experts (running): +0.01 to +0.06 from step 2,000 on, i.e. groups ahead on training loss where with 32 experts they were behind.
 
 **Queued 12-02: one follow-up, chosen by the experts-per-subject result** (`gnext_q.sh`, `gnext_an.py`; after `gcount2_q.sh`). (A) If the 2-layer 88-expert groups are ahead (paired gap averaged over the seeds run): the same at 4 layers, the standard full size. With 32 experts depth changed nothing, so, written before running, the 4-layer gap is within 0.02 of the 2-layer gap; if groups lose at 4 layers, depth matters once groups are big enough. (B) Otherwise: 2 layers, 32 experts, 3× the training (27,000 steps). Written before running: if training length holds walls back at full size, groups tie or win; if the deficit stays at 0.03 or more, it is not training length. Bet: shrinks to about 0.02. New `UNPAD=3` option: when padding would exceed 3× the tokens, each expert runs on its own tokens (same outputs and gradients, checked exactly on CPU; checked end to end on the tiny model at the start of the queue), which bounds memory.
@@ -409,6 +418,8 @@ Result (12-02 03:44, `runs/depth_an.log`): groups **worse than flat by 0.053 ± 
 | Mixed, maximum conflict, full size | Flat 32 + label | Lost (0.051, 1 seed) |
 | Subject groups, maximum conflict, full size | Flat 32 + label | Lost (0.056, 1 seed) |
 | Subject groups, maximum conflict, full size with 2 layers | Flat 32 + label | Lost (0.053, 1 seed) |
+| Subject groups, 11 per subject, maximum conflict, full size with 2 layers | Flat 88 + label | **Won** (0.013, 1 seed; seed 2 running) |
+| Subject groups, 4 per subject, maximum conflict, tiny | Flat 32 + label | Tie (0.001) |
 | Subject groups / mixed, original data | Flat 88 + label | Lost (0.164 / 0.039) |
 
 ## Caveats

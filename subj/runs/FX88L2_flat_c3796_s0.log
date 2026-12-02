@@ -1,0 +1,61 @@
+step 0 loss 8.3518 t 0.8
+step 500 loss 5.8033 t 2180.0
+step 1000 loss 5.5992 t 2603.1
+step 1500 loss 4.907 t 2771.0
+step 2000 loss 4.7716 t 2937.5
+step 2500 loss 4.6331 t 3100.2
+step 3000 loss 4.5929 t 3270.4
+step 3500 loss 4.5804 t 3460.0
+step 4000 loss 4.3119 t 3645.9
+step 4500 loss 4.2367 t 3837.8
+step 5000 loss 4.2042 t 4026.1
+step 5500 loss 4.1037 t 4221.7
+step 6000 loss 3.8771 t 4425.3
+step 6500 loss 4.0283 t 4634.6
+step 7000 loss 4.1258 t 4835.4
+step 7500 loss 3.8983 t 5024.0
+step 8000 loss 3.8068 t 5209.7
+step 8500 loss 3.7094 t 5417.7
+step 8999 loss 3.8733 t 5642.6
+Traceback (most recent call last):
+  File "/Users/davinyin1/Downloads/CS2420/CS2420 Projects/subj/subj_moe.py", line 1273, in <module>
+    Ls, _ = run(xt, yt, force=[int(m[s]) for m in match])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/davinyin1/Downloads/CS2420/CS2420 Projects/subj/subj_moe.py", line 1069, in run
+    lg, _, idxs = model(xb[:, :-1], yb[:, :-1])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/davinyin1/Downloads/CS2420/CS2420 Projects/subj/subj_moe.py", line 871, in forward
+    h, a, i = b(h, labels); aux = aux + a; idxs.append(i)
+              ^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/davinyin1/Downloads/CS2420/CS2420 Projects/subj/subj_moe.py", line 707, in forward
+    y, aux, idx = s.ff(s.ln2(h), labels)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/davinyin1/Downloads/CS2420/CS2420 Projects/subj/subj_moe.py", line 291, in forward
+    ob = s.experts(buf)[ids, rank]
+         ^^^^^^^^^^^^^^
+  File "/Users/davinyin1/Downloads/CS2420/CS2420 Projects/subj/subj_moe.py", line 249, in experts
+    return torch.bmm(F.gelu(torch.bmm(buf, s.w1)), s.w2)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: MPS backend out of memory (MPS allocated: 7.43 GiB, other allocations: 120.69 MiB, max allowed: 7.99 GiB). Tried to allocate 1.38 GiB on shared pool. Use PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.0 to disable upper limit for memory allocations (may cause system failure).
+RESULT FX88L2_flat_c3796_s0 {"loss_nat": 3.8417, "loss_spliced": 3.9899, "loss_sp_near": 4.1723, "loss_sp_far": 3.9181, "L1_nmi": 0.5214, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.3961, "removal_other": 0.0013, "removal_specificity": 329.684, "swap_other_minus_own": 0.7455, "train_secs": 0.1}

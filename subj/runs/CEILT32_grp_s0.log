@@ -1,0 +1,22 @@
+step 0 loss 8.3276 t 0.7
+step 500 loss 6.2642 t 66.7
+step 1000 loss 6.1251 t 122.9
+step 1500 loss 5.7074 t 178.1
+step 2000 loss 5.8343 t 236.9
+step 2500 loss 5.741 t 295.6
+step 3000 loss 5.4057 t 360.4
+step 3500 loss 5.167 t 410.5
+step 4000 loss 5.1214 t 470.2
+step 4500 loss 5.2885 t 526.2
+step 5000 loss 4.7879 t 581.0
+step 5500 loss 4.9112 t 640.7
+step 6000 loss 4.7524 t 695.7
+step 6500 loss 4.8125 t 749.9
+step 7000 loss 4.95 t 805.7
+step 7500 loss 5.0366 t 861.7
+step 8000 loss 4.7965 t 923.8
+step 8500 loss 4.6893 t 978.2
+step 9000 loss 4.7951 t 1039.8
+step 9500 loss 4.7822 t 1101.7
+step 9999 loss 4.6694 t 1153.7
+RESULT CEILT32_grp_s0 {"loss_nat": 4.634, "loss_spliced": 4.6816, "loss_sp_near": 4.7656, "loss_sp_far": 4.6502, "L1_nmi": 0.7752, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.4964, "removal_other": 0.0, "removal_specificity": 496.3878, "swap_other_minus_own": 1.9444, "train_secs": 1153.7}

@@ -19,3 +19,5 @@ __pycache__/
 !subj/tokloss/
 !subj/tokloss/*.npz
 !subj/tokloss/*.npy
+# Empty marker files the queue scripts touch when they finish
+subj/runs/*_done
