@@ -39,6 +39,7 @@ def bench(mk, B):
 arms = [(f"dense {HID*k}", lambda k=k: Dense(HID*k)) for k in (1, 2, 4, 8)]
 for E in (8, 88):
     for mode in ("dispatch", "gather"): arms.append((f"MoE {E} {mode}", lambda E=E, mode=mode: MoE(E, mode)))
-for B in (1, 16):
+for B in [int(b) for b in os.environ.get("BB", "1,16").split(",")]:   # BB=1,16,64,256: batch sizes (default as before)
     for name, mk in arms:
+        if "gather" in name and B * T > 2048: continue   # gather copies two weight matrices per token: several GB at batch 64+
         us = bench(mk, B); print(json.dumps({"dev": str(dev), "batch": B, "arm": name, "us_per_token": round(us, 2)}), flush=True)
