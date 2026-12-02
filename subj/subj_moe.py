@@ -287,8 +287,13 @@ class MoE(nn.Module):
         order = torch.argsort(fi); ids = fi[order]
         counts = torch.bincount(fi, minlength=args.experts)
         rank = torch.arange(ids.numel(), device=h.device) - (torch.cumsum(counts, 0) - counts)[ids]
-        buf = fh.new_zeros(args.experts, int(counts.max()), fh.shape[-1]).index_put((ids, rank), fh[order])
-        ob = s.experts(buf)[ids, rank]
+        _up = float(os.environ.get("UNPAD", "0"))  # UNPAD=x: if padding would exceed x times the tokens, run each expert on its own tokens (same results, less memory)
+        if _up and args.delta_rank == 0 and not getattr(s, "upc", False) and args.experts * int(counts.max()) > _up * fi.numel():
+            xs, ends = fh[order], torch.cumsum(counts, 0).tolist()
+            ob = torch.cat([F.gelu(xs[a:b] @ s.w1[e]) @ s.w2[e] for e, (a, b) in enumerate(zip([0] + ends[:-1], ends)) if b > a])
+        else:
+            buf = fh.new_zeros(args.experts, int(counts.max()), fh.shape[-1]).index_put((ids, rank), fh[order])
+            ob = s.experts(buf)[ids, rank]
         out = torch.empty_like(fh).index_put((order,), ob).view_as(h)
         if not s.training:
             top2 = probs.topk(2, -1).values; s.last_gm = (top2[..., 0], top2[..., 0] - top2[..., 1])
