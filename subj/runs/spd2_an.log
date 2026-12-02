@@ -1,0 +1,5 @@
+batch  s/step MoE88  MoE8    expert  MoE88/MoE8  steps/expert  rough lead over MoE 88   (repeat spread, %)
+   16       0.1082  0.0339  0.0353        3.20         30916  +0.098                   (88 1, 8 0, 8s 1)
+   64       0.1838  0.1178  0.1180        1.56         13771  +0.037                   (88 13, 8 5, 8s 3)
+  256       0.4717  0.3465  0.3850        1.36         10411  +0.015                   (88 27, 8 5, 8s 0)
+Reference (eqt_budget.log, batch 16, on AC): MoE 88 0.1087, MoE 8 0.0328, expert 0.0340, ratio 3.31, 32,402 steps.
