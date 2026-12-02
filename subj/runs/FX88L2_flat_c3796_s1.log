@@ -12,3 +12,9 @@ step 5000 loss 4.322 t 2048.9
 step 5500 loss 4.0443 t 2215.7
 step 6000 loss 4.0795 t 2391.4
 step 6500 loss 3.9624 t 2564.3
+step 7000 loss 3.7927 t 2746.8
+step 7500 loss 4.0521 t 2927.7
+step 8000 loss 3.7916 t 3100.7
+step 8500 loss 3.9057 t 3275.4
+step 8999 loss 3.9737 t 3448.1
+RESULT FX88L2_flat_c3796_s1 {"loss_nat": 3.8888, "loss_spliced": 4.0344, "loss_sp_near": 4.2069, "loss_sp_far": 3.973, "L1_nmi": 0.5224, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.4853, "removal_other": 0.0008, "removal_specificity": 428.6138, "swap_other_minus_own": 0.9115, "train_secs": 3448.1}

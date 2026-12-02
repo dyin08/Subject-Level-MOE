@@ -237,6 +237,8 @@ class MoE(nn.Module):
         s.upc = bool(os.environ.get("UPCYCLE"))  # UPCYCLE=1: experts carry the dense layer's biases; with --init from a dense checkpoint, every expert starts as a copy of it
         if s.upc: s.b1 = nn.Parameter(torch.zeros(E, h)); s.b2 = nn.Parameter(torch.zeros(E, d))
         s.router = nn.Linear(d, E, bias=False)
+        _sx = int(os.environ.get("SHEXP", "0"))  # SHEXP=n: one shared FFN (hidden n) on every token, added to the routed expert's output (DeepSeekMoE-style shared expert)
+        if _sx: s.shw1 = nn.Parameter(torch.randn(d, _sx) / math.sqrt(d)); s.shw2 = nn.Parameter(torch.randn(_sx, d) / math.sqrt(_sx))
         if os.environ.get("GBIAS"): s.gbias = nn.Parameter(torch.zeros(NCL, E))  # learned per-subject router bias on top of the GSOFT prior
         s.force = None   # LongTensor [B,T] of expert ids to use instead of the router's choice
         s.ban = None     # list of expert ids the router may not pick
@@ -258,7 +260,8 @@ class MoE(nn.Module):
 
     def forward(s, h, labels):
         logits = s.router(s.route_input(h))
-        if args.route == "group":  # hierarchical: document cluster picks a group of E/NCL experts, token router picks within it
+        _gl = os.environ.get("GLAYERS")  # GLAYERS=0 or 1 or 0,1: walls only in these layers (default: all)
+        if args.route == "group" and (_gl is None or getattr(s, "lid", -1) in [int(v) for v in _gl.split(",")]):  # hierarchical: document cluster picks a group of E/NCL experts, token router picks within it
             gs = args.experts // NCL
             _g = s.rid % NCL if os.environ.get("GRPMOD") else s.rid  # GRPMOD: label = subject*8 + random doc id; group by the random part
             _sh = int(os.environ.get("GSHARE", "0"))  # GSHARE=n: experts 0..n-1 are open to every subject; the rest are split into subject groups
@@ -303,6 +306,7 @@ class MoE(nn.Module):
             aux = aux + (args.edl / args.aux) * edl_loss(probs, s.dom)
         if args.nudge > 0:
             aux = aux + (args.nudge / args.aux) * F.cross_entropy(logits.reshape(-1, args.experts), labels.reshape(-1))
+        if hasattr(s, "shw1"): return out * gate + F.gelu(h @ s.shw1) @ s.shw2, aux, idx
         return out * gate, aux, idx
 
 
@@ -810,6 +814,7 @@ class LM(nn.Module):
         super().__init__()
         s.emb, s.pos = nn.Embedding(V, args.d), nn.Embedding(T, args.d)
         s.blocks = nn.ModuleList(Block() for _ in range(args.layers))
+        for l, b in enumerate(s.blocks): b.ff.lid = l  # layer index, read by GLAYERS
         s.lnf = nn.LayerNorm(args.d)
         nn.init.normal_(s.emb.weight, std=0.02); nn.init.normal_(s.pos.weight, std=0.02)
         if args.cl_embed: s.clemb = nn.Embedding(256, args.d); nn.init.zeros_(s.clemb.weight)
