@@ -1,0 +1,5 @@
+init: <All keys matched successfully> grown from 0
+step 0 loss 3.3034 t 0.8
+step 500 loss 3.8169 t 61.7
+step 999 loss 3.6907 t 120.8
+RESULT _spd88_b16 {"loss_nat": 3.6293, "loss_spliced": 3.7989, "loss_sp_near": 4.0905, "loss_sp_far": 3.6223, "L1_nmi": 0.0505, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.0388, "removal_other": 0.0148, "removal_specificity": 3.0834, "swap_other_minus_own": 0.0575, "train_secs": 120.8}
