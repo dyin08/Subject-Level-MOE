@@ -1,0 +1,238 @@
+# Theory: why subject experts win, lose or tie
+
+Written 2026-12-02. Companion to `summary.md`. Every number here is recomputed from saved results by `subj/theory_fit.py` (no training). Each result is labelled:
+
+- **Proved:** follows from the definitions, with the assumption stated.
+- **Tested:** a model fitted on some measurements that predicted others it was not fitted on.
+- **Fitted only:** describes the data but has not yet predicted anything; its predictions are listed in section 9 so the queued runs can test them.
+
+| # | Result | Status | Headline |
+|---|---|---|---|
+| 1 | Walls are a special case of a flat MoE told the subject | Proved | Every win of walls is a learning effect, never extra capacity |
+| 2 | The conflict data is a per-subject relabelling | Proved | An ideal design pays nothing for conflict; walls remove 37–56% of the cost, mixed 17–25% |
+| 3 | Top-1 MoEs with equal expert width do equal arithmetic per token | Proved | With ideal kernels MoE 88 costs at most 1.022× MoE 8 per token |
+| 4 | Inference overhead is a fixed cost per expert call (GPU) | Tested (GPU); fails on CPU | 0.31 ms per call explains 83–97% of MoE 88's extra GPU time |
+| 5 | Training overhead is padding × load imbalance | Tested, no free parameters | Predicts 1.234× large-batch step ratio; measured 1.259× |
+| 6 | Equal-time break-even | Proved, given the learning curve | Subject experts win at equal time iff MoE 88's step costs more than 1.093× a MoE-8 step; with ideal kernels they lose by 0.007 |
+| 7 | Conflict dose-response is linear | Fitted on 6 + 4 points | Walls break even at 31% shuffled tokens, mixed at 16% |
+| 8 | Walls = knowledge gain − copying damage | Identity (exact) + fitted law | Group size repairs copying, not knowledge; break-even at about 7 private experts per subject |
+
+---
+
+## 0. Setup and notation
+
+- **Experts:** a top-1 MoE layer has $E$ experts. Each is an FFN $f_e(x) = W^{(2)}_e\,\mathrm{gelu}(W^{(1)}_e x)$ with the same hidden width $h$.
+- **Routing:** the router scores each expert as $r_e(x) = w_e^\top \mathrm{LN}(x)$. A token goes to the top-scoring expert $e^* = \arg\max_e r_e$ and the output is $p_{e^*} f_{e^*}(x)$, where $p = \mathrm{softmax}(r)$.
+- **Subjects:** there are $S = 8$. Each document's subject $s$ is known, and a learned label embedding $c_s$ is added to the input in every arm (`--cl_embed lab8`).
+- **Walls** ("subject groups"): the experts are split into $S$ disjoint groups $G_1, \dots, G_S$ of $m = E/S$ experts, and a token of subject $s$ may only use $G_s$, i.e. $e^* = \arg\max_{e \in G_s} r_e$ with the softmax taken over $G_s$.
+- **Flat:** the same model with no mask.
+- **Mixed:** some experts are open to all subjects (shared) and the rest are walled.
+
+---
+
+## 1. Walls are a special case of a flat MoE told the subject (proved)
+
+**Assumption (subject is readable).** At each MoE layer the subject is linearly separable from $\mathrm{LN}(x)$ with a margin. That is, there are vectors $a_1, \dots, a_S$ and $\gamma > 0$ such that for every token of subject $s$:
+
+$$a_s^\top \mathrm{LN}(x) - \max_{s' \neq s} a_{s'}^\top \mathrm{LN}(x) \ge \gamma.$$
+
+The label embedding is added at the input and carried by the residual stream, so this holds unless the network actively erases the label.
+
+**Proposition 1.** Take any walled model with parameters $\theta$. Build a flat model with the same $\theta$ except that the router rows become $w'_e = w_e + \lambda\, a_{g(e)}$, where $g(e)$ is the group of expert $e$. As $\lambda \to \infty$, the flat model's routing equals the walled routing on every token, and its loss converges to the walled loss. Hence
+
+$$\min_\theta L_{\text{flat}+\text{label}}(\theta) \le \min_\theta L_{\text{walls}}(\theta).$$
+
+**Proof.**
+- **Argmax stays in the group.** For a token of subject $s$, every expert in $G_s$ gets the same bonus $\lambda a_s^\top \mathrm{LN}(x)$. Every expert outside gets at most $\lambda(a_s^\top \mathrm{LN}(x) - \gamma)$. So any in-group expert out-scores any out-of-group expert by at least $\lambda\gamma - \Delta_{\max}$, where $\Delta_{\max}$ is the largest gap between two original scores. Once $\lambda\gamma > \Delta_{\max}$, the argmax lies in $G_s$.
+- **Same choice inside the group.** The bonus is the same for every in-group expert, so the argmax within $G_s$ is the walled argmax.
+- **Same gate.** The probability on out-of-group experts is at most $(E - m)\, e^{-(\lambda\gamma - \Delta_{\max})} \to 0$. So the full softmax probability of the chosen expert converges to its softmax probability within the group, which is the walled gate.
+- **Same loss.** The layer output is continuous in the gate, and the rest of the network is identical, so the loss converges. ∎
+
+**Strict inclusion.** The reverse fails. A walled model cannot send a token to an expert outside its group, so whenever the best expert for some token lies in another subject's group, flat can do strictly better.
+
+**Consequence.** Walls never add expressive power. Every measured win of walls is a learning effect: inductive bias, how well each part learns from limited data, or how training finds its solution. The result covers mixed walls too: give the shared experts no bonus.
+
+**Why flat does not find the walled solution (remark, not proved).**
+- Under top-1 routing the router gets a gradient only through the chosen expert's gate, $\partial L / \partial r_j = (\partial L / \partial p_{e^*})\, p_{e^*} (\delta_{j e^*} - p_j)$. It never learns what an unchosen expert would have done.
+- Routing by subject pays off only once experts have specialised by subject, and experts specialise only if routing sends them one subject. Walls break this chicken-and-egg problem by construction.
+- **Evidence:**
+  - Flat models told the subject route only partly by subject: layer-1 NMI 0.41–0.52, against 0.68–0.78 for walls (full width and tiny, maximum conflict).
+  - At the same storage they stay 0.04–0.05 behind walls on targets the model has to know (section 8).
+
+---
+
+## 2. The conflict data is a per-subject relabelling (proved)
+
+`CONFLICT=c` applies a fixed permutation $\pi_s$ of the ids $300, \dots, 299 + c$ to every token of subject $s$, in training and validation alike.
+
+**Proposition 2.** For each subject, the conflict text is the original text with token ids renamed by $\pi_s$. Take any model on the original data, and give it per-subject input and output embedding tables: row $\pi_s(i)$ of subject $s$'s tables is set to row $i$ of the original. That model scores exactly the original loss on the conflict data. An architecture with per-subject embeddings therefore pays nothing for conflict.
+
+**Consequences.**
+1. **What the benchmark measures.** It tests how well an architecture can implement eight relabellings with shared embeddings, not new subject knowledge. Walls inside the FFN only partly emulate per-subject tables, and per-subject tables would solve the benchmark outright. The report should present it as a test of resolving conflicting token meanings, not as evidence about natural subjects.
+2. **How much of the conflict cost each design removes.** "Conflict cost" here is the loss at shuffled share $f$ minus the loss at $f = 0$, divided by $f$ (tiny model, 88 experts; `theory_fit.py` D):
+
+   | Design | Conflict cost per unit of $f$ | Share removed vs flat |
+   |---|---|---|
+   | Flat | 1.21–1.34 | — |
+   | Walls (11 private per subject) | 0.59–0.79 | 37–56% (more at low conflict) |
+   | Mixed (40 shared + 6 private) | 1.01–1.11 | 17–25% |
+
+   The ideal design (Proposition 2) has cost 0.
+3. **Copying is the same in every subject.** If an id appeared earlier in the window, the right prediction is that same id, whatever the subject. Copying is the skill all subjects share most exactly, and walls force each subject to learn it separately (section 8).
+
+---
+
+## 3. Equal arithmetic per token (proved)
+
+**Proposition 3.** Top-1 MoE layers with the same expert width $h$ apply exactly one expert per token, so the FFN arithmetic per token is the same for every $E$. Only the router differs, at $2dE$ FLOPs per token per layer.
+
+For the tiny model ($d = 128$, $h = 384$, 2 layers, $T = 128$, $V = 4{,}096$):
+- A token costs 1,835,008 FLOPs in the forward pass (the 4,096-word output layer is 57% of it).
+- MoE 88's router adds 45,056 FLOPs, against 4,096 for MoE 8.
+- With ideal kernels the step-time ratio is therefore at most **1.022**.
+
+Any larger measured ratio comes from the implementation: padding, per-call overhead, or optimizer and indexing kernels.
+
+**The advantage that does not depend on implementation is resident memory.** A document routed by subject needs only its own expert model in memory: 2.3M weights for a MoE-8 subject expert, against 18.0M for MoE 88, which needs all of its experts unless pruned. Its accuracy is level with MoE 88 at equal steps (3.423 vs 3.413).
+
+---
+
+## 4. Inference overhead: a fixed cost per expert call (tested on GPU; fails on CPU)
+
+- **The benchmark.** `bench_time.py` runs a MoE layer as a Python loop over the experts used, with a GPU sync on each call. With $N$ tokens and a uniform router, a layer calls $E(1 - (1 - 1/E)^N)$ distinct experts.
+- **The model.** MoE time minus dense time equals $\kappa \cdot (\text{expert calls}) + \delta \cdot N$.
+- **The fit.** $\kappa$ and $\delta$ were fitted on MoE 88 alone at batch 1, 16, 64 and 256: two parameters, four points.
+
+**GPU:** $\kappa = 309\,\mu$s per call, $\delta = 0.35\,\mu$s per token. The model reproduces MoE 88 within 2% at all four batch sizes. Per-call cost is 97%, 95% and 83% of MoE 88's extra time at batch 16, 64 and 256.
+
+| MoE 8, not used in the fit | Batch 1 | 16 | 64 | 256 |
+|---|---|---|---|---|
+| Observed overhead (ms) | 8.3 | 6.3 | 7.7 | 11.5 |
+| Model (ms) | 5.0 | 5.7 | 7.8 | 16.4 |
+| Error | −40% | −10% | +2% | +43% |
+
+So the per-call term is confirmed where it dominates, but the per-token term differs between MoE 8 and MoE 88.
+
+**CPU:** the model fails, even on the MoE 88 points it was fitted to (+96% and −20%). On CPU the overhead grows with tokens, not calls: 3.1, 8.9, 18.3 and 34.1 ms at batch 1 to 256.
+
+**Conclusion.** On the GPU, MoE 88's "5.7× slower than MoE 8" at batch 16 is the cost of 176 synchronised Python calls per forward pass, not of the design. A batched dispatch with no per-expert sync should bring the GPU ratio near 1.
+
+---
+
+## 5. Training overhead: padding × load imbalance (tested, no free parameters)
+
+The training dispatch pads every expert's batch to the busiest expert's count. Its FFN therefore does $\phi$ times the necessary work, where the padding factor $\phi$ is the busiest expert's load divided by the mean load.
+
+- **The model.** If a balanced FFN takes a share $s$ of the per-token time, per-token cost is proportional to $(1 - s) + s\,\bar\phi$, where $\bar\phi$ is the padding factor averaged over the layers.
+- **$s$, measured independently.** From the GPU inference sweep of dense FFN width at batch 256: 1.76, 1.99, 2.44 and 3.36 µs per token at width 384, 768, 1536 and 3072. That gives a slope of 0.0006 µs per unit of width, so $s = 0.130$.
+- **$\bar\phi$, measured independently.** From the speed-test runs' own routing at batch 256: MoE 88 2.64 and 3.52 (mean 3.08); MoE 8 1.20 and 1.25 (mean 1.22).
+- **Prediction:** large-batch step ratio $\frac{0.87 + 0.13 \times 3.08}{0.87 + 0.13 \times 1.22} = 1.234$.
+- **Measured:** 1.259, the marginal ratio between batch 64 and 256. That is within 2% with no fitted parameter.
+
+**Fixed overhead per step.** A straight-line fit of step time against batch gives an intercept of 85 ms for MoE 88 and 24 ms for MoE 8. The 62 ms difference is not explained by FLOPs; it is likely the optimizer and indexing kernels. That fixed cost is why the ratio is 3.2 at batch 16.
+
+**Conclusion.** Everything that makes a MoE-88 training step dearer than a MoE-8 step is either fixed per-step overhead or padding multiplied by imbalance. Neither is a property of routing by token as such.
+
+---
+
+## 6. Equal training time: when do subject experts win? (proved, given the learning curve)
+
+- **Budget (Phase 23).** MoE 88 trains for 90,000 steps. The subject route spends 30,000 MoE-8 steps on a base, then gives each of 8 experts $n = (90{,}000\, r - 30{,}000)/8$ own-subject steps. Here $r$ is MoE 88's step time divided by a MoE-8 step time; an expert step costs the same as a MoE-8 step.
+- **Learning curve.** Expert loss is taken as linear in $\log n$ through the two measured points: 7,500 steps gives 3.423, and 32,402 steps gives 3.311.
+- **Rival.** MoE 88 scores 3.413.
+
+**Break-even.** The experts tie MoE 88 at $n^* = 8{,}547$ steps, which means $r^* = 1.093$. **At equal training time, subject experts win if and only if a MoE-88 step costs more than 1.093× a MoE-8 step.**
+
+| Step-time ratio $r$ | Where it comes from | Steps per expert | Lead over MoE 88 |
+|---|---|---|---|
+| 3.195 | measured, batch 16 | 32,197 | +0.102 |
+| 1.361 | measured, batch 256 | 11,567 | +0.023 |
+| 1.234 | padding model, large batch (section 5) | 10,134 | +0.013 |
+| 1.022 | ideal kernels (section 3) | 7,751 | **−0.007** |
+
+The batch-256 row assumes an expert step costs the same as a MoE-8 step. `spd2_an.py` used the measured expert time, which was taken on battery, and got +0.015.
+
+**Conclusion.** The equal-time win comes from our implementation: fixed overhead at small batch, padding at large batch. With kernels that do equal work for equal arithmetic, the subject route loses by 0.007, the same tie as at equal steps. The report should say so.
+
+---
+
+## 7. Conflict dose-response is linear in the shuffled share (fitted on 10 points)
+
+Gap between walls and flat (positive means walls are better) against $f$, the share of target tokens whose id is shuffled. Tiny model, 88 experts; seeds averaged where there are 3.
+
+| Shuffled ids | $f$ | Walls (11 per subject) | Mixed (40 shared + 6 private) |
+|---|---|---|---|
+| 0 | 0.000 | −0.163 | −0.039 |
+| 100 | 0.133 | −0.064 | +0.006 |
+| 500 | 0.319 | +0.037 | +0.034 |
+| 1,000 | 0.410 | +0.057 | — |
+| 2,000 | 0.517 | +0.077 | +0.067 |
+| 3,700 | 0.617 | +0.114 | — |
+| **Fit** | | **0.433 f − 0.134** (R² 0.947) | **0.197 f − 0.031** (R² 0.968) |
+| **Break-even** | | $f^* = 0.31$ (about 470 ids) | $f^* = 0.16$ (about 130 ids) |
+
+- **Reading:** gap $= (\text{conflict cost removed per unit } f) \times f - (\text{cost of not sharing})$.
+  - Walls remove more conflict cost: slope 0.43 against 0.20.
+  - Walls also pay a larger cost for not sharing: 0.13 against 0.03.
+  - Mixed trades a smaller gain for a smaller cost, so it breaks even at lower conflict.
+- **Residuals:** the largest are at $f = 0$ (−0.029) and $f = 0.32$ (+0.033), within the seed-to-seed spread of the gap (0.014–0.038).
+- **What would falsify the linear model:** any shuffle level whose gap lies more than about 0.04 from the line.
+
+---
+
+## 8. Walls = knowledge gain − copying damage (identity, plus a fitted law)
+
+Split every target token by whether it already appeared earlier in the window: repeated or new. The pooled gap then decomposes exactly as
+
+$$\Delta = \pi_{\text{new}}\,\Delta_{\text{new}} + \pi_{\text{rep}}\,\Delta_{\text{rep}}, \qquad \pi_{\text{new}} = 0.574,\ \pi_{\text{rep}} = 0.426.$$
+
+Full width, 2 layers, maximum conflict:
+
+| Private experts per subject $m$ | $\Delta_{\text{new}}$ | $\Delta_{\text{rep}}$ | $\Delta$ | Repeated-target loss, flat → walls |
+|---|---|---|---|---|
+| 4 (32 experts) | +0.047 | −0.187 | −0.053 | 2.813 → 2.999 |
+| 11 (88 experts) | +0.045 | −0.029 | +0.013 | 2.806 → 2.835 |
+
+**Findings.**
+- **Knowledge.** Walls gain about +0.046 on new targets, the same with 4 and with 11 experts per subject.
+- **Copying.** Walls lose on repeated targets, and group size changes only this term.
+- **Flat's copying is not limited by expert capacity.** Flat's repeated-target loss is 2.813 with 32 experts and 2.806 with 88.
+- **Reading, from Proposition 2 (consequence 3):** copying is identical in every subject. A flat model learns it once; walls make each subject relearn it in its own experts.
+- **The tiny model barely copies** (flat repeated-target loss 3.62, against 2.81 at full width). So copying damage is small there, and walls win there.
+
+**Fitted law (2 points, so no test yet).**
+- Knowledge gain $g = +0.046$, constant in $m$.
+- Copying damage $\Delta_{\text{rep}}(m) = -2.42\, m^{-1.85}$.
+- Predicted break-even: $m^* = 7.3$ private experts per subject.
+
+**Two contradictions this does not explain.**
+1. On the tiny model, 4 experts per subject also removed the knowledge gain: new targets +0.004 against a large gain with 11. So at tiny width the knowledge term depends on group size too.
+2. Mixed walls (16 shared + 2 private, 4 layers) lose almost as much on repeated targets (−0.135) as all-private walls, even though shared experts are on offer.
+
+The second suggests that copying needs something on every token's path, not merely available as a top-1 alternative. Two hypotheses, which predict opposite things:
+- **H_out:** the damage comes from the last FFN writing a subject-specific guess over the copied signal.
+- **H_in:** the damage comes from early walls corrupting the features attention matches on.
+
+---
+
+## 9. Registered predictions (written 12-02 before the results)
+
+| Run | Prediction from the theory | What would falsify it |
+|---|---|---|
+| `plan1` (2): always-on shared expert, 4 per subject | If it carries the shared copying skill: $\Delta_{\text{rep}} \to 0$, $\Delta \approx +0.027$ (section 8). | $\Delta \le 0$ with $\Delta_{\text{rep}}$ still below −0.10: copying damage is not about a missing shared path. |
+| `plan1` (3): walls in one layer only | H_out: walls only in layer 0 give $\Delta \in [0, +0.027]$; walls only in layer 1 give $\Delta \in [-0.079, -0.053]$. H_in: the reverse. | The two orders tell H_out and H_in apart. Both near −0.03 would mean placement does not matter. |
+| `plan1` (1): flat 88 with stronger balancing | Proposition 1: walls can only lose ground as flat's optimisation improves. Section 5: better balance lowers $\bar\phi$, so the balanced flat 88 trains faster per token. | Walls' lead grows against the balanced flat. |
+| 8 private per subject (64 experts), full width | $\Delta = +0.004$ (break-even) | Outside ±0.03 |
+| 16 private per subject (128 experts), full width | $\Delta = +0.020$, $\Delta_{\text{rep}} = -0.014$ | $\Delta < 0$ |
+| Plan step 4: batched dispatch, no per-expert sync | GPU inference ratio MoE88/MoE8 ≤ 1.2 at batch ≥ 16 (section 4). Training ratio ≈ 1.2 at batch 256 (the 62 ms fixed overhead remains), approaching 1.022 at large batch. | GPU inference ratio above 2 |
+| Equal-time comparison with fair kernels | Lead below +0.01 at batch ≥ 64 (section 6) | Lead above +0.03 |
+
+---
+
+## 10. Limits
+
+- **The learning curve in section 6** is a two-point interpolation in $\log n$. A third point would test it.
+- **Section 7** is linear over 6 points with seed noise of about ±0.02. It describes rather than predicts outside 0 ≤ f ≤ 0.62.
+- **Section 8's power law** comes from two group sizes. It is a prediction device until a third is run.
+- **Section 5** takes the FFN's share of step time from a GPU inference sweep, not from training. CPU training was not measured.
+- **Proposition 1 is about the best achievable loss,** not about what training finds. The gap between the two is what the experiments measure.

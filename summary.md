@@ -6,6 +6,8 @@ Written 2026-11-25. Covers work from 2026-11-07 to 2026-11-25.
 
 Can a Mixture-of-Experts language model whose experts are *subject experts* (chosen per chunk, per document or per subject) beat an ordinary MoE that picks an expert for every token? "Beat" means lower validation loss in a fair test: same parameters, same training steps, same compute per token, same information.
 
+**Theory:** `theory.md` (12-02) has the formal results and fitted models behind these findings, with predictions registered for the queued runs; `subj/theory_fit.py` recomputes every number.
+
 ## The answer so far
 
 - **No strong result on real text.** Every subject-expert design tied or lost against a fair per-token MoE on the Stack Exchange data.
