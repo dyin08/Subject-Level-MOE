@@ -1062,8 +1062,9 @@ def run(x, y, force=None, ban=None):
     for l, m in enumerate(moes):
         m.ban = None if ban is None else ban[l]
     losses, routes = [], [[] for _ in moes]
-    for i in range(0, x.shape[0], 32):
-        xb, yb = x[i:i + 32], y[i:i + 32]
+    eb = int(os.environ.get("EVAL_BS", "32"))  # EVAL_BS=n: sequences per eval chunk (same losses; smaller = less memory under forced routing)
+    for i in range(0, x.shape[0], eb):
+        xb, yb = x[i:i + eb], y[i:i + eb]
         for l, m in enumerate(moes):
             m.force = None if force is None else torch.full_like(yb[:, :-1], force[l])
         lg, _, idxs = model(xb[:, :-1], yb[:, :-1])
