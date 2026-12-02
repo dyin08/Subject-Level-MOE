@@ -1,0 +1,13 @@
+FX32_flat              loss 3.7348  L1 NMI 0.3333  removal specificity 208.0483  swap 1.047
+FX32_mixed             loss 3.7330  L1 NMI 0.3737  removal specificity 974.7344  swap 1.6185
+FX32_flat_c2000_s1     loss 3.7710  L1 NMI 0.3413  removal specificity 136.2408  swap 1.0635
+FX32_mixed_c2000_s1    loss 3.7334  L1 NMI 0.3635  removal specificity 879.044  swap 1.4086
+FX32_flat_c3796_s0     loss 3.7837  L1 NMI 0.2607  removal specificity 158.7531  swap 1.083
+FX32_mixed_c3796_s0    loss 3.8440  L1 NMI 0.377  removal specificity 928.2947  swap 1.6844
+
+CONFLICT 2000, c2000_s1: flat 3.7665, mixed 3.7359; mixed better by +0.0306 +/- 0.0019, on 8 of 8 subjects
+  conflicted targets (52% of tokens): flat 4.3077, mixed 4.2675, gap +0.0402 | other targets: flat 3.1895, mixed 3.1692, gap +0.0204
+  flat minus mixed by subject: math +0.035 phys +0.032 biol +0.027 chem +0.023 cs +0.031 law +0.042 hist +0.034 cook +0.021
+CONFLICT 3796, c3796_s0: flat 3.7874, mixed 3.8384; mixed better by -0.0510 +/- 0.0026, on 0 of 8 subjects
+  conflicted targets (62% of tokens): flat 4.6009, mixed 4.6519, gap -0.0510 | other targets: flat 2.4536, mixed 2.5047, gap -0.0511
+  flat minus mixed by subject: math -0.037 phys -0.053 biol -0.077 chem -0.066 cs -0.035 law -0.033 hist -0.080 cook -0.028
