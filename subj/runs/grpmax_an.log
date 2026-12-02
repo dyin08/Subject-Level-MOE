@@ -1,0 +1,13 @@
+FX32_flat_c3796_s0     loss 3.7837  L1 NMI 0.2607  removal specificity 158.7531  swap 1.083
+FX32_mixed_c3796_s0    loss 3.8440  L1 NMI 0.377  removal specificity 928.2947  swap 1.6844
+FX32_groups_c3796_s0   loss 3.8431  L1 NMI 0.775  removal specificity 569.2969  swap 1.48
+
+groups better than flat by -0.0556 +/- 0.0028, on 0 of 8 subjects (flat 3.7874, groups 3.8430)
+  conflicted targets (62%): -0.0483 | other targets: -0.0676
+  by subject: math -0.054 phys -0.062 biol -0.082 chem -0.068 cs -0.061 law -0.040 hist -0.069 cook -0.008
+groups better than mixed by -0.0045 +/- 0.0020, on 2 of 8 subjects (mixed 3.8384, groups 3.8430)
+  conflicted targets (62%): +0.0027 | other targets: -0.0165
+  by subject: math -0.017 phys -0.009 biol -0.006 chem -0.002 cs -0.026 law -0.008 hist +0.011 cook +0.020
+mixed better than flat by -0.0510 +/- 0.0026, on 0 of 8 subjects (flat 3.7874, mixed 3.8384)
+  conflicted targets (62%): -0.0510 | other targets: -0.0511
+  by subject: math -0.037 phys -0.053 biol -0.077 chem -0.066 cs -0.035 law -0.033 hist -0.080 cook -0.028

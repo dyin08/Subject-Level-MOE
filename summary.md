@@ -9,7 +9,7 @@ Can a Mixture-of-Experts language model whose experts are *subject experts* (cho
 ## The answer so far
 
 - **No strong result on real text.** Every subject-expert design tied or lost against a fair per-token MoE on the Stack Exchange data.
-- **One fair, replicated win**, on constructed data: when subjects are made to disagree heavily, subject-grouped experts beat a same-size flat MoE by about 0.07 on three seeds, on a tiny model. At full size it shrinks to 0.00–0.03 over two seeds, and at maximum conflict it reverses (0.05 worse, one seed).
+- **One fair, replicated win**, on constructed data: when subjects are made to disagree heavily, subject-grouped experts beat a same-size flat MoE by about 0.07 on three seeds, on a tiny model. At full size it shrinks to 0.00–0.03 over two seeds, and at maximum conflict it reverses (0.05 worse with either wall design, one seed).
 - **The experts are real specialists.** In every design, swapping in the wrong subject's expert hurt. Specialisation was never the problem; it just did not buy accuracy.
 - **Why:** a per-token MoE that is told the subject can already do anything a subject router can, and on this data subjects rarely conflict (0.1–0.3% of gradient conflict is between subjects; about 11% of tokens are subject-specific).
 - **Still running:** a test on Wikipedia in eight languages (natural conflict) and a longer-training test. See the last section.
@@ -367,6 +367,8 @@ Correction (12-01): "the bigger flat model learns the split by itself" is not th
 
 **Queued 12-01 21:23: all-private subject groups at maximum conflict** (`grpmax_q.sh`, `grpmax_an.py`; full size, CONFLICT=3796, seed 0, `--route group --n_clusters 8` without GSHARE: 4 private experts per subject, none shared, same storage; pairs with the flat and mixed runs above). Written before running: if too few private experts is the reason, groups tie or beat flat and beat mixed by 0.05 or more; if the walls themselves cost accuracy at full size, groups lose to flat by 0.03 or more. Bet: groups beat mixed by at least 0.03 and land within 0.03 of flat.
 
+Result (`runs/grpmax_an.log`; finished 12-01 about 22:20; 1,024 windows, paired, ± s.e.): groups 3.843 (`loss_nat`; flat 3.784, mixed 3.844). Groups are **worse than flat by 0.056 ± 0.003, on 0 of 8 subjects** (conflicted targets 0.048, other targets 0.068), and tie mixed (0.005 ± 0.002 worse, 2 of 8). The bet failed; the second outcome held. Doubling each subject's private room and removing the shared experts changed nothing: both wall designs lose to the flat model by about 0.05. At full size and maximum conflict the walls themselves cost accuracy; too few private experts is not the reason. The groups' experts are the most subject-bound of the three (layer-1 NMI 0.78, against 0.38 mixed and 0.26 flat). Why walls hurt here and helped on the tiny model is not explained by our data. One seed.
+
 **Correction made along the way.** The first random-group control was invalid: `--cl_embed lab8` silently overrides `--doc_route`, so it used true subject groups. Fixed with the `labrnd` label file and `GRPMOD=1`.
 
 ---
@@ -393,6 +395,7 @@ Correction (12-01): "the bigger flat model learns the split by itself" is not th
 | Mixed, mild conflict, tiny | Flat 88 + label | Tie |
 | Mixed, heavy conflict, full size | Flat 32 + label | Tie / **Won** (0.002 / 0.031, 2 seeds) |
 | Mixed, maximum conflict, full size | Flat 32 + label | Lost (0.051, 1 seed) |
+| Subject groups, maximum conflict, full size | Flat 32 + label | Lost (0.056, 1 seed) |
 | Subject groups / mixed, original data | Flat 88 + label | Lost (0.164 / 0.039) |
 
 ## Caveats
