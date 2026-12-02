@@ -3,7 +3,7 @@ loss_nat (flat, groups, groups better by):
   tiny, 32 experts (4/subj), seed 0 [new]      4.6394  4.6340  +0.0054   L1 NMI 0.3474 / 0.7752
   full 2L, 32 experts (4/subj), seed 0         3.8705  3.9153  -0.0448   L1 NMI 0.4069 / 0.7749
   full 2L, 88 experts (11/subj), seed 0 [new]  3.8417  3.8324  +0.0093   L1 NMI 0.5214 / 0.6833
-  full 2L, 88 experts (11/subj), seed 1 [new]  not run
+  full 2L, 88 experts (11/subj), seed 1 [new]  3.8888  3.8438  +0.0450   L1 NMI 0.5224 / 0.6838
 
 tiny, 32 experts: groups better than flat by +0.0013 +/- 0.0028, on 5 of 8 subjects (flat 4.6359, groups 4.6346)
   conflicted targets (62%): +0.0203 | other targets: -0.0300
@@ -14,4 +14,6 @@ full 2L, 32 experts: groups better than flat by -0.0525 +/- 0.0034, on 0 of 8 su
 full 2L, 88 experts, seed 0: groups better than flat by +0.0133 +/- 0.0022, on 7 of 8 subjects (flat 3.8438, groups 3.8305)
   conflicted targets (62%): +0.0232 | other targets: -0.0029
   by subject: math +0.013 phys +0.006 biol -0.017 chem +0.019 cs +0.013 law +0.029 hist +0.005 cook +0.038
-full 2L, 88 experts, seed 1 missing
+full 2L, 88 experts, seed 1: groups better than flat by +0.0449 +/- 0.0022, on 8 of 8 subjects (flat 3.8906, groups 3.8456)
+  conflicted targets (62%): +0.0656 | other targets: +0.0111
+  by subject: math +0.048 phys +0.044 biol +0.031 chem +0.046 cs +0.066 law +0.043 hist +0.038 cook +0.045

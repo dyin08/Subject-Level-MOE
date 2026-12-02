@@ -200,6 +200,8 @@ Full width, 2 layers, maximum conflict:
 - **Reading, from Proposition 2 (consequence 3):** copying is identical in every subject. A flat model learns it once; walls make each subject relearn it in its own experts.
 - **The tiny model barely copies** (flat repeated-target loss 3.62, against 2.81 at full width). So copying damage is small there, and walls win there.
 
+**Seed 1 (arrived after the fit):** at $m = 11$, $\Delta_{\text{new}} = +0.075$, $\Delta_{\text{rep}} = +0.004$, $\Delta = +0.045$. The walls arm barely moved (3.831 → 3.846); the flat arm moved by 0.047 and copies worse on seed 1 (repeated-target loss 2.888 against 2.806). So $g$ is not constant across seeds: its spread is the flat rival's seed noise, and the law below (fitted on seed 0) understates the walls at $m = 11$ by about 0.03 on seed 1.
+
 **Fitted law (2 points, so no test yet).**
 - Knowledge gain $g = +0.046$, constant in $m$.
 - Copying damage $\Delta_{\text{rep}}(m) = -2.42\, m^{-1.85}$.

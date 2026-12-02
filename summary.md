@@ -11,7 +11,7 @@ Can a Mixture-of-Experts language model whose experts are *subject experts* (cho
 ## The answer so far
 
 - **No strong result on real text.** Every subject-expert design tied or lost against a fair per-token MoE on the Stack Exchange data.
-- **One fair, replicated win**, on constructed data: when subjects are made to disagree heavily, subject-grouped experts beat a same-size flat MoE by about 0.07 on three seeds, on a tiny model. At full size it shrinks to 0.00–0.03 over two seeds, and at maximum conflict it reverses (0.05 worse with either wall design, with 2 layers or 4, one seed). The cause is group size: with 11 private experts per subject instead of 4, full size wins again by 0.013 (one seed so far), and with 4 the tiny win disappears.
+- **One fair, replicated win**, on constructed data: when subjects are made to disagree heavily, subject-grouped experts beat a same-size flat MoE by about 0.07 on three seeds, on a tiny model. At full size it shrinks to 0.00–0.03 over two seeds, and at maximum conflict it reverses (0.05 worse with either wall design, with 2 layers or 4, one seed). The cause is group size: with 11 private experts per subject instead of 4, full size wins again by 0.013 and 0.045 (two seeds; walls stable, the flat rival varies by 0.047), and with 4 the tiny win disappears.
 - **The experts are real specialists.** In every design, swapping in the wrong subject's expert hurt. Specialisation was never the problem; it just did not buy accuracy.
 - **Why:** a per-token MoE that is told the subject can already do anything a subject router can, and on this data subjects rarely conflict (0.1–0.3% of gradient conflict is between subjects; about 11% of tokens are subject-specific).
 - **Still running:** a test on Wikipedia in eight languages (natural conflict) and a longer-training test. See the last section.
@@ -386,7 +386,7 @@ Result, seed 0 (12-02 about 15:30, `runs/gcount_an.log`; paired per window, 1,02
 | Tiny (2 layers, d128) | **+0.001 ± 0.003** (5/8 subjects) | +0.11 (3 seeds, `loss_nat`) |
 | Full width, 2 layers | −0.053 ± 0.003 (0/8) | **+0.013 ± 0.002** (7/8) |
 
-(+ = groups better than flat; new cells in bold.) Group size is the main cause: 11 → 4 per subject erases the tiny win, and 4 → 11 turns the full-size loss into a win, a swing of 0.066. Predictions: (2) the tiny win fell below 0.03 as the criterion for "group size is the cause" required, but my bet (halves to 0.05) failed; (1) the full-size groups won, but by 0.013, not the 0.03 or more predicted (failed). In both new cells walls help on conflicted targets (tiny +0.020, full +0.023) and cost on the rest (−0.030, −0.003). At full size, even with 11 per subject, the win is a fifth of the tiny one. Seed 1 of the full-size pair is running (`gcount2_q.sh` runs it because groups came out ahead).
+(+ = groups better than flat; new cells in bold.) Group size is the main cause: 11 → 4 per subject erases the tiny win, and 4 → 11 turns the full-size loss into a win, a swing of 0.066. Predictions: (2) the tiny win fell below 0.03 as the criterion for "group size is the cause" required, but my bet (halves to 0.05) failed; (1) the full-size groups won, but by 0.013, not the 0.03 or more predicted (failed). In both new cells walls help on conflicted targets (tiny +0.020, full +0.023) and cost on the rest (−0.030, −0.003). At full size, even with 11 per subject, the win is a fifth of the tiny one. Seed 1 (12-02 about 17:30): groups **+0.045 ± 0.002 on 8 of 8 subjects** (flat 3.891, groups 3.846; new targets +0.075, repeated +0.004). Mean of the two seeds +0.029. The walls barely move between seeds (3.831 / 3.846); the flat rival moves by 0.047, and its seed-1 copy is worse (repeated-target loss 2.888 against 2.806), so the seed spread is mostly the flat arm's.
 
 **Why group size matters: walls add subject knowledge but break in-context copying (12-02, no new runs; found by a review of all results, checked by hand).** Split every paired per-token file by whether the target token already appeared earlier in the window (+ = groups better than flat, ± s.e. over windows):
 
@@ -447,7 +447,7 @@ Not first: family-tree subject copies, weight-merging copies, drop-upcycled riva
 | Mixed, maximum conflict, full size | Flat 32 + label | Lost (0.051, 1 seed) |
 | Subject groups, maximum conflict, full size | Flat 32 + label | Lost (0.056, 1 seed) |
 | Subject groups, maximum conflict, full size with 2 layers | Flat 32 + label | Lost (0.053, 1 seed) |
-| Subject groups, 11 per subject, maximum conflict, full size with 2 layers | Flat 88 + label | **Won** (0.013, 1 seed; seed 2 running) |
+| Subject groups, 11 per subject, maximum conflict, full size with 2 layers | Flat 88 + label | **Won** (0.013 / 0.045, 2 seeds) |
 | Subject groups, 4 per subject, maximum conflict, tiny | Flat 32 + label | Tie (0.001) |
 | Subject groups / mixed, original data | Flat 88 + label | Lost (0.164 / 0.039) |
 
