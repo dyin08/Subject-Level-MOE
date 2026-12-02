@@ -1,0 +1,12 @@
+GPU: microseconds per token
+  batch  dense 384   MoE 8   MoE 88   MoE 88 / MoE 8   MoE 8 / dense 384
+      1      13.52   67.15    61.18             0.91               4.97
+     16       2.08    5.14    29.43             5.73               2.47
+     64       1.98    2.92     8.96             3.07               1.47
+    256       1.76    2.11     3.77             1.79               1.20
+CPU: microseconds per token
+  batch  dense 384   MoE 8   MoE 88   MoE 88 / MoE 8   MoE 8 / dense 384
+      1       6.45    9.89    30.67             3.10               1.53
+     16       4.48    5.01     8.84             1.76               1.12
+     64       4.62    5.04     6.85             1.36               1.09
+    256       4.60    4.83     5.64             1.17               1.05

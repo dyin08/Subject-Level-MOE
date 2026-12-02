@@ -9,7 +9,7 @@ Can a Mixture-of-Experts language model whose experts are *subject experts* (cho
 ## The answer so far
 
 - **No strong result on real text.** Every subject-expert design tied or lost against a fair per-token MoE on the Stack Exchange data.
-- **One fair, replicated win**, on constructed data: when subjects are made to disagree heavily, subject-grouped experts beat a same-size flat MoE by about 0.07 on three seeds, on a tiny model. At full size it shrinks to 0.00–0.03 over two seeds, and at maximum conflict it reverses (0.05 worse with either wall design, one seed).
+- **One fair, replicated win**, on constructed data: when subjects are made to disagree heavily, subject-grouped experts beat a same-size flat MoE by about 0.07 on three seeds, on a tiny model. At full size it shrinks to 0.00–0.03 over two seeds, and at maximum conflict it reverses (0.05 worse with either wall design, with 2 layers or 4, one seed).
 - **The experts are real specialists.** In every design, swapping in the wrong subject's expert hurt. Specialisation was never the problem; it just did not buy accuracy.
 - **Why:** a per-token MoE that is told the subject can already do anything a subject router can, and on this data subjects rarely conflict (0.1–0.3% of gradient conflict is between subjects; about 11% of tokens are subject-specific).
 - **Still running:** a test on Wikipedia in eight languages (natural conflict) and a longer-training test. See the last section.
@@ -373,6 +373,8 @@ Result (`runs/grpmax_an.log`; finished 12-01 about 22:20; 1,024 windows, paired,
 
 **Queued 12-01: depth at full width** (`bdepth_q.sh` part 2, `depth_an.py`; after the inference timing below). Full-size settings with 2 layers instead of 4, CONFLICT=3796, seed 0, flat 32-expert MoE against all-private groups (4 per subject). On the tiny model, 2 → 4 layers cut the groups' win from 0.08 to 0.026 while width 256 only cut it to 0.063 (`DEEP_*`, `WIDE_*` above); at full size (4 layers) groups lose by 0.056. No earlier run used full-size settings with 2 layers. Written before running: if depth is the main reason, groups beat flat here by 0.03 or more; if they tie or lose, depth is not the reason, and the other full-size changes (32 experts instead of 88, so 4 per group instead of 11; context 256; hidden 512) are the suspects. Bet: groups win by about 0.05.
 
+Result (12-02 03:44, `runs/depth_an.log`): groups **worse than flat by 0.053 ± 0.003 on 0 of 8 subjects** (flat 3.872, groups 3.924), the same as with 4 layers (0.056 ± 0.003). The bet failed: depth is not why the walls stop paying at full size. Groups are worse even on the conflicted targets (0.048 with 2 layers, 0.048 with 4), the tokens the walls are meant to protect. The walls do specialise (L1 NMI 0.77 against flat 0.41; removal specificity 598 against 297). On the tiny model, width 256 kept most of the win (0.063), so of the full-size changes the likeliest cause is the expert count: 4 private experts per subject against 11 on tiny, while the flat model, told the subject, can give any subject as many of its 32 as it needs. Not tested; context 256 and hidden 512 are not ruled out.
+
 **Correction made along the way.** The first random-group control was invalid: `--cl_embed lab8` silently overrides `--doc_route`, so it used true subject groups. Fixed with the `labrnd` label file and `GRPMOD=1`.
 
 ---
@@ -400,6 +402,7 @@ Result (`runs/grpmax_an.log`; finished 12-01 about 22:20; 1,024 windows, paired,
 | Mixed, heavy conflict, full size | Flat 32 + label | Tie / **Won** (0.002 / 0.031, 2 seeds) |
 | Mixed, maximum conflict, full size | Flat 32 + label | Lost (0.051, 1 seed) |
 | Subject groups, maximum conflict, full size | Flat 32 + label | Lost (0.056, 1 seed) |
+| Subject groups, maximum conflict, full size with 2 layers | Flat 32 + label | Lost (0.053, 1 seed) |
 | Subject groups / mixed, original data | Flat 88 + label | Lost (0.164 / 0.039) |
 
 ## Caveats
@@ -872,5 +875,16 @@ Result (12-01 23:29, `runs/spd2_an.log`). Validity check passed: at batch 16 the
 Batch 64 prediction (2–2.5) failed; batch 256 (1.3–1.8) held. The time advantage is mostly per-step overhead that larger batches spread out, so the equal-time lead is a small-batch result in our code: about a third of it is left at batch 64 and a sixth at 256. Batch-256 caveat: the charger came off after its first MoE 8 run, and MoE 88's two repeats differ by 27% (0.60 on AC, 0.47 on battery); the faster is kept, so if anything the 256 ratio is understated. The report should lead with the equal-compute tie and give the equal-time lead with its batch size.
 
 **Queued 12-01: inference time at bigger batches** (`bdepth_q.sh` part 1, `bench_time.py` with `BB=1,16,64,256`, `bench_bs_an.py`; GPU and CPU, idle machine on AC, after `spd2_q.sh`). The "about 3× faster than MoE 88" inference claim was measured at batch 1 and 16. Arithmetic per word is the same for dense, MoE 8 and MoE 88 (top-1, same expert width), so any gap is overhead and may shrink with batch as the training gap does. The gather implementation is skipped above batch 16 (it copies two weight matrices per token, several GB at batch 64 and up).
+
+Result (12-02, `runs/bench_bs_an.log`; µs per token, faster implementation of each MoE; MoE 88 / MoE 8 in brackets):
+
+| Batch | GPU dense 384 | GPU MoE 8 | GPU MoE 88 | CPU dense 384 | CPU MoE 8 | CPU MoE 88 |
+|---|---|---|---|---|---|---|
+| 1 | 13.5 | 67.2 | 61.2 (0.91) | 6.5 | 9.9 | 30.7 (3.10) |
+| 16 | 2.1 | 5.1 | 29.4 (5.73) | 4.5 | 5.0 | 8.8 (1.76) |
+| 64 | 2.0 | 2.9 | 9.0 (3.07) | 4.6 | 5.0 | 6.9 (1.36) |
+| 256 | 1.8 | 2.1 | 3.8 (1.79) | 4.6 | 4.8 | 5.6 (1.17) |
+
+The "about 3× faster" inference claim holds only for single sequences on CPU and batch 16–64 on GPU. As with training, the gap is overhead and shrinks with batch: 1.8× on GPU and 1.2× on CPU at batch 256. On GPU at batch 1 both MoEs cost the same (per-call overhead dominates). At batch 256 MoE 8 costs 1.05–1.2× dense 384 per token. The report should quote speed with its batch size and device.
 
 **Does subject routing lead early in training? (12-01, no new runs.)** Hypothesis from the user: with few steps, a model that is handed subject routing should beat one that must learn its routing. Checked on the training curves of runs we already had, same size, same steps, same data stream, label fed to both (train loss on mixed batches, averaged over step bands; gap = subject design minus flat 88-expert MoE). Mixed (40 shared + 6 private per subject, `LONG_mixed` against `LONG_flat`): +0.006 (steps 500–1,500), +0.015, +0.019, +0.021, +0.017, +0.028 (20,000–30,000). All-subject groups (`OGRP88_s0`, its own 10,000-step schedule): +0.056, +0.098, +0.087, +0.075. Never ahead at any point; Phase 2 (full size, 3,000 steps) lost by 0.28. Refuted on our data. Reason: early training learns what all subjects share (common words, grammar), and splitting by subject gives each expert an eighth of the data for it; a per-token router finds useful splits (by kind of word) within a few hundred steps. Subject experts pay off late, once a model is out of room, and a larger model is out of room later, so short training of a large model is the worst case for them, not the best.

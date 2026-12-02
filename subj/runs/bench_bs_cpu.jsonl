@@ -1,0 +1,28 @@
+{"dev": "cpu", "batch": 1, "arm": "dense 384", "us_per_token": 6.45}
+{"dev": "cpu", "batch": 1, "arm": "dense 768", "us_per_token": 7.65}
+{"dev": "cpu", "batch": 1, "arm": "dense 1536", "us_per_token": 9.38}
+{"dev": "cpu", "batch": 1, "arm": "dense 3072", "us_per_token": 14.5}
+{"dev": "cpu", "batch": 1, "arm": "MoE 8 dispatch", "us_per_token": 9.89}
+{"dev": "cpu", "batch": 1, "arm": "MoE 8 gather", "us_per_token": 41.85}
+{"dev": "cpu", "batch": 1, "arm": "MoE 88 dispatch", "us_per_token": 30.67}
+{"dev": "cpu", "batch": 1, "arm": "MoE 88 gather", "us_per_token": 59.58}
+{"dev": "cpu", "batch": 16, "arm": "dense 384", "us_per_token": 4.48}
+{"dev": "cpu", "batch": 16, "arm": "dense 768", "us_per_token": 5.51}
+{"dev": "cpu", "batch": 16, "arm": "dense 1536", "us_per_token": 7.39}
+{"dev": "cpu", "batch": 16, "arm": "dense 3072", "us_per_token": 11.24}
+{"dev": "cpu", "batch": 16, "arm": "MoE 8 dispatch", "us_per_token": 5.01}
+{"dev": "cpu", "batch": 16, "arm": "MoE 8 gather", "us_per_token": 61.22}
+{"dev": "cpu", "batch": 16, "arm": "MoE 88 dispatch", "us_per_token": 8.84}
+{"dev": "cpu", "batch": 16, "arm": "MoE 88 gather", "us_per_token": 62.63}
+{"dev": "cpu", "batch": 64, "arm": "dense 384", "us_per_token": 4.62}
+{"dev": "cpu", "batch": 64, "arm": "dense 768", "us_per_token": 5.47}
+{"dev": "cpu", "batch": 64, "arm": "dense 1536", "us_per_token": 7.19}
+{"dev": "cpu", "batch": 64, "arm": "dense 3072", "us_per_token": 11.09}
+{"dev": "cpu", "batch": 64, "arm": "MoE 8 dispatch", "us_per_token": 5.04}
+{"dev": "cpu", "batch": 64, "arm": "MoE 88 dispatch", "us_per_token": 6.85}
+{"dev": "cpu", "batch": 256, "arm": "dense 384", "us_per_token": 4.6}
+{"dev": "cpu", "batch": 256, "arm": "dense 768", "us_per_token": 5.62}
+{"dev": "cpu", "batch": 256, "arm": "dense 1536", "us_per_token": 7.53}
+{"dev": "cpu", "batch": 256, "arm": "dense 3072", "us_per_token": 11.87}
+{"dev": "cpu", "batch": 256, "arm": "MoE 8 dispatch", "us_per_token": 4.83}
+{"dev": "cpu", "batch": 256, "arm": "MoE 88 dispatch", "us_per_token": 5.64}
