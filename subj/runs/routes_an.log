@@ -1,0 +1,13 @@
+base rate of repeated targets: 0.426
+
+model                          layer  copy NMI  within-subject NMI  repeated share: 5 busiest / all   busiest 5 load   'copy experts' (>70% repeated)
+FX88L2_flat_c3796_s0               0     0.018              0.020                    0.40 / 0.43            13.7%     0 of 88
+FX88L2_flat_c3796_s0               1     0.019              0.021                    0.41 / 0.43            14.8%     0 of 88
+FX88L2_flat_aux05_c3796_s0         0     0.012              0.019                    0.41 / 0.43             7.3%     0 of 88
+FX88L2_flat_aux05_c3796_s0         1     0.016              0.024                    0.41 / 0.43             7.4%     0 of 88
+FX88L2_groups_c3796_s0             0     0.016              0.013                    0.40 / 0.43             8.6%     0 of 88
+FX88L2_groups_c3796_s0             1     0.019              0.015                    0.47 / 0.43             8.1%     0 of 88
+FX32L2_flat_c3796_s0               0     0.011              0.013                    0.37 / 0.43            22.0%     0 of 32
+FX32L2_flat_c3796_s0               1     0.015              0.019                    0.44 / 0.43            21.2%     0 of 32
+FX32L2_groups_c3796_s0             0     0.009              0.005                    0.46 / 0.43            18.5%     0 of 32
+FX32L2_groups_c3796_s0             1     0.009              0.006                    0.42 / 0.43            17.4%     0 of 32

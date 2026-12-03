@@ -1,0 +1,24 @@
+4. Best walls design from plan1 on real text (11 private experts per subject; flat = same design minus the walls)
+  walls minus flat at full conflict, 4 per subject (+ = walls better): {'shexp': 0.0665, 'g0': -0.0828, 'glast': 0.0475}; chosen: shexp
+  Stack Exchange tiny, walls (shexp) vs flat                 all -0.0994 ± 0.0030 (0/8) | new -0.1132 ± 0.0034 | repeated -0.0715 ± 0.0044
+  languages mid size, walls (shexp) vs flat                  not run
+  Stack Exchange tiny, walls (g0) vs flat                    not run
+  languages mid size, walls (g0) vs flat                     not run
+  Stack Exchange tiny, walls (glast) vs flat                 not run
+  languages mid size, walls (glast) vs flat                  not run
+
+2. Full width 2L, CONFLICT=3796: 16 private experts per subject (theory.md section 8 predicts total +0.020, repeated -0.014)
+  128 experts: walls vs flat                                 not run
+  88 experts (reference, seed 0)                             all +0.0133 ± 0.0022 (7/8) | new +0.0427 ± 0.0026 | repeated -0.0290 ± 0.0035
+
+3a. Equal resident memory, real text (tiny): MoE 88 cut to each subject's k most-used experts vs MoE-8 subject experts
+  full MoE 88 3.4128 (18.0M weights resident) | MoE-8 subject experts 3.4230 (2.3M resident)
+  subject experts vs full MoE 88 (reference)                 all -0.0102 ± 0.0054 (2/8) | new +0.0135 ± 0.0058 | repeated -0.0546 ± 0.0068
+  MoE 88 pruned to 8 experts per layer per subject: 6.6107
+  subject experts vs pruned MoE 88, k=8                      all +3.1877 ± 0.0150 (8/8) | new +3.0446 ± 0.0160 | repeated +3.4122 ± 0.0216
+  MoE 88 pruned to 16 experts per layer per subject: 5.5169
+  subject experts vs pruned MoE 88, k=16                     all +2.0939 ± 0.0123 (8/8) | new +2.0177 ± 0.0130 | repeated +2.1799 ± 0.0182
+  MoE 88 pruned to 32 experts per layer per subject: 4.3062
+  subject experts vs pruned MoE 88, k=32                     all +0.8832 ± 0.0092 (8/8) | new +0.7962 ± 0.0089 | repeated +1.0205 ± 0.0133
+
+3b. Inference time, fair dispatch (microseconds per token; capacity = fixed slots, no GPU sync; padded = training dispatch)

@@ -1,0 +1,20 @@
+step 0 loss 8.3659 t 1.7
+step 500 loss 5.7515 t 202.5
+step 1000 loss 5.6425 t 330.9
+step 1500 loss 4.9821 t 459.0
+step 2000 loss 4.7827 t 595.3
+step 2500 loss 4.6125 t 733.5
+step 3000 loss 4.561 t 870.1
+step 3500 loss 4.5452 t 1001.2
+step 4000 loss 4.2319 t 1132.0
+step 4500 loss 4.183 t 1255.5
+step 5000 loss 4.1192 t 1358.4
+step 5500 loss 4.0348 t 1458.0
+step 6000 loss 3.8596 t 1558.1
+step 6500 loss 4.0018 t 1658.2
+step 7000 loss 4.1196 t 1758.8
+step 7500 loss 3.9006 t 1858.4
+step 8000 loss 3.8064 t 1958.0
+step 8500 loss 3.7101 t 2061.8
+step 8999 loss 3.8709 t 2171.1
+RESULT FX32L2G1_groups_c3796_s0 {"loss_nat": 3.8231, "loss_spliced": 3.9923, "loss_sp_near": 4.2058, "loss_sp_far": 3.8904, "L1_nmi": 0.7763, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.4007, "removal_other": 0.0106, "removal_specificity": 61.3971, "swap_other_minus_own": 1.0415, "train_secs": 2171.1}

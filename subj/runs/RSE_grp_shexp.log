@@ -1,0 +1,22 @@
+step 0 loss 8.3583 t 1.0
+step 500 loss 5.6405 t 1879.0
+step 1000 loss 5.4181 t 2243.5
+step 1500 loss 4.8732 t 2587.4
+step 2000 loss 5.0017 t 2930.1
+step 2500 loss 4.7885 t 5903.1
+step 3000 loss 4.5684 t 6279.9
+step 3500 loss 4.3699 t 6584.5
+step 4000 loss 4.3396 t 6892.0
+step 4500 loss 4.5247 t 7185.5
+step 5000 loss 4.1725 t 7464.6
+step 5500 loss 4.1816 t 7740.0
+step 6000 loss 4.0922 t 8006.0
+step 6500 loss 4.202 t 8176.1
+step 7000 loss 4.3142 t 8324.5
+step 7500 loss 4.2459 t 8468.5
+step 8000 loss 4.189 t 8621.2
+step 8500 loss 4.0719 t 8764.6
+step 9000 loss 4.0651 t 8909.4
+step 9500 loss 4.1972 t 9053.3
+step 9999 loss 4.1072 t 9198.0
+RESULT RSE_grp_shexp {"loss_nat": 3.9914, "loss_spliced": 4.0953, "loss_sp_near": 4.2675, "loss_sp_far": 4.0195, "L1_nmi": 0.6835, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.0595, "removal_other": 0.0, "removal_specificity": 59.4796, "swap_other_minus_own": 0.1097, "train_secs": 9198.0}
