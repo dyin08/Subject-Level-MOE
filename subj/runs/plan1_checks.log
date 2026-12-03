@@ -4,3 +4,4 @@ glayers 0,1  step-0 loss 8.3275  loss_nat 6.8205  L1 NMI 0.7048
 glayers 0    step-0 loss 8.3292  loss_nat 6.8315  L1 NMI 0.5205
 shexp        step-0 loss 8.3635  loss_nat 6.8071  L1 NMI 0.6924
 checks passed
+full-width flat uses --aux 0.05

@@ -1,0 +1,27 @@
+1a. Tiny, CONFLICT=3700, 88 experts: loss_nat and layer-1 balance (from runs/conf.jsonl)
+  CEILT_flat         4.6598  37/88 idle, busiest 3.7x
+  CEILT_flat_s1      4.6367  39/88 idle, busiest 4.6x
+  CEILT_flat_s2      4.6584  33/88 idle, busiest 3.2x
+  CEILT_flat_aux05   4.6917  0/88 idle, busiest 1.6x
+  CEILT_flat_aux10   4.7007  0/88 idle, busiest 1.2x
+  CEILT_grp          4.5458  1/88 idle, busiest 1.6x
+  CEILT_grp_s1       4.5368  0/88 idle, busiest 1.6x
+  CEILT_grp_s2       4.5302  0/88 idle, busiest 1.5x
+
+1b. Full width 2L, 88 experts, CONFLICT=3796, seed 0: balanced flat rival
+  flat aux 0.05 vs flat aux 0.01                       not run
+  groups vs flat aux 0.05                              not run
+  flat aux 0.10 vs flat aux 0.01                       not run
+  groups vs flat aux 0.10                              not run
+  groups vs flat aux 0.01 (reference)                  all +0.0133 ± 0.0022 (7/8 subj) | new +0.0427 ± 0.0026 | repeated -0.0290 ± 0.0035
+
+2. Full width 2L, 32 experts (4 per subject), always-on shared expert in both arms
+  groups vs flat, with shared expert                   not run
+  groups vs flat, without (reference)                  all -0.0525 ± 0.0034 (0/8 subj) | new +0.0457 ± 0.0025 | repeated -0.1786 ± 0.0054
+  flat: shared expert vs none                          not run
+  groups: shared expert vs none                        not run
+
+3. Full width 2L, 32 experts: walls in one layer only
+  walls in layer 0 only vs flat                        not run
+  walls in layer 1 only vs flat                        not run
+  walls in both layers vs flat (reference)             all -0.0525 ± 0.0034 (0/8 subj) | new +0.0457 ± 0.0025 | repeated -0.1786 ± 0.0054
