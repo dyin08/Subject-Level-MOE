@@ -17,10 +17,10 @@
   groups vs flat aux 0.01 (reference)                  all +0.0133 ± 0.0022 (7/8 subj) | new +0.0427 ± 0.0026 | repeated -0.0290 ± 0.0035
 
 2. Full width 2L, 32 experts (4 per subject), always-on shared expert in both arms
-  groups vs flat, with shared expert                   not run
+  groups vs flat, with shared expert                   all +0.0665 ± 0.0020 (8/8 subj) | new +0.0627 ± 0.0024 | repeated +0.0701 ± 0.0030
   groups vs flat, without (reference)                  all -0.0525 ± 0.0034 (0/8 subj) | new +0.0457 ± 0.0025 | repeated -0.1786 ± 0.0054
-  flat: shared expert vs none                          not run
-  groups: shared expert vs none                        not run
+  flat: shared expert vs none                          all -0.0281 ± 0.0027 (0/8 subj) | new +0.0323 ± 0.0024 | repeated -0.1053 ± 0.0043
+  groups: shared expert vs none                        all +0.0910 ± 0.0023 (8/8 subj) | new +0.0494 ± 0.0023 | repeated +0.1435 ± 0.0038
 
 3. Full width 2L, 32 experts: walls in one layer only
   walls in layer 0 only vs flat                        not run

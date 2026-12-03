@@ -1181,6 +1181,19 @@ if args.out_boost:
         args.ag_w = w; res["ag_scan"][str(w)] = round(float(run(nat_x, nat_yr)[0].mean()), 4)
     args.ag_w = _w; print("AG", res["ag_scan"], flush=True)
 if args.tokloss_out:
+    _pk = int(os.environ.get("PRUNE", "0"))  # PRUNE=k: score a per-subject pruned model: each subject keeps its k most-used experts per layer (counted on 256 of its training windows), the rest are banned
+    if _pk:
+        _rng, _keep = np.random.default_rng(4321), []
+        for s_ in range(S):
+            st = TRAIN[s_]; o = _rng.integers(0, len(st) - T - 1, 256)
+            xt = torch.from_numpy(np.stack([st[i:i + T + 1] for i in o])).to(dev)
+            _, rt = run(xt, torch.full_like(xt, s_))
+            kp = [np.argsort(-np.bincount(r.ravel(), minlength=args.experts))[:_pk].tolist() for r in rt]; _keep.append(kp)
+            rows = np.flatnonzero(labels_nat[:, 0] == s_); ri = torch.as_tensor(rows, device=dev)
+            L_nat[rows] = run(nat_x[ri], nat_yr[ri], ban=[[e for e in range(args.experts) if e not in k] for k in kp])[0]
+        print("PRUNE", _pk, "kept per subject and layer:", _keep, flush=True)
+    if os.environ.get("ROUTES_OUT"):  # ROUTES_OUT=file.npz: also save each token's expert per layer [L, N, T] on the same windows
+        np.savez_compressed(os.environ["ROUTES_OUT"], nat=np.stack(run(nat_x, nat_yr)[1]))
     pos = []
     for s_ in range(S):
         st = VAL[s_]; step = (len(st) - T - 1) // args.eval_seqs
