@@ -9,8 +9,9 @@
   CEILT_grp_s2       4.5302  0/88 idle, busiest 1.5x
 
 1b. Full width 2L, 88 experts, CONFLICT=3796, seed 0: balanced flat rival
-  flat aux 0.05 vs flat aux 0.01                       not run
-  groups vs flat aux 0.05                              not run
+  FX88L2_flat_aux05_c3796_s0: loss_nat 3.8664, ? (aux 0.01 flat: ?; groups: ?)
+  flat aux 0.05 vs flat aux 0.01                       all -0.0236 ± 0.0020 (0/8 subj) | new -0.0036 ± 0.0025 | repeated -0.0491 ± 0.0031
+  groups vs flat aux 0.05                              all +0.0369 ± 0.0021 (8/8 subj) | new +0.0463 ± 0.0026 | repeated +0.0202 ± 0.0034
   flat aux 0.10 vs flat aux 0.01                       not run
   groups vs flat aux 0.10                              not run
   groups vs flat aux 0.01 (reference)                  all +0.0133 ± 0.0022 (7/8 subj) | new +0.0427 ± 0.0026 | repeated -0.0290 ± 0.0035
