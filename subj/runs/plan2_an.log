@@ -1,7 +1,7 @@
 4. Best walls design from plan1 on real text (11 private experts per subject; flat = same design minus the walls)
   walls minus flat at full conflict, 4 per subject (+ = walls better): {'shexp': 0.0665, 'g0': -0.0828, 'glast': 0.0475}; chosen: shexp
   Stack Exchange tiny, walls (shexp) vs flat                 all -0.0994 ± 0.0030 (0/8) | new -0.1132 ± 0.0034 | repeated -0.0715 ± 0.0044
-  languages mid size, walls (shexp) vs flat                  not run
+  languages mid size, walls (shexp) vs flat                  all -0.0180 ± 0.0031 (1/8) | new -0.0517 ± 0.0037 | repeated +0.0398 ± 0.0043
   Stack Exchange tiny, walls (g0) vs flat                    not run
   languages mid size, walls (g0) vs flat                     not run
   Stack Exchange tiny, walls (glast) vs flat                 not run
