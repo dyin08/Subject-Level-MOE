@@ -1,6 +1,6 @@
 # Subject experts vs per-token MoE: what we did and what we found
 
-Written 2026-11-25. Covers work from 2026-11-07 to 2026-11-25.
+Written 2026-11-25, headline updated 2026-12-05. Covers work from 2026-11-07 onward.
 
 ## The question
 
@@ -10,11 +10,13 @@ Can a Mixture-of-Experts language model whose experts are *subject experts* (cho
 
 ## The answer so far
 
-- **No strong result on real text.** Every subject-expert design tied or lost against a fair per-token MoE on the Stack Exchange data.
-- **One fair, replicated win**, on constructed data: when subjects are made to disagree heavily, subject-grouped experts beat a same-size flat MoE by about 0.07 on three seeds, on a tiny model. At full size it shrinks to 0.00–0.03 over two seeds, and at maximum conflict it reverses (0.05 worse with either wall design, with 2 layers or 4, one seed). The cause is group size: with 11 private experts per subject instead of 4, full size wins again by 0.013 and 0.045 (two seeds; walls stable, the flat rival varies by 0.047), and with 4 the tiny win disappears.
+- **Real text: no win yet.** On Stack Exchange every subject-expert design tied or lost against a fair per-token MoE (walls −0.163 on the tiny model; with an always-on shared expert −0.099, mostly on new targets). On Wikipedia in eight languages, mixed walls won by 0.032 on 5 tiny seeds but lost at mid size (−0.020; −0.018 with a shared expert). Walls in the last layer only, on both datasets, are queued (`plan4_q.sh`).
+- **Constructed conflict data: wins, and we know where they come from.** When subjects are made to disagree, walled subject experts beat a same-size flat MoE by about 0.07 on 3 tiny seeds. At full width they win with 11 private experts per subject (+0.013 and +0.045, 2 seeds) and lose with 4 (−0.053). The loss is entirely on targets the model could copy from earlier in the window (repeated targets −0.187; new targets +0.047).
+- **Two fixes make 4-per-subject walls win at full width (seed 0; seeds 1–2 queued):** an always-on shared expert (+0.067 against a flat MoE with the same expert, +0.039 against the plain flat), or walls in the last layer only (+0.048, 8 of 8 subjects). Walls in the first layer only lose (−0.083): copying damage enters through early walls (`theory.md` section 8).
+- **Speed:** the equal-time lead at small batch (+0.098 at batch 16) comes from per-expert call overhead in our dispatch loop. With ideal kernels the lead is −0.007 (`theory.md` section 6). Fair-kernel timing is queued.
+- **Memory:** when only one subject's weights can be resident, subject experts (3.42) beat the per-token MoE cut to each subject's most-used 8 / 16 / 32 experts per layer (6.61 / 5.52 / 4.31, no retraining after the cut). Per-token routing spreads every subject over nearly all experts.
 - **The experts are real specialists.** In every design, swapping in the wrong subject's expert hurt. Specialisation was never the problem; it just did not buy accuracy.
-- **Why:** a per-token MoE that is told the subject can already do anything a subject router can, and on this data subjects rarely conflict (0.1–0.3% of gradient conflict is between subjects; about 11% of tokens are subject-specific).
-- **Still running:** a test on Wikipedia in eight languages (natural conflict) and a longer-training test. See the last section.
+- **Why real text resists:** a per-token MoE that is told the subject can already do anything a subject router can (`theory.md` Proposition 1), and on real text subjects share most of what is to be known (0.1–0.3% of gradient conflict is between subjects; about 11% of tokens are subject-specific), so walls split shared knowledge eight ways.
 
 All losses below are validation cross-entropy in nats (`loss_nat`). Lower is better.
 
@@ -429,9 +431,23 @@ Not first: family-tree subject copies, weight-merging copies, drop-upcycled riva
 
 **Plan 2 (4), real text with the shared expert (12-03, Stack Exchange tiny, 88 experts, 11 per subject, seed 0): walls still lose.** Walls + shared expert against flat + shared expert: **−0.099 ± 0.003 on 0 of 8** (new −0.113, repeated −0.072). On natural text the walls' loss is on knowledge (new targets), not copying: these subjects share most of what is to be known, and walls split it eight ways. Prediction (at least halves the 0.163 deficit; does not win): 0.099 is not half, failed; did not win, held. **Languages at mid size (12-03 17:51): walls lose −0.018 ± 0.003 on 1 of 8** (new −0.052, repeated **+0.040**). Prediction (wins by 0.01 to 0.03): failed; the shared expert changes nothing here (mixed walls lost 0.020 at the same size). On languages the split is the reverse of the conflict data: walls help copying and hurt knowledge.
 
+**Where walls lose on real text (12-05, no new runs; `subj/spec_an.py`).** Target tokens split by subject-specificity (max over subjects of p(subject | token id), from training frequencies; 1/8 = used equally by all subjects, 1 = one subject only), walls + shared expert against flat + shared expert:
+
+| Specificity of the target | Stack Exchange share | walls − flat | Languages share | walls − flat |
+|---|---|---|---|---|
+| 0.125–0.25 (generic) | 63.8% | −0.110 | 41.4% | −0.031 |
+| 0.25–0.5 | 30.1% | −0.088 | 34.6% | −0.021 |
+| 0.5–0.75 | 4.4% | −0.043 | 10.7% | +0.005 |
+| 0.75–0.95 | 1.5% | −0.041 | 6.9% | +0.007 |
+| 0.95–1 (one subject) | 0.2% | −0.048 | 6.5% | +0.017 |
+
+- Stack Exchange: walls lose in every bin, most on generic tokens. Only 6% of targets are subject-specific, and walls lose even there (new targets −0.07).
+- Languages: walls win only on subject-specific tokens (24% of targets), by +0.005 to +0.017, and lose on generic ones (new targets −0.07).
+- **Ceiling for token-conditional walls:** applying walls only to the token classes where they win would add at most about +0.002 on languages and nothing on Stack Exchange (measured on models trained with walls everywhere, so this is indicative, not a bound). On these datasets a natural-text win cannot come from picking which tokens get walls; it would have to come from keeping the walls from splitting shared knowledge, which is what last-layer walls test.
+
 **Queued 12-03 11:00: last-layer walls on real text** (`plan3_q.sh`; after `plan2_q.sh`). Walls (11 private experts per subject) only in the last layer, early layers open to all, against the plain flat 88-expert MoE. Stack Exchange tiny (`GLAYERS=1`; flat is the existing `A_flat_s0`, same flags and seed, scored here) and languages at mid size (`GLAYERS=2`, flat trained here), seed 0. Written before running: Stack Exchange between −0.03 and +0.01 (bet −0.01); languages +0.01 to +0.03 (bet +0.02). A languages win would be the first equal-step win of walls on natural text at mid size.
 
-**Queued 12-05 01:30: plan 4** (`plan4_q.sh`, `plan4_an.py`; replaces `plan3_q.sh`, same runs and predictions, after `plan2_q.sh`). Order: last-layer walls on Stack Exchange (about 1 h), then **seeds 1 and 2 of both designs that won at maximum conflict** (full width, 2 layers, 4 experts per subject; 8 runs, about 6 h; so far each rests on seed 0 alone), then last-layer walls on languages (about 12 h). Each seed trains four arms: plain flat, flat + shared expert, walls + shared expert, last-layer walls. Written before running: both designs beat their flat rival on every seed; 3-seed means +0.05 ± 0.02 (shared expert; seed 0 +0.067) and +0.04 ± 0.02 (last layer; seed 0 +0.048). A 3-seed mean below +0.01 would withdraw the design.
+**Queued 12-05 01:30: plan 4** (`plan4_q.sh`, `plan4_an.py`; replaces `plan3_q.sh`, same runs and predictions, after `plan2_q.sh`). Order: last-layer walls on Stack Exchange (about 1 h), then **seeds 1 and 2 of both designs that won at maximum conflict** (full width, 2 layers, 4 experts per subject; 8 runs, about 6 h; so far each rests on seed 0 alone), then last-layer walls on languages (about 12 h). Each seed trains four arms: plain flat, flat + shared expert, walls + shared expert, last-layer walls. Written before running: both designs beat their flat rival on every seed; 3-seed means +0.05 ± 0.02 (shared expert; seed 0 +0.067) and +0.04 ± 0.02 (last layer; seed 0 +0.048). A 3-seed mean below +0.01 would withdraw the design. Also one combination run (seed 0, before the seeds): last-layer walls + shared expert. The two designs win in different places (against the plain flat, shared-expert walls gain +0.095 on new targets but lose 0.035 on repeated; last-layer walls gain +0.100 on repeated, +0.007 on new). Written before running: if the effects add up, the combination gives +0.02 against the plain flat, worse than last-layer walls alone; above +0.06 would mean they compound.
 
 **Queued 12-02 22:55: plan 2** (`plan2_q.sh`, `routes_an.py`, `plan2_an.py`; after `plan1_q.sh`; predictions in the script header and `theory.md` section 9). (1) Save each token's expert in the full-width checkpoints and test whether flat models serve copying through a few busy experts (5 busiest experts' tokens ≥ 60% repeated targets against a 43% base rate). (3a) Equal-memory rival, no training: MoE 88 cut to each subject's 8 / 16 / 32 most-used experts against the MoE-8 subject experts (k = 8 is equal memory; predicted to cost MoE 88 0.10 or more). (4) The design that won tonight (chosen automatically: now the shared expert unless walls in one layer beat +0.067) on real text: Stack Exchange tiny and languages at mid size, 11 per subject. (2) 16 private experts per subject (128 experts), full width: predicted +0.020. (3b) Fair inference timing with fixed-capacity dispatch (no GPU sync), padded and loop dispatch, MoE 8 / 11 / 88, tiny and full width: predicted GPU MoE88/MoE8 ≤ 1.2 at batch ≥ 16. New options: `PRUNE=k`, `ROUTES_OUT=file` (evaluation), `BE`, `BMODES` (benchmark).
 

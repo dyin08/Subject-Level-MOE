@@ -7,6 +7,7 @@
 #    Written before running: both designs beat their flat rival on every seed; 3-seed means +0.05 +/- 0.02 (shared expert) and
 #    +0.04 +/- 0.02 (last layer). Seed noise in the flat arm at full width is about 0.03 (88 experts: seed 0 3.842, seed 1 3.889),
 #    so one seed below zero would not by itself kill a design, but a 3-seed mean below +0.01 would.
+#    B0 (seed 0 only): last-layer walls + shared expert; additive model predicts +0.02 against the plain flat.
 # C. Last-layer walls on real text, languages at mid size (from plan3_q.sh; prediction there: +0.01 to +0.03, bet +0.02).
 export PATH=/opt/anaconda3/bin:$PATH
 export PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.45 PYTORCH_MPS_LOW_WATERMARK_RATIO=0.4 EVAL_BS=8 UNPAD=3
@@ -28,6 +29,13 @@ one() {  # $1 tag, $2 tokloss name, $3 seed, rest: flags. Train, save, per-token
   CONFLICT=3796 python3 subj_moe.py "$@" --steps 9000 --seed $s --out runs/conf.jsonl --save ckpt/$t.pt --tag $t > runs/$t.log 2>&1
   CONFLICT=3796 python3 subj_moe.py "$@" ${=C} --load ckpt/$t.pt --tokloss_out tokloss/$k.npz >> runs/_tl_plan4.log 2>&1
 }
+# B0. combination, seed 0 only: walls in the last layer only + always-on shared expert in both layers (written before running: if the
+#     layer effects and the shared expert's effect add up, +0.02 against the plain flat, i.e. worse than last-layer walls alone (+0.048);
+#     above +0.06 would mean the shared expert and last-layer walls fix different things and compound)
+export GLAYERS=1 SHEXP=512
+one FX32L2G1SH_groups_c3796_s0 fx32l2g1sh_groups_c3796_s0 0 ${=F32} ${=G}
+unset GLAYERS SHEXP
+python3 plan4_an.py > runs/plan4_an.log 2>&1
 for s in 1 2; do
   one FX32L2_flat_c3796_s$s fx32l2_flat_c3796_s$s $s ${=F32}
   export GLAYERS=1

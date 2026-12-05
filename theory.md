@@ -15,7 +15,7 @@ Written 2026-12-02. Companion to `summary.md`. Every number here is recomputed f
 | 5 | Training overhead is padding × load imbalance | Tested, no free parameters | Predicts 1.234× large-batch step ratio; measured 1.259× |
 | 6 | Equal-time break-even | Proved, given the learning curve | Subject experts win at equal time iff MoE 88's step costs more than 1.093× a MoE-8 step; with ideal kernels they lose by 0.007 |
 | 7 | Conflict dose-response is linear | Fitted on 6 + 4 points | Walls break even at 31% shuffled tokens, mixed at 16% |
-| 8 | Walls = knowledge gain − copying damage | Identity (exact) + fitted law | Group size repairs copying, not knowledge; break-even at about 7 private experts per subject |
+| 8 | Walls = knowledge gain − copying damage | Identity (exact) + fitted law; placement tested | Group size repairs copying, not knowledge. Copying damage enters through early-layer walls: walls in the last layer only win (+0.048), in the first layer only lose (−0.083) |
 
 ---
 
@@ -232,6 +232,7 @@ The second suggests that copying needs something on every token's path, not mere
 | `plan2` (3a): MoE 88 cut to each subject's k experts | k = 8 (equal memory to a MoE-8 subject expert) costs MoE 88 at least 0.10, so subject experts beat it by at least 0.08; k = 32 within 0.03 of the full MoE 88 | Pruned k = 8 within 0.03 of the full MoE 88. **Outcome (12-03): k = 8 6.611, k = 16 5.517, k = 32 4.306 against full MoE 88 3.413 and subject experts 3.423.** The first part held by far; k = 32 failed. Per-token routing spreads each subject over nearly all experts, so a small per-subject budget cannot hold them (no retraining after pruning). |
 | `plan3`: walls only in the last layer on real text (11 per subject) | H_in: shared early layers keep what subjects have in common, so the knowledge loss of walls everywhere (Stack Exchange new targets −0.113) mostly goes away. Stack Exchange −0.03 to +0.01; languages (mid size) +0.01 to +0.03. | Stack Exchange below −0.06: walls cost knowledge even in the last layer alone |
 | `plan4` B: seeds 1 and 2 of the two winning designs (4 per subject, full conflict) | Both are learning effects (Proposition 1), so they should survive a change of seed if the mechanism (shared path for copying) is real. Shared-expert walls vs flat + shared expert: 3-seed mean +0.05 ± 0.02. Last-layer walls vs plain flat: +0.04 ± 0.02. Each design positive on every seed. | 3-seed mean below +0.01 for either design |
+| `plan4` B0: last-layer walls + shared expert (seed 0) | Additive model (layer-wise effects measured against the plain flat: flat + shared expert new +0.032 / repeated −0.105; last-layer walls new +0.007 / repeated +0.100): new ≈ +0.04, repeated ≈ 0, $\Delta \approx +0.02$, worse than last-layer walls alone (+0.048). | Above +0.06: the two fixes compound, so they act on different things |
 
 ---
 

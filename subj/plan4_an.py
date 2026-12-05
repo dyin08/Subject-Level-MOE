@@ -40,6 +40,10 @@ for s in (0, 1, 2):
     r = pair(f"fx32l2_flat_c3796_s{s}", f"fx32l2sh_groups_c3796_s{s}", "walls + shared expert vs plain flat")
     if r: out["sh_vs_plain"].append(r)
     pair(f"fx32l2_flat_c3796_s{s}", f"fx32l2sh_flat_c3796_s{s}", "(flat + shared expert vs plain flat)")
+print(" combination, seed 0: last-layer walls + shared expert (additive model predicts +0.02 vs plain flat; above +0.06 = compounding)")
+pair("fx32l2_flat_c3796_s0", "fx32l2g1sh_groups_c3796_s0", "last-layer walls + shared expert vs plain flat")
+pair("fx32l2sh_flat_c3796_s0", "fx32l2g1sh_groups_c3796_s0", "last-layer walls + shared expert vs flat + shared expert")
+pair("fx32l2g1_groups_c3796_s0", "fx32l2g1sh_groups_c3796_s0", "last-layer walls + shared expert vs last-layer walls")
 for k, n in (("sh", "walls + shared expert vs flat + shared expert"), ("gl", "last-layer walls vs plain flat"),
              ("sh_vs_plain", "walls + shared expert vs plain flat")):
     if out[k]:
