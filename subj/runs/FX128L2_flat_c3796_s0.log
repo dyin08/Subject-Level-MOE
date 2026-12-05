@@ -1,0 +1,20 @@
+step 0 loss 8.3838 t 2.7
+step 500 loss 5.825 t 971.3
+step 1000 loss 5.6437 t 2194.8
+step 1500 loss 4.9547 t 4430.5
+step 2000 loss 4.8096 t 9378.7
+step 2500 loss 4.6517 t 13970.5
+step 3000 loss 4.6152 t 15330.6
+step 3500 loss 4.6153 t 16432.9
+step 4000 loss 4.3192 t 17413.0
+step 4500 loss 4.2487 t 18426.8
+step 5000 loss 4.2172 t 19478.0
+step 5500 loss 4.1015 t 20533.8
+step 6000 loss 3.9164 t 21586.7
+step 6500 loss 4.0487 t 22749.8
+step 7000 loss 4.1475 t 27153.5
+step 7500 loss 3.9145 t 39381.7
+step 8000 loss 3.8153 t 51288.0
+step 8500 loss 3.7409 t 52306.0
+step 8999 loss 3.8897 t 87758.6
+RESULT FX128L2_flat_c3796_s0 {"loss_nat": 3.8623, "loss_spliced": 4.0094, "loss_sp_near": 4.1932, "loss_sp_far": 3.9395, "L1_nmi": 0.5553, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.318, "removal_other": 0.0003, "removal_specificity": 318.0133, "swap_other_minus_own": 0.7198, "train_secs": 87758.6}
