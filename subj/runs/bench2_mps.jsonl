@@ -1,0 +1,52 @@
+{"dev": "mps", "batch": 1, "arm": "dense 384", "us_per_token": 11.76}
+{"dev": "mps", "batch": 1, "arm": "dense 768", "us_per_token": 14.82}
+{"dev": "mps", "batch": 1, "arm": "dense 1536", "us_per_token": 16.78}
+{"dev": "mps", "batch": 1, "arm": "dense 3072", "us_per_token": 17.15}
+{"dev": "mps", "batch": 1, "arm": "MoE 8 dispatch", "us_per_token": 107.21}
+{"dev": "mps", "batch": 1, "arm": "MoE 8 padded", "us_per_token": 42.31}
+{"dev": "mps", "batch": 1, "arm": "MoE 8 capacity", "us_per_token": 26.58}
+{"dev": "mps", "batch": 1, "arm": "MoE 11 dispatch", "us_per_token": 163.13}
+{"dev": "mps", "batch": 1, "arm": "MoE 11 padded", "us_per_token": 50.31}
+{"dev": "mps", "batch": 1, "arm": "MoE 11 capacity", "us_per_token": 25.87}
+{"dev": "mps", "batch": 1, "arm": "MoE 88 dispatch", "us_per_token": 664.85}
+{"dev": "mps", "batch": 1, "arm": "MoE 88 padded", "us_per_token": 43.91}
+{"dev": "mps", "batch": 1, "arm": "MoE 88 capacity", "us_per_token": 34.25}
+{"dev": "mps", "batch": 16, "arm": "dense 384", "us_per_token": 3.19}
+{"dev": "mps", "batch": 16, "arm": "dense 768", "us_per_token": 3.48}
+{"dev": "mps", "batch": 16, "arm": "dense 1536", "us_per_token": 3.93}
+{"dev": "mps", "batch": 16, "arm": "dense 3072", "us_per_token": 5.17}
+{"dev": "mps", "batch": 16, "arm": "MoE 8 dispatch", "us_per_token": 8.65}
+{"dev": "mps", "batch": 16, "arm": "MoE 8 padded", "us_per_token": 5.24}
+{"dev": "mps", "batch": 16, "arm": "MoE 8 capacity", "us_per_token": 4.76}
+{"dev": "mps", "batch": 16, "arm": "MoE 11 dispatch", "us_per_token": 11.56}
+{"dev": "mps", "batch": 16, "arm": "MoE 11 padded", "us_per_token": 5.44}
+{"dev": "mps", "batch": 16, "arm": "MoE 11 capacity", "us_per_token": 4.55}
+{"dev": "mps", "batch": 16, "arm": "MoE 88 dispatch", "us_per_token": 61.07}
+{"dev": "mps", "batch": 16, "arm": "MoE 88 padded", "us_per_token": 6.01}
+{"dev": "mps", "batch": 16, "arm": "MoE 88 capacity", "us_per_token": 5.11}
+{"dev": "mps", "batch": 64, "arm": "dense 384", "us_per_token": 2.78}
+{"dev": "mps", "batch": 64, "arm": "dense 768", "us_per_token": 3.43}
+{"dev": "mps", "batch": 64, "arm": "dense 1536", "us_per_token": 3.97}
+{"dev": "mps", "batch": 64, "arm": "dense 3072", "us_per_token": 5.38}
+{"dev": "mps", "batch": 64, "arm": "MoE 8 dispatch", "us_per_token": 4.65}
+{"dev": "mps", "batch": 64, "arm": "MoE 8 padded", "us_per_token": 4.66}
+{"dev": "mps", "batch": 64, "arm": "MoE 8 capacity", "us_per_token": 3.97}
+{"dev": "mps", "batch": 64, "arm": "MoE 11 dispatch", "us_per_token": 5.3}
+{"dev": "mps", "batch": 64, "arm": "MoE 11 padded", "us_per_token": 4.62}
+{"dev": "mps", "batch": 64, "arm": "MoE 11 capacity", "us_per_token": 4.39}
+{"dev": "mps", "batch": 64, "arm": "MoE 88 dispatch", "us_per_token": 17.36}
+{"dev": "mps", "batch": 64, "arm": "MoE 88 padded", "us_per_token": 5.01}
+{"dev": "mps", "batch": 64, "arm": "MoE 88 capacity", "us_per_token": 3.98}
+{"dev": "mps", "batch": 256, "arm": "dense 384", "us_per_token": 2.81}
+{"dev": "mps", "batch": 256, "arm": "dense 768", "us_per_token": 3.28}
+{"dev": "mps", "batch": 256, "arm": "dense 1536", "us_per_token": 4.16}
+{"dev": "mps", "batch": 256, "arm": "dense 3072", "us_per_token": 5.32}
+{"dev": "mps", "batch": 256, "arm": "MoE 8 dispatch", "us_per_token": 3.85}
+{"dev": "mps", "batch": 256, "arm": "MoE 8 padded", "us_per_token": 5.01}
+{"dev": "mps", "batch": 256, "arm": "MoE 8 capacity", "us_per_token": 4.49}
+{"dev": "mps", "batch": 256, "arm": "MoE 11 dispatch", "us_per_token": 3.9}
+{"dev": "mps", "batch": 256, "arm": "MoE 11 padded", "us_per_token": 4.8}
+{"dev": "mps", "batch": 256, "arm": "MoE 11 capacity", "us_per_token": 4.39}
+{"dev": "mps", "batch": 256, "arm": "MoE 88 dispatch", "us_per_token": 7.32}
+{"dev": "mps", "batch": 256, "arm": "MoE 88 padded", "us_per_token": 4.2}
+{"dev": "mps", "batch": 256, "arm": "MoE 88 capacity", "us_per_token": 3.74}

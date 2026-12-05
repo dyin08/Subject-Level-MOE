@@ -1,0 +1,30 @@
+{"dev": "mps", "batch": 1, "arm": "dense 512", "us_per_token": 11.28}
+{"dev": "mps", "batch": 1, "arm": "dense 1024", "us_per_token": 11.43}
+{"dev": "mps", "batch": 1, "arm": "dense 2048", "us_per_token": 16.42}
+{"dev": "mps", "batch": 1, "arm": "dense 4096", "us_per_token": 16.57}
+{"dev": "mps", "batch": 1, "arm": "MoE 8 padded", "us_per_token": 24.12}
+{"dev": "mps", "batch": 1, "arm": "MoE 8 capacity", "us_per_token": 19.47}
+{"dev": "mps", "batch": 1, "arm": "MoE 11 padded", "us_per_token": 24.17}
+{"dev": "mps", "batch": 1, "arm": "MoE 11 capacity", "us_per_token": 18.83}
+{"dev": "mps", "batch": 1, "arm": "MoE 88 padded", "us_per_token": 33.84}
+{"dev": "mps", "batch": 1, "arm": "MoE 88 capacity", "us_per_token": 28.56}
+{"dev": "mps", "batch": 16, "arm": "dense 512", "us_per_token": 6.04}
+{"dev": "mps", "batch": 16, "arm": "dense 1024", "us_per_token": 6.71}
+{"dev": "mps", "batch": 16, "arm": "dense 2048", "us_per_token": 8.36}
+{"dev": "mps", "batch": 16, "arm": "dense 4096", "us_per_token": 11.71}
+{"dev": "mps", "batch": 16, "arm": "MoE 8 padded", "us_per_token": 9.83}
+{"dev": "mps", "batch": 16, "arm": "MoE 8 capacity", "us_per_token": 9.04}
+{"dev": "mps", "batch": 16, "arm": "MoE 11 padded", "us_per_token": 9.59}
+{"dev": "mps", "batch": 16, "arm": "MoE 11 capacity", "us_per_token": 7.98}
+{"dev": "mps", "batch": 16, "arm": "MoE 88 padded", "us_per_token": 11.34}
+{"dev": "mps", "batch": 16, "arm": "MoE 88 capacity", "us_per_token": 9.18}
+{"dev": "mps", "batch": 64, "arm": "dense 512", "us_per_token": 5.81}
+{"dev": "mps", "batch": 64, "arm": "dense 1024", "us_per_token": 6.68}
+{"dev": "mps", "batch": 64, "arm": "dense 2048", "us_per_token": 7.86}
+{"dev": "mps", "batch": 64, "arm": "dense 4096", "us_per_token": 10.64}
+{"dev": "mps", "batch": 64, "arm": "MoE 8 padded", "us_per_token": 8.0}
+{"dev": "mps", "batch": 64, "arm": "MoE 8 capacity", "us_per_token": 7.45}
+{"dev": "mps", "batch": 64, "arm": "MoE 11 padded", "us_per_token": 7.61}
+{"dev": "mps", "batch": 64, "arm": "MoE 11 capacity", "us_per_token": 7.54}
+{"dev": "mps", "batch": 64, "arm": "MoE 88 padded", "us_per_token": 8.22}
+{"dev": "mps", "batch": 64, "arm": "MoE 88 capacity", "us_per_token": 7.57}

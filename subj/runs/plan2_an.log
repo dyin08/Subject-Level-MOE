@@ -22,3 +22,21 @@
   subject experts vs pruned MoE 88, k=32                     all +0.8832 ± 0.0092 (8/8) | new +0.7962 ± 0.0089 | repeated +1.0205 ± 0.0133
 
 3b. Inference time, fair dispatch (microseconds per token; capacity = fixed slots, no GPU sync; padded = training dispatch)
+  runs/bench2_cpu.jsonl
+    batch   1: dense 7.85 | capacity: MoE 8 12.66, MoE 11 13.98, MoE 88 41.23 (88/8 3.26) | padded 88/8 3.12 | loop 88/8 2.95
+    batch  16: dense 6.46 | capacity: MoE 8 7.40, MoE 11 7.30, MoE 88 9.18 (88/8 1.24) | padded 88/8 1.37 | loop 88/8 1.64
+    batch  64: dense 6.50 | capacity: MoE 8 8.33, MoE 11 9.89, MoE 88 12.17 (88/8 1.46) | padded 88/8 1.62 | loop 88/8 1.70
+    batch 256: dense 13.83 | capacity: MoE 8 7.60, MoE 11 7.86, MoE 88 8.05 (88/8 1.06) | padded 88/8 1.27 | loop 88/8 1.21
+  runs/bench2_mps.jsonl
+    batch   1: dense 11.76 | capacity: MoE 8 26.58, MoE 11 25.87, MoE 88 34.25 (88/8 1.29) | padded 88/8 1.04 | loop 88/8 6.20
+    batch  16: dense 3.19 | capacity: MoE 8 4.76, MoE 11 4.55, MoE 88 5.11 (88/8 1.07) | padded 88/8 1.15 | loop 88/8 7.06
+    batch  64: dense 2.78 | capacity: MoE 8 3.97, MoE 11 4.39, MoE 88 3.98 (88/8 1.00) | padded 88/8 1.08 | loop 88/8 3.73
+    batch 256: dense 2.81 | capacity: MoE 8 4.49, MoE 11 4.39, MoE 88 3.74 (88/8 0.83) | padded 88/8 0.84 | loop 88/8 1.90
+  runs/bench2full_cpu.jsonl
+    batch   1: dense nan | capacity: MoE 8 19.06, MoE 11 21.59, MoE 88 44.07 (88/8 2.31) | padded 88/8 2.34 | loop 88/8 nan
+    batch  16: dense nan | capacity: MoE 8 13.65, MoE 11 13.64, MoE 88 15.55 (88/8 1.14) | padded 88/8 1.27 | loop 88/8 nan
+    batch  64: dense nan | capacity: MoE 8 12.55, MoE 11 12.77, MoE 88 13.49 (88/8 1.07) | padded 88/8 1.25 | loop 88/8 nan
+  runs/bench2full_mps.jsonl
+    batch   1: dense nan | capacity: MoE 8 19.47, MoE 11 18.83, MoE 88 28.56 (88/8 1.47) | padded 88/8 1.40 | loop 88/8 nan
+    batch  16: dense nan | capacity: MoE 8 9.04, MoE 11 7.98, MoE 88 9.18 (88/8 1.02) | padded 88/8 1.15 | loop 88/8 nan
+    batch  64: dense nan | capacity: MoE 8 7.45, MoE 11 7.54, MoE 88 7.57 (88/8 1.02) | padded 88/8 1.03 | loop 88/8 nan

@@ -11,7 +11,7 @@ Written 2026-12-02. Companion to `summary.md`. Every number here is recomputed f
 | 1 | Walls are a special case of a flat MoE told the subject | Proved | Every win of walls is a learning effect, never extra capacity |
 | 2 | The conflict data is a per-subject relabelling | Proved | An ideal design pays nothing for conflict; walls remove 37–56% of the cost, mixed 17–25% |
 | 3 | Top-1 MoEs with equal expert width do equal arithmetic per token | Proved | With ideal kernels MoE 88 costs at most 1.022× MoE 8 per token |
-| 4 | Inference overhead is a fixed cost per expert call (GPU) | Tested (GPU); fails on CPU | 0.31 ms per call explains 83–97% of MoE 88's extra GPU time |
+| 4 | Inference overhead is a fixed cost per expert call (GPU) | Tested (GPU); fails on CPU | 0.31 ms per call explains 83–97% of MoE 88's extra GPU time; with fixed-capacity dispatch MoE 88 costs 1.00–1.07× MoE 8 at batch ≥ 16 |
 | 5 | Training overhead is padding × load imbalance | Tested, no free parameters | Predicts 1.234× large-batch step ratio; measured 1.259× |
 | 6 | Equal-time break-even | Proved, given the learning curve | Subject experts win at equal time iff MoE 88's step costs more than 1.093× a MoE-8 step; with ideal kernels they lose by 0.007 |
 | 7 | Conflict dose-response is linear | Fitted on 6 + 4 points | Walls break even at 31% shuffled tokens, mixed at 16% |
@@ -97,7 +97,7 @@ Any larger measured ratio comes from the implementation: padding, per-call overh
 
 ---
 
-## 4. Inference overhead: a fixed cost per expert call (tested on GPU; fails on CPU)
+## 4. Inference overhead: a fixed cost per expert call (tested on GPU; fails on CPU; removed by fixed-capacity dispatch)
 
 - **The benchmark.** `bench_time.py` runs a MoE layer as a Python loop over the experts used, with a GPU sync on each call. With $N$ tokens and a uniform router, a layer calls $E(1 - (1 - 1/E)^N)$ distinct experts.
 - **The model.** MoE time minus dense time equals $\kappa \cdot (\text{expert calls}) + \delta \cdot N$.
@@ -116,6 +116,19 @@ So the per-call term is confirmed where it dominates, but the per-token term dif
 **CPU:** the model fails, even on the MoE 88 points it was fitted to (+96% and −20%). On CPU the overhead grows with tokens, not calls: 3.1, 8.9, 18.3 and 34.1 ms at batch 1 to 256.
 
 **Conclusion.** On the GPU, MoE 88's "5.7× slower than MoE 8" at batch 16 is the cost of 176 synchronised Python calls per forward pass, not of the design. A batched dispatch with no per-expert sync should bring the GPU ratio near 1.
+
+**Test (12-05, `runs/bench2*_*.jsonl`): it does.** Fixed-capacity dispatch (every expert gets $\lceil 1.25N/E \rceil$ slots, no host sync, overflow dropped), microseconds per token, GPU:
+
+| MoE 88 / MoE 8 | Batch 1 | 16 | 64 | 256 |
+|---|---|---|---|---|
+| Old loop (one synced call per expert) | 6.20 | 7.06 | 3.73 | 1.90 |
+| Fixed capacity, tiny model | 1.29 | **1.07** | **1.00** | **0.83** |
+| Fixed capacity, full width | 1.47 | **1.02** | **1.02** | — |
+
+- At batch ≥ 16 MoE 88 costs the same as MoE 8 (prediction: ≤ 1.2). One subject's walled group served alone (MoE 11) costs the same as MoE 8 (4.55 against 4.76 µs at batch 16, tiny; 7.98 against 9.04, full width).
+- Caveat: another GPU job (outside this project) ran during the benchmark, which inflates absolute times and the old loop's ratios (7.06 here against 3.20 on an idle machine). An idle-machine re-run is queued (`bench3_q.sh`).
+- CPU, fixed capacity: 1.24 / 1.46 / 1.06 (tiny, batch 16 / 64 / 256), 1.14 / 1.07 (full width, batch 16 / 64). Closer to 1 than the loop, but noisier.
+- **Consequence for the goal.** With a fair dispatch, equal inference time means equal steps and equal arithmetic. Subject experts get no speed advantage from serving fewer experts; any win must be an accuracy win at equal steps.
 
 ---
 
@@ -227,7 +240,7 @@ The second suggests that copying needs something on every token's path, not mere
 | `plan1` (1): flat 88 with stronger balancing | Proposition 1: walls can only lose ground as flat's optimisation improves. Section 5: better balance lowers $\bar\phi$, so the balanced flat 88 trains faster per token. | Walls' lead grows against the balanced flat. **Tiny outcome (12-02): the lead grew, 0.11 → 0.15; balance made flat worse (4.692 / 4.701 against 4.652).** This row was badly framed: it equated better balance with better optimisation, and the data says they differ. Forced balance is a constraint, not an improvement, so it does not bear on Proposition 1. The speed half cannot be checked: the laptop slept during these runs. **Full width:** balanced flat (aux 0.05) is worse by 0.024, almost all on repeated targets (−0.049), and walls lead it by +0.037. Forced balance mainly damages the flat model's copying. That fits section 8: the flat model's uneven load is partly the shared copying skill living in a few busy experts. |
 | 8 private per subject (64 experts), full width | $\Delta = +0.004$ (break-even) | Outside ±0.03 |
 | 16 private per subject (128 experts), full width | $\Delta = +0.020$, $\Delta_{\text{rep}} = -0.014$ | $\Delta < 0$. **Outcome (12-05): $\Delta = +0.043$ (8/8), $\Delta_{\text{rep}} = -0.013$, $\Delta_{\text{new}} = +0.085$.** The copying prediction held to 0.001; the total beat it because the knowledge term was not constant. Not falsified. |
-| Plan step 4: batched dispatch, no per-expert sync | GPU inference ratio MoE88/MoE8 ≤ 1.2 at batch ≥ 16 (section 4). Training ratio ≈ 1.2 at batch 256 (the 62 ms fixed overhead remains), approaching 1.022 at large batch. | GPU inference ratio above 2 |
+| Plan step 4: batched dispatch, no per-expert sync | GPU inference ratio MoE88/MoE8 ≤ 1.2 at batch ≥ 16 (section 4). Training ratio ≈ 1.2 at batch 256 (the 62 ms fixed overhead remains), approaching 1.022 at large batch. | GPU inference ratio above 2 **Outcome (12-05): 1.07 / 1.00 / 0.83 at batch 16 / 64 / 256 (tiny), 1.02 / 1.02 (full width); MoE 11 ≈ MoE 8.** Held, on a machine with another GPU job running; idle re-run queued. |
 | Equal-time comparison with fair kernels | Lead below +0.01 at batch ≥ 64 (section 6) | Lead above +0.03 |
 | `plan2` (1): which experts handle repeated targets | Flat 88 (aux 0.01), layer 1: its 5 busiest experts' tokens are at least 60% repeated targets (base rate 43%). The balanced flat has lower copy specialisation. Walls with 4 per subject have lower within-subject copy specialisation than with 11. | 5 busiest experts near the 43% base rate. **Outcome (12-03): falsified.** The busiest experts take 40–47% repeated targets (base 43%), expert–repeated NMI is 0.01–0.02, and there are no copy experts. Copying is not concentrated in experts. |
 | `plan2` (3a): MoE 88 cut to each subject's k experts | k = 8 (equal memory to a MoE-8 subject expert) costs MoE 88 at least 0.10, so subject experts beat it by at least 0.08; k = 32 within 0.03 of the full MoE 88 | Pruned k = 8 within 0.03 of the full MoE 88. **Outcome (12-03): k = 8 6.611, k = 16 5.517, k = 32 4.306 against full MoE 88 3.413 and subject experts 3.423.** The first part held by far; k = 32 failed. Per-token routing spreads each subject over nearly all experts, so a small per-subject budget cannot hold them (no retraining after pruning). |

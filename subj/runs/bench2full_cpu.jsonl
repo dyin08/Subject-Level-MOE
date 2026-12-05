@@ -1,0 +1,30 @@
+{"dev": "cpu", "batch": 1, "arm": "dense 512", "us_per_token": 12.58}
+{"dev": "cpu", "batch": 1, "arm": "dense 1024", "us_per_token": 15.99}
+{"dev": "cpu", "batch": 1, "arm": "dense 2048", "us_per_token": 21.57}
+{"dev": "cpu", "batch": 1, "arm": "dense 4096", "us_per_token": 34.62}
+{"dev": "cpu", "batch": 1, "arm": "MoE 8 padded", "us_per_token": 20.04}
+{"dev": "cpu", "batch": 1, "arm": "MoE 8 capacity", "us_per_token": 19.06}
+{"dev": "cpu", "batch": 1, "arm": "MoE 11 padded", "us_per_token": 23.03}
+{"dev": "cpu", "batch": 1, "arm": "MoE 11 capacity", "us_per_token": 21.59}
+{"dev": "cpu", "batch": 1, "arm": "MoE 88 padded", "us_per_token": 46.91}
+{"dev": "cpu", "batch": 1, "arm": "MoE 88 capacity", "us_per_token": 44.07}
+{"dev": "cpu", "batch": 16, "arm": "dense 512", "us_per_token": 11.72}
+{"dev": "cpu", "batch": 16, "arm": "dense 1024", "us_per_token": 14.55}
+{"dev": "cpu", "batch": 16, "arm": "dense 2048", "us_per_token": 19.24}
+{"dev": "cpu", "batch": 16, "arm": "dense 4096", "us_per_token": 29.28}
+{"dev": "cpu", "batch": 16, "arm": "MoE 8 padded", "us_per_token": 13.45}
+{"dev": "cpu", "batch": 16, "arm": "MoE 8 capacity", "us_per_token": 13.65}
+{"dev": "cpu", "batch": 16, "arm": "MoE 11 padded", "us_per_token": 13.48}
+{"dev": "cpu", "batch": 16, "arm": "MoE 11 capacity", "us_per_token": 13.64}
+{"dev": "cpu", "batch": 16, "arm": "MoE 88 padded", "us_per_token": 17.04}
+{"dev": "cpu", "batch": 16, "arm": "MoE 88 capacity", "us_per_token": 15.55}
+{"dev": "cpu", "batch": 64, "arm": "dense 512", "us_per_token": 11.04}
+{"dev": "cpu", "batch": 64, "arm": "dense 1024", "us_per_token": 13.34}
+{"dev": "cpu", "batch": 64, "arm": "dense 2048", "us_per_token": 17.32}
+{"dev": "cpu", "batch": 64, "arm": "dense 4096", "us_per_token": 27.68}
+{"dev": "cpu", "batch": 64, "arm": "MoE 8 padded", "us_per_token": 12.2}
+{"dev": "cpu", "batch": 64, "arm": "MoE 8 capacity", "us_per_token": 12.55}
+{"dev": "cpu", "batch": 64, "arm": "MoE 11 padded", "us_per_token": 12.65}
+{"dev": "cpu", "batch": 64, "arm": "MoE 11 capacity", "us_per_token": 12.77}
+{"dev": "cpu", "batch": 64, "arm": "MoE 88 padded", "us_per_token": 15.2}
+{"dev": "cpu", "batch": 64, "arm": "MoE 88 capacity", "us_per_token": 13.49}
