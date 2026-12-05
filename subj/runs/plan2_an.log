@@ -8,7 +8,7 @@
   languages mid size, walls (glast) vs flat                  not run
 
 2. Full width 2L, CONFLICT=3796: 16 private experts per subject (theory.md section 8 predicts total +0.020, repeated -0.014)
-  128 experts: walls vs flat                                 not run
+  128 experts: walls vs flat                                 all +0.0433 ± 0.0021 (8/8) | new +0.0830 ± 0.0028 | repeated -0.0123 ± 0.0033
   88 experts (reference, seed 0)                             all +0.0133 ± 0.0022 (7/8) | new +0.0427 ± 0.0026 | repeated -0.0290 ± 0.0035
 
 3a. Equal resident memory, real text (tiny): MoE 88 cut to each subject's k most-used experts vs MoE-8 subject experts

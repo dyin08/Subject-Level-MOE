@@ -1,0 +1,38 @@
+step 0 loss 8.388 t 2.5
+step 500 loss 5.7806 t 931.8
+step 1000 loss 5.6319 t 1892.6
+step 1500 loss 4.9461 t 2814.6
+step 2000 loss 4.761 t 4168.3
+step 2500 loss 4.5962 t 8220.9
+step 3000 loss 4.5547 t 9669.0
+step 3500 loss 4.5239 t 11117.2
+step 4000 loss 4.2373 t 18115.0
+step 4500 loss 4.2127 t 18936.3
+step 5000 loss 4.1589 t 19837.9
+step 5500 loss 4.0387 t 20696.6
+step 6000 loss 3.8571 t 21606.0
+step 6500 loss 3.9966 t 22475.2
+step 7000 loss 4.1057 t 23346.9
+step 7500 loss 3.8662 t 24287.4
+step 8000 loss 3.7622 t 27391.0
+step 8500 loss 3.6941 t 29262.7
+step 8999 loss 3.8424 t 34257.8
+RESULT FX128L2_groups_c3796_s0 {"loss_nat": 3.8194, "loss_spliced": 3.9577, "loss_sp_near": 4.1476, "loss_sp_far": 3.8886, "L1_nmi": 0.658, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.2467, "removal_other": 0.0, "removal_specificity": 246.7062, "swap_other_minus_own": 0.6708, "train_secs": 34257.8}
+Exception ignored in atexit callback: <function dump_compile_times at 0x3b0bb04a0>
+Traceback (most recent call last):
+  File "/opt/anaconda3/lib/python3.12/site-packages/torch/_dynamo/utils.py", line 916, in dump_compile_times
+    log.info(compile_times(repr="str", aggregate=True))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/torch/_dynamo/utils.py", line 902, in compile_times
+    out += tabulate(rows, headers=("Function", "Runtimes (s)"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/torch/_dynamo/utils.py", line 252, in tabulate
+    import tabulate
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1322, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1262, in _find_spec
+  File "<frozen importlib._bootstrap_external>", line 1528, in find_spec
+  File "<frozen importlib._bootstrap_external>", line 1502, in _get_spec
+  File "<frozen importlib._bootstrap_external>", line 1605, in find_spec
+  File "<frozen importlib._bootstrap_external>", line 1648, in _fill_cache
+InterruptedError: [Errno 4] Interrupted system call: '/Users/davinyin1/Downloads/CS2420/CS2420 Projects/subj'

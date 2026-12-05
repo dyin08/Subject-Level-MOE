@@ -15,7 +15,7 @@ Written 2026-12-02. Companion to `summary.md`. Every number here is recomputed f
 | 5 | Training overhead is padding × load imbalance | Tested, no free parameters | Predicts 1.234× large-batch step ratio; measured 1.259× |
 | 6 | Equal-time break-even | Proved, given the learning curve | Subject experts win at equal time iff MoE 88's step costs more than 1.093× a MoE-8 step; with ideal kernels they lose by 0.007 |
 | 7 | Conflict dose-response is linear | Fitted on 6 + 4 points | Walls break even at 31% shuffled tokens, mixed at 16% |
-| 8 | Walls = knowledge gain − copying damage | Identity (exact) + fitted law; placement tested | Group size repairs copying, not knowledge. Copying damage enters through early-layer walls: walls in the last layer only win (+0.048), in the first layer only lose (−0.083) |
+| 8 | Walls = knowledge gain − copying damage | Identity (exact) + tested law (predicted $m$ = 16 to 0.001); placement tested | Group size repairs copying, not knowledge. Copying damage enters through early-layer walls: walls in the last layer only win (+0.048), in the first layer only lose (−0.083) |
 
 ---
 
@@ -192,6 +192,7 @@ Full width, 2 layers, maximum conflict:
 |---|---|---|---|---|
 | 4 (32 experts) | +0.047 | −0.187 | −0.053 | 2.813 → 2.999 |
 | 11 (88 experts) | +0.045 | −0.029 | +0.013 | 2.806 → 2.835 |
+| 16 (128 experts), run after the fit | +0.085 | −0.013 | +0.043 | 2.823 → 2.836 |
 
 **Findings.**
 - **Knowledge.** Walls gain about +0.046 on new targets, the same with 4 and with 11 experts per subject.
@@ -202,10 +203,10 @@ Full width, 2 layers, maximum conflict:
 
 **Seed 1 (arrived after the fit):** at $m = 11$, $\Delta_{\text{new}} = +0.075$, $\Delta_{\text{rep}} = +0.004$, $\Delta = +0.045$. The walls arm barely moved (3.831 → 3.846); the flat arm moved by 0.047 and copies worse on seed 1 (repeated-target loss 2.888 against 2.806). So $g$ is not constant across seeds: its spread is the flat rival's seed noise, and the law below (fitted on seed 0) understates the walls at $m = 11$ by about 0.03 on seed 1.
 
-**Fitted law (2 points, so no test yet).**
-- Knowledge gain $g = +0.046$, constant in $m$.
-- Copying damage $\Delta_{\text{rep}}(m) = -2.42\, m^{-1.85}$.
-- Predicted break-even: $m^* = 7.3$ private experts per subject.
+**Fitted law (fitted on $m$ = 4 and 11; tested at $m$ = 16).**
+- Copying damage $\Delta_{\text{rep}}(m) = -2.42\, m^{-1.85}$. **Tested:** it predicted $-0.014$ at $m = 16$; measured $-0.013$. Refit on all three points: $-2.62\, m^{-1.90}$. A two-parameter alternative with a floor, $\Delta_{\text{rep}} = +0.051 - 0.947/m$, fits the three points to within 0.006.
+- Knowledge gain $g$: assumed constant at $+0.046$. **Failed at $m = 16$:** $+0.085$. About half of the rise is the flat rival's new-target loss getting worse with 128 experts (4.614 → 4.637), half the walls improving (4.569 → 4.552). With seed noise in the flat arm of about 0.03 (seed 1 above), $g$ is better read as $+0.05$ to $+0.08$ than as a constant.
+- Break-even: $m^* \approx 7$ private experts per subject (7.3 from the original law; 7.3 again under the $1/m$ law with the mean $g$). Above it walls win, and the margin grows with $m$: $-0.053$, $+0.013$, $+0.043$ at $m$ = 4, 11, 16.
 
 **Two contradictions this does not explain.**
 1. On the tiny model, 4 experts per subject also removed the knowledge gain: new targets +0.004 against a large gain with 11. So at tiny width the knowledge term depends on group size too.
@@ -225,7 +226,7 @@ The second suggests that copying needs something on every token's path, not mere
 | `plan1` (3): walls in one layer only | H_out: walls only in layer 0 give $\Delta \in [0, +0.027]$; walls only in layer 1 give $\Delta \in [-0.079, -0.053]$. H_in: the reverse. | The two orders tell H_out and H_in apart. Both near −0.03 would mean placement does not matter. **Walls in layer 0 only (12-02): $\Delta = -0.083$, $\Delta_{\text{rep}} = -0.216$, $\Delta_{\text{new}} = +0.021$**, outside H_out's interval $[0, +0.027]$. H_out is falsified for layer 0; H_in is favoured. **Walls in layer 1 only: $\Delta = +0.048$ (8/8), $\Delta_{\text{rep}} = +0.100$, $\Delta_{\text{new}} = +0.007$.** H_in is confirmed: copying damage enters through early walls, and output-side walls are safe and even help. |
 | `plan1` (1): flat 88 with stronger balancing | Proposition 1: walls can only lose ground as flat's optimisation improves. Section 5: better balance lowers $\bar\phi$, so the balanced flat 88 trains faster per token. | Walls' lead grows against the balanced flat. **Tiny outcome (12-02): the lead grew, 0.11 → 0.15; balance made flat worse (4.692 / 4.701 against 4.652).** This row was badly framed: it equated better balance with better optimisation, and the data says they differ. Forced balance is a constraint, not an improvement, so it does not bear on Proposition 1. The speed half cannot be checked: the laptop slept during these runs. **Full width:** balanced flat (aux 0.05) is worse by 0.024, almost all on repeated targets (−0.049), and walls lead it by +0.037. Forced balance mainly damages the flat model's copying. That fits section 8: the flat model's uneven load is partly the shared copying skill living in a few busy experts. |
 | 8 private per subject (64 experts), full width | $\Delta = +0.004$ (break-even) | Outside ±0.03 |
-| 16 private per subject (128 experts), full width | $\Delta = +0.020$, $\Delta_{\text{rep}} = -0.014$ | $\Delta < 0$ |
+| 16 private per subject (128 experts), full width | $\Delta = +0.020$, $\Delta_{\text{rep}} = -0.014$ | $\Delta < 0$. **Outcome (12-05): $\Delta = +0.043$ (8/8), $\Delta_{\text{rep}} = -0.013$, $\Delta_{\text{new}} = +0.085$.** The copying prediction held to 0.001; the total beat it because the knowledge term was not constant. Not falsified. |
 | Plan step 4: batched dispatch, no per-expert sync | GPU inference ratio MoE88/MoE8 ≤ 1.2 at batch ≥ 16 (section 4). Training ratio ≈ 1.2 at batch 256 (the 62 ms fixed overhead remains), approaching 1.022 at large batch. | GPU inference ratio above 2 |
 | Equal-time comparison with fair kernels | Lead below +0.01 at batch ≥ 64 (section 6) | Lead above +0.03 |
 | `plan2` (1): which experts handle repeated targets | Flat 88 (aux 0.01), layer 1: its 5 busiest experts' tokens are at least 60% repeated targets (base rate 43%). The balanced flat has lower copy specialisation. Walls with 4 per subject have lower within-subject copy specialisation than with 11. | 5 busiest experts near the 43% base rate. **Outcome (12-03): falsified.** The busiest experts take 40–47% repeated targets (base 43%), expert–repeated NMI is 0.01–0.02, and there are no copy experts. Copying is not concentrated in experts. |
@@ -240,6 +241,6 @@ The second suggests that copying needs something on every token's path, not mere
 
 - **The learning curve in section 6** is a two-point interpolation in $\log n$. A third point would test it.
 - **Section 7** is linear over 6 points with seed noise of about ±0.02. It describes rather than predicts outside 0 ≤ f ≤ 0.62.
-- **Section 8's power law** comes from two group sizes. It is a prediction device until a third is run.
+- **Section 8's power law** was fitted on two group sizes and predicted the third's copying damage to 0.001. All three are seed 0; the knowledge term moves with the flat rival's seed noise.
 - **Section 5** takes the FFN's share of step time from a GPU inference sweep, not from training. CPU training was not measured.
 - **Proposition 1 is about the best achievable loss,** not about what training finds. The gap between the two is what the experiments measure.
