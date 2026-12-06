@@ -1,0 +1,15 @@
+Equal resident memory (8 experts per layer) and equal total steps (90,000), tiny model, real Stack Exchange text
+prediction (12-05): carved + retrained 3.44 (3.40-3.48), within 0.03 of the MoE-8 subject experts (3.423);
+falsifier for the memory claim: carved beats the MoE-8 subject experts by more than 0.03
+
+  carved MoE 88 (30k) + 7,500 own-subject steps      3.4504  (1024 windows)
+  MoE-8 subject experts (MoE 8 30k + 7,500)          3.4230  (1024 windows)
+  MoE 88 generalist (90k)                            3.4128  (1024 windows)
+  MoE 8 generalist (90k)                             3.5587  (1024 windows)
+  carved MoE 88 (30k), no retraining                 6.2609  (1024 windows)
+
+  carved vs MoE-8 subject experts (MoE 8 30k + 7,500)    carved better by -0.0274 ± 0.0027 on 0 of 8 subjects
+  carved vs MoE 88 generalist (90k)                      carved better by -0.0376 ± 0.0058 on 1 of 8 subjects
+  carved vs MoE 8 generalist (90k)                       carved better by +0.1084 ± 0.0063 on 8 of 8 subjects
+
+  code-drift check, subject 0: retrained today 2.9412 against CAP_m8sub0 2.9393 (difference +0.0020; check: within 0.01)

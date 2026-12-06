@@ -1,0 +1,17 @@
+subject 0 layers' kept experts [[5, 58, 37, 70, 6, 59, 4, 32], [6, 66, 73, 34, 44, 33, 46, 47]]
+subject 1 layers' kept experts [[44, 5, 6, 72, 71, 32, 3, 8], [6, 46, 47, 73, 34, 33, 66, 45]]
+subject 2 layers' kept experts [[11, 54, 45, 6, 42, 52, 87, 44], [38, 46, 47, 73, 51, 9, 81, 44]]
+subject 3 layers' kept experts [[44, 6, 68, 7, 11, 5, 71, 42], [47, 46, 44, 18, 36, 73, 81, 52]]
+subject 4 layers' kept experts [[58, 5, 75, 6, 70, 59, 13, 71], [6, 66, 33, 44, 46, 47, 34, 45]]
+subject 5 layers' kept experts [[6, 87, 21, 42, 60, 71, 53, 31], [5, 47, 51, 46, 9, 45, 37, 52]]
+subject 6 layers' kept experts [[29, 6, 54, 11, 52, 87, 60, 42], [3, 47, 81, 44, 9, 45, 51, 46]]
+subject 7 layers' kept experts [[6, 41, 54, 50, 32, 17, 84, 21], [21, 9, 46, 45, 47, 37, 43, 52]]
+saved tokloss/lib_carve_sub0_1e-3.npz
+saved tokloss/lib_carve_sub1_1e-3.npz
+saved tokloss/lib_carve_sub2_1e-3.npz
+saved tokloss/lib_carve_sub3_1e-3.npz
+saved tokloss/lib_carve_sub4_1e-3.npz
+saved tokloss/lib_carve_sub5_1e-3.npz
+saved tokloss/lib_carve_sub6_1e-3.npz
+saved tokloss/lib_carve_sub7_1e-3.npz
+saved tokloss/capchk_m8sub0.npz
