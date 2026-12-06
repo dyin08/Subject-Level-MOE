@@ -23,9 +23,9 @@ B. Seeds, full width 2L, 32 experts (4 per subject), CONFLICT=3796
   walls + shared expert vs plain flat                  not run
   (flat + shared expert vs plain flat)                 not run
  combination, seed 0: last-layer walls + shared expert (additive model predicts +0.02 vs plain flat; above +0.06 = compounding)
-  last-layer walls + shared expert vs plain flat       not run
-  last-layer walls + shared expert vs flat + shared expert not run
-  last-layer walls + shared expert vs last-layer walls not run
+  last-layer walls + shared expert vs plain flat       all +0.0203 ± 0.0022 (7/8) | new +0.0241 ± 0.0025 | repeated +0.0154 ± 0.0033
+  last-layer walls + shared expert vs flat + shared expert all +0.0483 ± 0.0025 (8/8) | new -0.0082 ± 0.0024 | repeated +0.1207 ± 0.0039
+  last-layer walls + shared expert vs last-layer walls all -0.0272 ± 0.0024 (1/8) | new +0.0174 ± 0.0024 | repeated -0.0842 ± 0.0039
   mean over 1 seeds, walls + shared expert vs flat + shared expert  all +0.0665 (seed s.d. nan) | new +0.0627 | repeated +0.0701
   mean over 1 seeds, last-layer walls vs plain flat                 all +0.0475 (seed s.d. nan) | new +0.0068 | repeated +0.0996
   mean over 1 seeds, walls + shared expert vs plain flat            all +0.0385 (seed s.d. nan) | new +0.0950 | repeated -0.0351

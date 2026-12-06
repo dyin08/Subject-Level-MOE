@@ -12,7 +12,7 @@
 # Falsifier for the memory claim: carved beats the MoE-8 subject experts by more than 0.03 (then the best memory-limited model is a
 # big per-token MoE cut per subject and retrained, still one model per subject, but our small-MoE recipe is not the reason).
 export PATH=/opt/anaconda3/bin:$PATH
-export PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.1 PYTORCH_MPS_LOW_WATERMARK_RATIO=0.08 EVAL_BS=8
+export PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.15 PYTORCH_MPS_LOW_WATERMARK_RATIO=0.12 EVAL_BS=8 UNPAD=3  # 12-06: 0.1 without UNPAD ran out of memory in the pruned scoring
 rm -f runs/plan5_done
 caffeinate -i -w $$ &
 B="--d 128 --layers 2 --heads 4 --T 128 --bs 16 --cl_embed lab8 --hid 384 --ffn moe --seed 0 --out runs/carve.jsonl"
