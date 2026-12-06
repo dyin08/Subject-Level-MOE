@@ -12,7 +12,7 @@ Can a Mixture-of-Experts language model whose experts are *subject experts* (cho
 
 - **Real text: no win yet.** On Stack Exchange every subject-expert design tied or lost against a fair per-token MoE (walls −0.163 on the tiny model; with an always-on shared expert −0.099, mostly on new targets). On Wikipedia in eight languages, mixed walls won by 0.032 on 5 tiny seeds but lost at mid size (−0.020; −0.018 with a shared expert). Walls in the last layer only shrink the Stack Exchange loss to −0.025 (0 of 8 subjects): the copying damage is gone (repeated targets −0.001), but new targets still lose 0.039. The languages run is queued (`plan4_q.sh`).
 - **Constructed conflict data: wins, and we know where they come from.** When subjects are made to disagree, walled subject experts beat a same-size flat MoE by about 0.07 on 3 tiny seeds. At full width they lose with 4 private experts per subject (−0.053), win with 11 (+0.013 and +0.045, 2 seeds) and win more with 16 (+0.043, 8 of 8 subjects). The loss is entirely on targets the model could copy from earlier in the window (repeated targets −0.187; new targets +0.047).
-- **Two fixes make 4-per-subject walls win at full width (seed 0; seeds 1–2 queued):** an always-on shared expert (+0.067 against a flat MoE with the same expert, +0.039 against the plain flat), or walls in the last layer only (+0.048, 8 of 8 subjects). Walls in the first layer only lose (−0.083): copying damage enters through early walls (`theory.md` section 8). The two fixes do not stack: together +0.020, as the additive model predicted, because the shared expert damages copying in any model.
+- **Two fixes make 4-per-subject walls win at full width (seeds 0 and 1; seed 2 running), 8 of 8 subjects on every seed:** an always-on shared expert (+0.067 and +0.066 against a flat MoE with the same expert; +0.039 and +0.040 against the plain flat), or walls in the last layer only (+0.048 and +0.018 against the plain flat; less steady). Walls in the first layer only lose (−0.083): copying damage enters through early walls (`theory.md` section 8). The two fixes do not stack: together +0.020, as the additive model predicted, because the shared expert damages copying in any model.
 - **Speed:** the equal-time lead at small batch (+0.098 at batch 16) came from per-expert call overhead in our dispatch loop. With fixed-capacity dispatch MoE 88 costs 1.00–1.07× MoE 8 at batch ≥ 16 (measured 12-05), so at equal inference time subject experts must win on accuracy at equal steps (`theory.md` sections 4 and 6).
 - **Memory:** when only one subject's weights can be resident, subject experts (3.423) beat the per-token MoE cut to each subject's most-used 8 / 16 / 32 experts per layer (6.61 / 5.52 / 4.31, no retraining). They also beat the cut retrained with the same recipe and total steps (3.450; by 0.027 on 8 of 8). They stay within 0.010 of the full MoE 88 (3.413) with 1/8 of its weights loaded. Per-token routing spreads every subject over nearly all experts.
 - **The experts are real specialists.** In every design, swapping in the wrong subject's expert hurt. Specialisation was never the problem; it just did not buy accuracy.
@@ -449,6 +449,18 @@ Not first: family-tree subject copies, weight-merging copies, drop-upcycled riva
 - Languages: walls win only on subject-specific tokens (24% of targets), by +0.005 to +0.017, and lose on generic ones (new targets −0.07).
 - **Ceiling for token-conditional walls:** applying walls only to the token classes where they win would add at most about +0.002 on languages and nothing on Stack Exchange (measured on models trained with walls everywhere, so this is indicative, not a bound). On these datasets a natural-text win cannot come from picking which tokens get walls; it would have to come from keeping the walls from splitting shared knowledge, which is what last-layer walls test.
 
+**Plan 4 B, seed 1 (12-06 10:55, `runs/plan4_an.log`): both designs win again on 8 of 8 subjects. The shared-expert walls repeat exactly; last-layer walls shrink.** Full width, 2 layers, 4 per subject, CONFLICT=3796.
+
+| Seed | Walls + shared expert vs flat + shared expert | Last-layer walls vs plain flat | Walls + shared expert vs plain flat | Flat + shared expert vs plain flat |
+|---|---|---|---|---|
+| 0 | +0.067 (8/8) | +0.048 (8/8) | +0.039 (8/8) | −0.028 (0/8) |
+| 1 | +0.066 (8/8) | +0.018 (8/8) | +0.040 (8/8) | −0.026 (1/8) |
+| Prediction (3-seed mean) | +0.05 ± 0.02 | +0.04 ± 0.02 | | |
+
+- So far, every design beats its rival on every seed and subject, as predicted. Both 2-seed means (+0.066, +0.033) lie inside the predicted bands. Seed 2 decides the 3-seed means.
+- Last-layer walls are the seed-sensitive design. Their seed-1 model is 0.059 worse than seed 0's, while the plain flat is only 0.023 worse. On seed 1 their new targets turn negative (−0.021); the copying gain (repeated +0.068) carries them.
+- The shared expert's effect on the flat model repeats too (−0.026, repeated −0.094), so the shared expert damaging copying is not a seed-0 accident.
+
 **Plan 4 B0, last-layer walls + shared expert (12-06 04:20, `runs/plan4_an.log`): +0.020 ± 0.002 against the plain flat (7 of 8). The additive model's prediction (+0.02) held exactly; no compounding.** Full width, 2 layers, 4 per subject, CONFLICT=3796, seed 0.
 
 | Against | All | New targets | Repeated targets |
@@ -459,7 +471,7 @@ Not first: family-tree subject copies, weight-merging copies, drop-upcycled riva
 
 - Adding the shared expert to last-layer walls costs 0.084 on repeated targets, close to what it costs the flat model (−0.105). The shared expert damages copying in any model at full width.
 - Its earlier "fix" (+0.067 against flat + shared expert) was mostly measured against a rival it had damaged too. Against the plain flat, last-layer walls alone (+0.048) beat both shared-expert designs (+0.039 walls everywhere, +0.020 last layer).
-- Best design at maximum conflict: walls in the last layer only, no shared expert. Seeds 1–2 are running.
+- On seed 0 the best design at maximum conflict was walls in the last layer only, with no shared expert. Seed 1 changes that: last-layer walls drop to +0.018, while the shared-expert walls repeat to within 0.002. Over two seeds the two are level against the plain flat (+0.033 against +0.039), and the shared-expert design is far steadier.
 
 **Plan 4 A, last-layer walls on Stack Exchange (12-05 23:00, `runs/plan4_an.log`): −0.025 ± 0.002, 0 of 8 subjects. Prediction held (−0.03 to +0.01; bet −0.01), at its low end.** Walls (11 per subject) in layer 1 only, against the plain flat 88 (`A_flat_s0`), tiny model, seed 0, same 1,024 windows.
 
