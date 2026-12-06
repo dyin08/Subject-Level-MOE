@@ -46,7 +46,7 @@ for k in (8, 16, 32):
     pair(None, None, f"subject experts vs pruned MoE 88, k={k}", A=P, B=SUB)
 
 print("\n3b. Inference time, fair dispatch (microseconds per token; capacity = fixed slots, no GPU sync; padded = training dispatch)")
-for f in sorted(glob.glob("runs/bench2*_*.jsonl")):
+for f in sorted(glob.glob("runs/bench2*_*.jsonl")) + sorted(glob.glob("runs/bench3*_*.jsonl")):  # bench3 = idle-machine re-run (12-06)
     us = {}
     for l in open(f):
         r = json.loads(l); us[(r["batch"], r["arm"])] = r["us_per_token"]
