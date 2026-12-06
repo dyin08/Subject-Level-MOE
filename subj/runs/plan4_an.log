@@ -1,0 +1,31 @@
+A/C. Walls (11 private experts per subject) in the last layer only vs flat 88, real text, seed 0
+     predictions: Stack Exchange -0.03 to +0.01 (bet -0.01); languages +0.01 to +0.03 (bet +0.02)
+  Stack Exchange tiny (walls in layer 1 of 2)          all -0.0249 ± 0.0024 (0/8) | new -0.0385 ± 0.0027 | repeated -0.0005 ± 0.0038
+  languages mid size (walls in layer 2 of 3)           not run
+  reference: Stack Exchange, walls + shared expert     all -0.0994 ± 0.0030 (0/8) | new -0.1132 ± 0.0034 | repeated -0.0715 ± 0.0044
+  reference: languages, walls + shared expert          all -0.0180 ± 0.0031 (1/8) | new -0.0517 ± 0.0037 | repeated +0.0398 ± 0.0043
+
+B. Seeds, full width 2L, 32 experts (4 per subject), CONFLICT=3796
+   predictions: each design beats its flat rival on every seed; means +0.05 ± 0.02 (shared expert), +0.04 ± 0.02 (last layer)
+ seed 0
+  walls + shared expert vs flat + shared expert        all +0.0665 ± 0.0020 (8/8) | new +0.0627 ± 0.0024 | repeated +0.0701 ± 0.0030
+  last-layer walls vs plain flat                       all +0.0475 ± 0.0022 (8/8) | new +0.0068 ± 0.0024 | repeated +0.0996 ± 0.0038
+  walls + shared expert vs plain flat                  all +0.0385 ± 0.0026 (8/8) | new +0.0950 ± 0.0026 | repeated -0.0351 ± 0.0039
+  (flat + shared expert vs plain flat)                 all -0.0281 ± 0.0027 (0/8) | new +0.0323 ± 0.0024 | repeated -0.1053 ± 0.0043
+ seed 1
+  walls + shared expert vs flat + shared expert        not run
+  last-layer walls vs plain flat                       not run
+  walls + shared expert vs plain flat                  not run
+  (flat + shared expert vs plain flat)                 not run
+ seed 2
+  walls + shared expert vs flat + shared expert        not run
+  last-layer walls vs plain flat                       not run
+  walls + shared expert vs plain flat                  not run
+  (flat + shared expert vs plain flat)                 not run
+ combination, seed 0: last-layer walls + shared expert (additive model predicts +0.02 vs plain flat; above +0.06 = compounding)
+  last-layer walls + shared expert vs plain flat       not run
+  last-layer walls + shared expert vs flat + shared expert not run
+  last-layer walls + shared expert vs last-layer walls not run
+  mean over 1 seeds, walls + shared expert vs flat + shared expert  all +0.0665 (seed s.d. nan) | new +0.0627 | repeated +0.0701
+  mean over 1 seeds, last-layer walls vs plain flat                 all +0.0475 (seed s.d. nan) | new +0.0068 | repeated +0.0996
+  mean over 1 seeds, walls + shared expert vs plain flat            all +0.0385 (seed s.d. nan) | new +0.0950 | repeated -0.0351
