@@ -1,5 +1,5 @@
 #!/opt/anaconda3/bin/python3
-# queue.py (12-07 16:45): one resumable queue for plan.md stages 0-3. It replaces plan6c_q.sh, plan7_q.sh, plan8_q.sh, plan9_q.sh and
+# runq.py (12-07 16:45; named so it cannot shadow the standard `queue` module, which torch imports): one resumable queue for plan.md stages 0-3. It replaces plan6c_q.sh, plan7_q.sh, plan8_q.sh, plan9_q.sh and
 # plan10_q.sh with the same commands, recipes and registered predictions (see those scripts' headers). Why: five runs at once used about
 # 19 GB (cap 10 GB) and ran no faster than two, because the M3 GPU is saturated by two.
 # - At most N runs at once (N read from runs/slots every loop, default 2), highest priority first: plan 6, 7, 8, 9, 10.
@@ -9,7 +9,7 @@
 # - On battery: running jobs are paused (SIGSTOP) and nothing starts; on mains power they resume.
 # - Gates are decided by their scripts once their inputs exist: plan 9's branch (plan9_gate.py), plan 10's part (plan10_gate.py),
 #   the grown rival's learning rate on seed 1.
-# Log: runs/queue.log. Usage: ./queue.py (run) | ./queue.py --dry (show job states and exit).
+# Log: runs/queue.log. Usage: ./runq.py (run) | ./runq.py --dry (show job states and exit).
 import os, re, sys, time, signal, subprocess
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 PY = "/opt/anaconda3/bin/python3"

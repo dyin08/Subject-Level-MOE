@@ -63,7 +63,7 @@ Two runs at a time saturate the M3 GPU. Together they do about 10 MoE-8 steps pe
 
 ## Queue as of 12-07 16:30
 
-All stages run from `subj/queue.py`. It replaced the five stage scripts, with the same commands and predictions.
+All stages run from `subj/runq.py`. It replaced the five stage scripts, with the same commands and predictions.
 
 - Two runs at a time. Five at once used about 19 GB against the 10 GB cap and ran no faster.
 - Priority: plan 6, plan 7, plan 8, plan 9, plan 10.
