@@ -53,13 +53,26 @@ The last two findings point at one untested design. On a large per-token MoE, a 
 
 | Stage | Runs | Compute (h) | Finish |
 |---|---|---|---|
-| 0 | Plan 6, plan 7 | 10 | 12-08 03:00 |
-| 1 | Parts frontier (plan 8) | 9 | 12-08 11:00 |
-| 2 | Second seed, equal-disk rivals, label-free chooser | 12 | 12-09 08:00 |
-| 3 | Full width | 12 | 12-10 00:00 |
+| 0 | Plan 6, plan 7 | 12 | 12-08 04:30 |
+| 1 | Parts frontier (plan 8) | 8 | 12-08 12:30 |
+| 2 | Second seed, equal-disk rivals, label-free chooser (plan 9) | 10 | 12-09 08:00 |
+| 3 | Full width (plan 10) | 9 | 12-09 08:00 |
 | 4 | Report section | 0 | 12-10 18:00 |
 
-Finish times assume mains power and an open lid.
+Two runs at a time saturate the M3 GPU. Together they do about 10 MoE-8 steps per second, measured on 12-07. Finish times assume mains power and an open lid.
+
+## Queue as of 12-07 16:30
+
+All stages run from `subj/queue.py`. It replaced the five stage scripts, with the same commands and predictions.
+
+- Two runs at a time. Five at once used about 19 GB against the 10 GB cap and ran no faster.
+- Priority: plan 6, plan 7, plan 8, plan 9, plan 10.
+- Finished work is skipped, so the queue can restart at any point.
+- On battery, running jobs pause and nothing starts.
+- Gates pick plan 9's branch, plan 10's part and the grown rival's learning rate once their inputs exist.
+- Log: `runs/queue.log`. Results: `runs/seed1_an.log`, `runs/plan7_an.log`, `runs/plan8_an.log`, `runs/lf_s1.log`, `runs/plan9_an.log`, `runs/plan10_an.log`.
+
+Done: claim C (`runs/claimC.log`) and the label-free chooser on seed 0 (`runs/lf_s0.log`). The idle timing re-run (`bench3_q.sh`) was stopped.
 
 ### Stage 0 settles Claim A on the tiny model
 
@@ -95,17 +108,34 @@ If the gate passes:
 - rival 1: the generalist grown by the same number of weights as per-token experts (MoE 88 to MoE 113 for trunks), all weights trained, 20,000 mixed steps;
 - rival 2: MoE 113 from scratch for 110,000 steps.
 
-I predict both rivals gain under 0.015 over MoE 88. Claim B lands if the part beats both by 0.03 on two seeds.
+I predict both rivals gain under 0.015 over the MoE 88 generalist given the same steps. Claim B lands if the part beats the grown rival on both seeds and the scratch rival on seed 0, each by 0.03 on 7 of 8 subjects. The scratch rival runs on one seed only; 110,000 steps twice does not fit.
 
-If the gate fails, the same compute goes to Claim A: the MoE 8 recipe on Wikipedia in eight languages as a second dataset.
+If the gate fails, the same compute goes to Claim A: the MoE 8 recipe on Wikipedia in eight languages as a second dataset. I predict the language experts lead by +0.10 to +0.30, because languages share less than subjects. Below +0.08 falsifies it.
 
-In either case I run the label-free chooser for the MoE-8 subject experts, with no training. It tries all 8 experts on the first 16, 32 or 64 tokens and commits to the best one only when its lead passes a threshold. Otherwise it stays with the generalist. I predict it keeps at least half of the told-the-subject gain with under 3% wrong picks. Dense experts kept 49% without the threshold.
+In either case I run the label-free chooser for the MoE-8 subject experts, with no training. Nobody is told the subject: each expert is fed its own label, and the generalist is fed the subject a word-frequency classifier guesses from the text so far. The chooser tries all 8 experts on the first 8, 16, 32 or 64 tokens and commits to the best one only when its lead passes a threshold. Otherwise it stays with the generalist. The length and threshold are picked on even windows and reported on odd ones. I predict it keeps at least half of the told-the-subject gain with under 3% wrong picks. Dense experts kept 49% without the threshold.
 
-Claim C costs no compute. I recompute it from `runs/add.jsonl` and write it up.
+Seed 0 (12-07) failed that prediction and still wins like for like:
+
+| Comparison | Gain | Subjects |
+|---|---|---|
+| Chooser vs MoE 8 generalist, guessed label | +0.078 | 8 of 8 |
+| Chooser vs MoE 8 generalist, told | +0.038 | 6 of 8 |
+| Chooser vs MoE 88, guessed label | −0.059 | 1 of 8 |
+
+The chooser commits after 32 tokens. It keeps 27% of the told gain, with 9.8% wrong picks. A wrong expert costs far more than a wrong label, so committing after 8 tokens loses at every threshold. Claim A holds without the label at equal time and memory. The price is all 8 experts on the first 32 tokens of each document.
+
+Claim C costs no compute. Recomputed 12-07 from `runs/add.jsonl` (`claimC.py`):
+
+| Seed | Old subjects lead | Music lead |
+|---|---|---|
+| 0 | +0.036 | +0.109 |
+| 1 | +0.040 | +0.094 |
+
+The rival is the best single model that keeps the old subjects: half replay. Training only the new experts keeps the old subjects within 0.007 but loses 0.74 on music. Claim C holds on both seeds for both architectures, at twice the disk.
 
 ### Stage 3 checks the surviving claims at full width
 
-Full width (256 wide, context 256, 2 layers), MoE 8, real text. The base trains 45,000 steps. Then come 16,000 more steps for three arms: the generalist, full copies, and the stage 1 winning part. The gain law says the gain shrinks as the base improves, so I predict full copies at +0.04 to +0.10. Below +0.03, Claim A is a tiny-model result.
+Full width (256 wide, context 256, 2 layers), MoE 8, real text. The base trains 45,000 steps. Then come 16,000 more steps for three arms: the generalist, full copies, and the stage 1 winning part. The gain law says the gain shrinks as the base improves, so I predict full copies at +0.04 to +0.10. Below +0.03, Claim A is a tiny-model result. The generalist gets both learning rates (1e-3, 3e-4); the copies get 1e-3 only. I predict the part keeps the same share of the full copies' gain as on the tiny model, within 15 points.
 
 ### Stage 4 writes the report section
 
@@ -120,4 +150,4 @@ Three claims, each with its table. One figure: loss against disk at fixed time p
 | Lookup shelf | Off goal since 11-30 |
 | Distilled MoE 8 rival | Carved rival covers equal memory |
 | MoE 704 rival for plan 7 | Over 20 h |
-| Idle timing re-run | Needs a quiet machine |
+| Idle timing re-run | Needs a quiet machine; stopped 12-07 |
