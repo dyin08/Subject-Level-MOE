@@ -1,5 +1,5 @@
 #!/bin/zsh
-# plan7_q.sh, queued 12-07 15:50. Does the subject-level step add accuracy on top of the strongest per-token MoE, at no extra inference time?
+# plan7_q.sh, queued 12-07 15:30. Does the subject-level step add accuracy on top of the strongest per-token MoE, at no extra inference time?
 # MoE-8 subject experts beat the MoE 8 generalist by 0.136 (8 of 8) at equal steps, arithmetic per token and resident memory, but only tie
 # MoE 88 (-0.010), which does the same arithmetic per token (top-1, equal expert width) and runs at 1.00-1.07x the time with fixed-capacity
 # dispatch. Here the subject step is applied to MoE 88 itself: 8 MoE-88 subject experts, 7,500 own-subject steps each from the 30,000-step

@@ -1,5 +1,5 @@
 #!/bin/zsh
-# plan6c_q.sh, 12-07 15:45: continues plan6b_q.sh (same runs, seeds, predictions; see plan6_q.sh's header), re-ordered. plan6b ran the
+# plan6c_q.sh, 12-07 15:25: continues plan6b_q.sh (same runs, seeds, predictions; see plan6_q.sh's header), re-ordered. plan6b ran the
 # MoE-88 base in the foreground and started the MoE-8 chain (2b) only after it, leaving the GPU half idle once the MoE-8 base finished
 # (15:22). Here 2b starts at once; 2a and the carving wait for the MoE-88 base (LT_m88_30k_s1), which keeps running from plan6b as its own
 # process. Same commands and settings as plan6b.
