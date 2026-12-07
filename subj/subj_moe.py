@@ -972,7 +972,8 @@ if args.freeze_base:
     for n_, p_ in model.named_parameters(): p_.requires_grad = n_.startswith(("ow1", "ow2", "orouter"))
 # TRAINONLY=<preset>: train only these parameters, everything else stays at its loaded value.
 # FFSLICE=k: in each dense feed-forward layer train only the last k hidden units (input row, bias, output column).
-_PRESET = {"obias": r"^obias$", "bitfit": r"\.bias$|\.ln\d|^lnf", "attn": r"\.qkv\.|\.proj\.", "ffn": r"\.ff\.", "emb": r"^emb\.", "none": r"^$"}
+_PRESET = {"obias": r"^obias$", "bitfit": r"\.bias$|\.ln\d|^lnf", "attn": r"\.qkv\.|\.proj\.", "ffn": r"\.ff\.", "emb": r"^emb\.", "none": r"^$",
+           "trunk": r"^(?!.*\.ff\.)"}  # trunk = everything outside the feed-forward experts (word table, positions, attention, norms, label table)
 _TO = os.environ.get("TRAINONLY", ""); _FS = int(os.environ.get("FFSLICE", "0")); _MASK = []; ntrain = nparam
 if _TO or _FS:
     import re
