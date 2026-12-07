@@ -1,0 +1,24 @@
+
+per-token MoE: old eight subjects / music (loss), and keep-and-add's lead over each single-model update
+  seed 0: keep-and-add 3.9081 / 4.0193
+    music only        4.5592 / 4.0193   lead +0.6511 / +0.0000
+    half replay       3.9443 / 4.1283   lead +0.0362 / +0.1090
+    new experts only  3.9149 / 4.7572   lead +0.0068 / +0.7379
+    best single model that keeps the old subjects: rep
+  seed 1: keep-and-add 3.9151 / 4.0200
+    music only        4.5722 / 4.0200   lead +0.6571 / +0.0000
+    half replay       3.9554 / 4.1136   lead +0.0404 / +0.0936
+    new experts only  3.9206 / 4.7811   lead +0.0055 / +0.7611
+    best single model that keeps the old subjects: rep
+
+mixed walls: old eight subjects / music (loss), and keep-and-add's lead over each single-model update
+  seed 0: keep-and-add 3.9437 / 4.0392
+    music only        4.6276 / 4.0392   lead +0.6838 / +0.0000
+    half replay       3.9798 / 4.1428   lead +0.0361 / +0.1036
+    new experts only  3.9437 / 4.6813   lead +0.0000 / +0.6421
+    best single model that keeps the old subjects: rep
+  seed 1: keep-and-add 3.9488 / 4.0441
+    music only        4.6054 / 4.0441   lead +0.6566 / +0.0000
+    half replay       3.9875 / 4.1433   lead +0.0387 / +0.0992
+    new experts only  3.9488 / 4.7047   lead +0.0000 / +0.6606
+    best single model that keeps the old subjects: rep
