@@ -68,7 +68,7 @@ All stages run from `subj/runq.py`. It replaced the five stage scripts, with the
 - Two runs at a time. Five at once used about 19 GB against the 10 GB cap and ran no faster.
 - Priority: plan 6, plan 7, plan 8, plan 9, plan 10.
 - Finished work is skipped, so the queue can restart at any point.
-- On battery, running jobs pause and nothing starts.
+- Runs on battery too (since 12-07 19:01). Writing `pause` to `runs/battery` pauses runs while on battery.
 - Gates pick plan 9's branch, plan 10's part and the grown rival's learning rate once their inputs exist.
 - Log: `runs/queue.log`. Results: `runs/seed1_an.log`, `runs/plan7_an.log`, `runs/plan8_an.log`, `runs/lf_s1.log`, `runs/plan9_an.log`, `runs/plan10_an.log`.
 

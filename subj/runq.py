@@ -6,7 +6,9 @@
 # - A job is done when its output exists and no process is still writing it; finished work is never redone. Runs that were already
 #   going when the queue started are found by their --tag / --tokloss_out and waited for, not restarted.
 # - A run that ends without its output is retried up to twice, with a larger GPU memory allowance.
-# - On battery: running jobs are paused (SIGSTOP) and nothing starts; on mains power they resume.
+# - Runs on battery too (12-07 18:55, the user's call). Writing "pause" to runs/battery makes it pause running jobs (SIGSTOP) and start
+#   nothing while on battery, as it did before. Every loop it resumes (SIGCONT) any job it is allowed to run, including runs paused
+#   by an earlier copy of the queue.
 # - Gates are decided by their scripts once their inputs exist: plan 9's branch (plan9_gate.py), plan 10's part (plan10_gate.py),
 #   the grown rival's learning rate on seed 1.
 # Log: runs/queue.log. Usage: ./runq.py (run) | ./runq.py --dry (show job states and exit).
@@ -223,17 +225,17 @@ while True:
             else: log(f"no output from {j.name}; retrying with more memory")
     on_ac = "AC Power" in subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True).stdout
     live = [p for j in JOBS for p in RUN_CACHE[j.name]]
-    if not on_ac:
+    pause_on_batt = os.path.exists("runs/battery") and open("runs/battery").read().strip() == "pause"
+    if not on_ac and pause_on_batt:
         for p in live:
             if p not in paused:
                 try: os.kill(p, signal.SIGSTOP); paused.add(p)
                 except OSError: pass
-        if live and len(paused) == len(live): pass
         time.sleep(30); continue
-    for p in list(paused):
+    for p in live:
         try: os.kill(p, signal.SIGCONT)
         except OSError: pass
-        paused.discard(p)
+    paused.clear()
     slots = int(open("runs/slots").read()) if os.path.exists("runs/slots") else 2
     busy = sum(1 for j in JOBS if j.slot and running(j))
     for j in sorted(JOBS, key=lambda j: j.prio):
