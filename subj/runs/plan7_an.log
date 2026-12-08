@@ -1,0 +1,14 @@
+Tiny model, real Stack Exchange text, 90,000 total steps per arm
+
+seed 0: m88sub 3.3279 | m88 3.4128 | m8sub 3.4230
+seed 1: m88sub 3.3211 | m88 3.4169 | m8sub 3.4162
+
+MoE-88 subject experts vs MoE 88 generalist   [prediction: +0.03 to +0.12, bet +0.07, >= 6/8 each seed]
+  seed 0: all +0.0849 ± 0.0053 (8/8) | new +0.1134 | repeated +0.0313
+  seed 1: all +0.0958 ± 0.0058 (8/8) | new +0.1164 | repeated +0.0593
+
+MoE-88 subject experts vs MoE-8 subject experts (8x resident memory)   [prediction: no prediction]
+  seed 0: all +0.0951 ± 0.0027 (8/8) | new +0.0999 | repeated +0.0858
+  seed 1: all +0.0951 ± 0.0028 (8/8) | new +0.1089 | repeated +0.0691
+
+mean over 2 seeds (subject experts vs MoE 88 generalist): +0.0903; falsifier: below +0.02
