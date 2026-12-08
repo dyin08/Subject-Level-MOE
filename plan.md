@@ -13,14 +13,14 @@ I count a result as clearly better when four things hold:
 
 Seed noise on the tiny model is about 0.01, so 0.03 is three times noise.
 
-## One claim clears the bar on one seed: +0.136 at equal time and memory
+## Claim A clears the bar on two seeds: +0.139 at equal time and memory
 
 | Comparison | Held equal | Gain | Subjects | Seeds |
 |---|---|---|---|---|
-| MoE-8 subject experts vs MoE 8 generalist | time, memory, steps | +0.136 | 8 of 8 | 1 |
+| MoE-8 subject experts vs MoE 8 generalist | time, memory, steps | +0.139 | 8 of 8 | 2 |
 | Dense subject experts vs dense generalist | time, memory, steps | +0.209 | 8 of 8 | 1 |
-| MoE-8 subject experts vs carved MoE 88 | time, memory, steps | +0.027 | 8 of 8 | 1 |
-| MoE-8 subject experts vs MoE 88 | disk, time, steps | −0.010 | 2 of 8 | 1 |
+| MoE-8 subject experts vs carved MoE 88 | time, memory, steps | +0.027 | 8 of 8 | 2 |
+| MoE-8 subject experts vs MoE 88 | disk, time, steps | −0.005 | 2 and 5 of 8 | 2 |
 | Subject copies vs generalist, full size, short training | time, memory, steps | +0.014 to +0.047 | 7 to 8 of 8 | 2 |
 | Subject copies vs flat MoE, full size, short training | disk, time, steps | −0.034 | | 1 |
 | Walls, real text | disk, time, steps | −0.163 to −0.025 | 0 of 8 | 1 to 3 |
@@ -43,7 +43,7 @@ The last two findings point at one untested design. On a large per-token MoE, a 
 
 ## Three claims to land
 
-**Claim A, memory-bound serving.** At equal time per token and equal loaded weights, a subject-level MoE beats every per-token MoE. The price is disk. It holds for MoE 8 on one seed. It still needs a second seed, the strongest per-token base, a label-free chooser and a larger model.
+**Claim A, memory-bound serving.** At equal time per token and equal loaded weights, a subject-level MoE beats every per-token MoE. The price is disk. It clears the bar on two seeds against the MoE 8 generalist (+0.139). Against MoE 88 carved per subject and retrained it wins all 16 subject–seed pairs, by 0.027. It still needs the strongest per-token base (plan 7), the label-free chooser on seed 1 and a larger model (plan 10).
 
 **Claim B, equal disk.** A per-token MoE with a subject-level trunk beats the same MoE given the same extra weights as per-token experts, at equal time, memory and steps. It is untested. It is my main bet for a broad win.
 
@@ -53,13 +53,13 @@ The last two findings point at one untested design. On a large per-token MoE, a 
 
 | Stage | Runs | Compute (h) | Finish |
 |---|---|---|---|
-| 0 | Plan 6, plan 7 | 12 | 12-08 04:30 |
-| 1 | Parts frontier (plan 8) | 8 | 12-08 12:30 |
-| 2 | Second seed, equal-disk rivals, label-free chooser (plan 9) | 10 | 12-09 08:00 |
-| 3 | Full width (plan 10) | 9 | 12-09 08:00 |
+| 0 | Plan 6, plan 7 | 12 | 12-08 14:00 |
+| 1 | Parts frontier (plan 8) | 10 | 12-09 00:00 |
+| 2 | Second seed, equal-disk rivals, label-free chooser (plan 9) | 20 | 12-09 15:00 |
+| 3 | Full width (plan 10) | 9 | 12-09 15:00 |
 | 4 | Report section | 0 | 12-10 18:00 |
 
-Two runs at a time saturate the M3 GPU. Together they do about 10 MoE-8 steps per second, measured on 12-07. Finish times assume mains power and an open lid.
+Two runs at a time saturate the M3 GPU. Together they do about 10 MoE-8 steps per second, measured on 12-07. Finish times were revised 12-08 09:30 and assume an open lid. Plan 6 finished at 09:21 instead of 04:30 because the machine slept for parts of the night. Each night asleep adds about 8 hours. If stages 2 and 3 will not finish by 12-10 06:00, I drop the scratch MoE 113 rival (10 hours) first.
 
 ## Queue as of 12-07 16:30
 
@@ -72,11 +72,21 @@ All stages run from `subj/runq.py`. It replaced the five stage scripts, with the
 - Gates pick plan 9's branch, plan 10's part and the grown rival's learning rate once their inputs exist.
 - Log: `runs/queue.log`. Results: `runs/seed1_an.log`, `runs/plan7_an.log`, `runs/plan8_an.log`, `runs/lf_s1.log`, `runs/plan9_an.log`, `runs/plan10_an.log`.
 
-Done: claim C (`runs/claimC.log`) and the label-free chooser on seed 0 (`runs/lf_s0.log`). The idle timing re-run (`bench3_q.sh`) was stopped.
+Done: claim C (`runs/claimC.log`), the label-free chooser on seed 0 (`runs/lf_s0.log`) and plan 6 (`runs/seed1_an.log`, 12-08 09:21). The idle timing re-run (`bench3_q.sh`) was stopped.
 
 ### Stage 0 settles Claim A on the tiny model
 
 Plan 6 repeats the three real-text claims on seed 1. Claim A stands on two seeds if subject experts beat the MoE 8 generalist by 0.08 or more.
+
+Plan 6 (12-08) held all three predictions:
+
+| Subject experts vs | Held equal | Seed 0 | Seed 1 | Prediction for seed 1 |
+|---|---|---|---|---|
+| MoE 8 generalist | memory, time, steps | +0.136 (8/8) | +0.141 (8/8) | +0.10 to +0.17 |
+| MoE 88 carved + retrained | memory, time, steps | +0.027 (8/8) | +0.027 (8/8) | +0.01 to +0.05 |
+| MoE 88 generalist | disk, time, steps | −0.010 (2/8) | +0.001 (5/8) | within ±0.03 |
+
+Claim A stands on two seeds. The carved rival is the closest at equal memory: it loses every subject on both seeds, by 0.027, which is under my 0.03 margin. Equal disk is a tie on both seeds.
 
 Plan 7 makes subject copies of MoE 88 on two seeds. The registered band is +0.03 to +0.12. Two predictors disagree inside it. The gain law fitted to the dense and MoE 8 results gives +0.087. The short-training results on a 64-expert base (+0.015 to +0.02), scaled by the two- to four-fold rise seen with room, give +0.03 to +0.08.
 

@@ -1,0 +1,20 @@
+Tiny model, real Stack Exchange text, 90,000 total steps per arm
+
+seed 0: sub 3.4230 | m88 3.4128 | m8 3.5587 | carve 3.4504
+seed 1: sub 3.4162 | m88 3.4169 | m8 3.5576 | carve 3.4430
+
+(a) subject experts vs MoE 88 generalist (equal storage, steps)   [prediction for seed 1: within +/- 0.03, bet -0.01]
+  seed 0: -0.0102 ± 0.0054 on 2 of 8 subjects
+  seed 1: +0.0008 ± 0.0054 on 5 of 8 subjects
+  mean over 2 seeds: -0.0047
+
+(b) subject experts vs MoE 88 carved + retrained (equal memory)   [prediction for seed 1: +0.01 to +0.05]
+  seed 0: +0.0274 ± 0.0027 on 8 of 8 subjects
+  seed 1: +0.0268 ± 0.0026 on 8 of 8 subjects
+  mean over 2 seeds: +0.0271
+
+(c) subject experts vs MoE 8 generalist (equal inference cost)   [prediction for seed 1: +0.10 to +0.17]
+  seed 0: +0.1357 ± 0.0058 on 8 of 8 subjects
+  seed 1: +0.1414 ± 0.0058 on 8 of 8 subjects
+  mean over 2 seeds: +0.1386
+
