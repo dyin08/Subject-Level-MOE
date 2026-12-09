@@ -207,6 +207,8 @@ The result landed above the band on both seeds (12-09 16:10, `runs/softlf_an.log
 - My Phase 22 shelves already showed this: the same Bayes average kept 95–98% of the oracle shelf's gain. I did not carry it over to the copies.
 - At n 64 the label-free copies beat MoE 88 by +0.038 and +0.050 on 7 of 8 subjects, both seeds. The price is 80% more compute per document (documents average 638 tokens) and all 9 models for the first 64 tokens. After that one copy is loaded.
 
+**Full-width blend, registered 12-09 16:25 before running.** The same blend on plan 10's full-width copies and its better generalist (lr 3e-4), forward passes only (`lf_p10.sh`, `softlf_p10_an.py`). The copies differ less at full width, so the subject is harder to spot but a wrong pick costs less. I predict the blend at the picked n keeps 75–100% of the told gain and beats the generalist with a guessed label on at least 7 of 8 subjects. Below 60% falsifies it.
+
 Claim C costs no compute. Recomputed 12-07 from `runs/add.jsonl` (`claimC.py`):
 
 | Seed | Old subjects lead | Music lead |
