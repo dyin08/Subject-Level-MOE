@@ -190,6 +190,11 @@ Both seeds failed that prediction and still win like for like (seed 1, 12-09):
 
 The chooser commits after 32 tokens. It keeps 27% of the told gain on both seeds, with 9.8% and 8.4% wrong picks. A wrong expert costs far more than a wrong label, so committing after 8 tokens loses at every threshold. Claim A holds without the label at equal time and memory. The price is all 8 experts on the first 32 tokens of each document.
 
+**Soft choice, registered 12-09 15:50 before running.** The team's history (12-07) points away from a hard commit. A router reading recent text kept 75% of its oracle gain. Off-subject specialists helped when blended. A generic fallback helped. I test the no-training version on the saved per-token losses. Each of the 8 copies and the generalist is weighted by how well it predicted the window so far (Bayesian averaging). The prior and temperature are picked on even windows.
+
+- Same cost as the chooser: blend over the first n tokens, then commit to the most likely model. I predict it keeps 30–45% of the told gain on both seeds. Below 30% falsifies it.
+- Blend to the end: 9× the compute, an upper bound. I predict 60–90%.
+
 Claim C costs no compute. Recomputed 12-07 from `runs/add.jsonl` (`claimC.py`):
 
 | Seed | Old subjects lead | Music lead |
