@@ -452,6 +452,18 @@ Not first: family-tree subject copies, weight-merging copies, drop-upcycled riva
 - Languages: walls win only on subject-specific tokens (24% of targets), by +0.005 to +0.017, and lose on generic ones (new targets −0.07).
 - **Ceiling for token-conditional walls:** applying walls only to the token classes where they win would add at most about +0.002 on languages and nothing on Stack Exchange (measured on models trained with walls everywhere, so this is indicative, not a bound). On these datasets a natural-text win cannot come from picking which tokens get walls; it would have to come from keeping the walls from splitting shared knowledge, which is what last-layer walls test.
 
+**Plan 9 gate (12-08 19:44, `subj/plan9_gate.py`, `runs/plan9_gate.log`): failed. A subject-level trunk on MoE 88 is real but small; claim B is dropped and plan 9 runs the Wikipedia branch.** From the 90,000-step MoE 88 generalist, one part per subject trains 2,500 own-subject steps with everything else frozen and shared; the rival is the generalist +20,000 mixed steps at its better learning rate (3e-4). Equal steps, time per token and loaded weights.
+
+| MoE 88 part | Private weights per subject | Gain | Subjects | New | Repeated | Registered |
+|---|---|---|---|---|---|---|
+| Trunk (word table + attention) | 0.71M | +0.024 ± 0.004 | 8/8 | +0.025 | +0.027 | +0.02 to +0.06 |
+| Word table | 0.52M | +0.011 ± 0.004 | 7/8 | +0.005 | +0.029 | +0.02 to +0.05 |
+
+- The gate needed +0.03 on 7 of 8. The trunk sits at the low end of its band; the word table misses its band.
+- Claim B (equal disk) needed the part to beat a grown per-token rival by 0.03; the part does not reach 0.03 even over the plain generalist, so the rival runs are skipped.
+- A full private copy of MoE 88 gains +0.090 (plan 7). On the large per-token MoE the subject gain needs the private experts too.
+- The queue crashed when the gate added the Wikipedia jobs (a new job had no entry in the running-process table); fixed and restarted at 19:46 with no work lost.
+
 **Plan 7 result (12-08 15:52, `subj/plan7_an.py`, `runs/plan7_an.log`): the subject step stacks on MoE 88. Prediction held, at the gain law's value.** Each subject's copy of the 30,000-step MoE 88 trains 7,500 own-subject steps; the generalist trains 60,000 more mixed steps. Equal time per token, loaded weights and total steps (90,000).
 
 | MoE-88 subject copies vs | Seed 0 | Seed 1 | 2-seed mean | Registered |

@@ -46,7 +46,7 @@ The last two findings point at one untested design. On a large per-token MoE, a 
 
 **Claim A, memory-bound serving.** At equal time per token and equal loaded weights, a subject-level MoE beats every per-token MoE. The price is disk. It clears the bar on two seeds against the MoE 8 generalist (+0.139). Against MoE 88 carved per subject and retrained it wins all 16 subject–seed pairs, by 0.027. Copies of MoE 88 beat the MoE 88 generalist by +0.090 on both seeds (plan 7), so it holds for the strongest per-token MoE I can train. It still needs the label-free chooser on seed 1 and a larger model (plan 10).
 
-**Claim B, equal disk.** A per-token MoE with a subject-level trunk beats the same MoE given the same extra weights as per-token experts, at equal time, memory and steps. It is untested. It is my main bet for a broad win.
+**Claim B, equal disk.** A per-token MoE with a subject-level trunk beats the same MoE given the same extra weights as per-token experts, at equal time, memory and steps. **Dropped 12-08:** on MoE 88 the trunk gains only +0.024 over the generalist (8 of 8), under the bar before any equal-disk rival is trained.
 
 **Claim C, a new subject arrives.** Keeping the old model and adding one copy for the new subject beats the best single-model update on old and new subjects at equal update steps. The numbers exist on two seeds (Phase 15) and were never read this way.
 
@@ -55,12 +55,12 @@ The last two findings point at one untested design. On a large per-token MoE, a 
 | Stage | Runs | Compute (h) | Finish |
 |---|---|---|---|
 | 0 | Plan 6, plan 7 | 12 | done 12-08 15:52 |
-| 1 | Parts frontier (plan 8) | 10 | 12-09 02:00 |
-| 2 | Second seed, equal-disk rivals, label-free chooser (plan 9) | 20 | 12-09 17:00 |
-| 3 | Full width (plan 10) | 9 | 12-09 17:00 |
+| 1 | Parts frontier (plan 8) | 10 | 12-09 00:00 |
+| 2 | Wikipedia, label-free chooser seed 1 (plan 9) | 11 | 12-09 10:00 |
+| 3 | Full width (plan 10) | 9 | 12-09 10:00 |
 | 4 | Report section | 0 | 12-10 18:00 |
 
-Two runs at a time saturate the M3 GPU. Together they do about 10 MoE-8 steps per second, measured on 12-07. Finish times were revised 12-08 09:30 and assume an open lid. Plan 6 finished at 09:21 instead of 04:30 because the machine slept for parts of the night. Each night asleep adds about 8 hours. If stages 2 and 3 will not finish by 12-10 06:00, I drop the scratch MoE 113 rival (10 hours) first.
+Two runs at a time saturate the M3 GPU. Together they do about 10 MoE-8 steps per second, measured on 12-07. Finish times were revised 12-08 09:30 and assume an open lid. Plan 6 finished at 09:21 instead of 04:30 because the machine slept for parts of the night. Each night asleep adds about 8 hours. The failed gate (12-08 19:44) replaced plan 9's 20 hours of equal-disk rivals with 11 hours on Wikipedia.
 
 ## Queue as of 12-07 16:30
 
@@ -121,6 +121,15 @@ The table holds my predictions, written before the runs.
 - Falsifier: MoE 8 trunk below +0.03. The gain then needs private experts and Claim B is dropped.
 - Gate for stage 2: MoE 88 trunk or word table at +0.03 or more on at least 7 of 8 subjects.
 
+The gate failed on 12-08 at 19:44 (`runs/plan9_gate.log`):
+
+| MoE 88 part vs generalist (lr 3e-4) | Gain | Subjects | New targets | Repeated targets | Prediction |
+|---|---|---|---|---|---|
+| Trunk | +0.024 ± 0.004 | 8 of 8 | +0.025 | +0.027 | +0.02 to +0.06 |
+| Word table | +0.011 ± 0.004 | 7 of 8 | +0.005 | +0.029 | +0.02 to +0.05 |
+
+The trunk landed at the low end of its band, and the word table fell below its band. On the largest per-token MoE a subject-level trunk is real but small: 0.71M private weights per subject buy +0.024, against +0.090 for a full private copy. Plan 9 takes the Wikipedia branch. The MoE 8 parts are still running and pick plan 10's part.
+
 ### Stage 2 tests Claim B against equal disk, or doubles down on Claim A
 
 If the gate passes:
@@ -131,7 +140,7 @@ If the gate passes:
 
 I predict both rivals gain under 0.015 over the MoE 88 generalist given the same steps. Claim B lands if the part beats the grown rival on both seeds and the scratch rival on seed 0, each by 0.03 on 7 of 8 subjects. The scratch rival runs on one seed only; 110,000 steps twice does not fit.
 
-If the gate fails, the same compute goes to Claim A: the MoE 8 recipe on Wikipedia in eight languages as a second dataset. I predict the language experts lead by +0.10 to +0.30, because languages share less than subjects. Below +0.08 falsifies it.
+The gate failed, so this branch runs. The same compute goes to Claim A: the MoE 8 recipe on Wikipedia in eight languages as a second dataset. I predict the language experts lead by +0.10 to +0.30, because languages share less than subjects. Below +0.08 falsifies it.
 
 In either case I run the label-free chooser for the MoE-8 subject experts, with no training. Nobody is told the subject: each expert is fed its own label, and the generalist is fed the subject a word-frequency classifier guesses from the text so far. The chooser tries all 8 experts on the first 8, 16, 32 or 64 tokens and commits to the best one only when its lead passes a threshold. Otherwise it stays with the generalist. The length and threshold are picked on even windows and reported on odd ones. I predict it keeps at least half of the told-the-subject gain with under 3% wrong picks. Dense experts kept 49% without the threshold.
 

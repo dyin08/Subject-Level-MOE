@@ -224,7 +224,7 @@ while True:
             elif j.tries >= 3: j.failed = True; log(f"FAILED {j.name} after {j.tries} attempts")
             else: log(f"no output from {j.name}; retrying with more memory")
     on_ac = "AC Power" in subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True).stdout
-    live = [p for j in JOBS for p in RUN_CACHE[j.name]]
+    live = [p for j in JOBS for p in RUN_CACHE.get(j.name, [])]
     pause_on_batt = os.path.exists("runs/battery") and open("runs/battery").read().strip() == "pause"
     if not on_ac and pause_on_batt:
         for p in live:
