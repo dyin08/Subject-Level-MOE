@@ -44,7 +44,7 @@ The last two findings point at one untested design. On a large per-token MoE, a 
 
 ## Three claims to land
 
-**Claim A, memory-bound serving.** At equal time per token and equal loaded weights, a subject-level MoE beats every per-token MoE. The price is disk. It clears the bar on two seeds against the MoE 8 generalist (+0.139). Against MoE 88 carved per subject and retrained it wins all 16 subject–seed pairs, by 0.027. Copies of MoE 88 beat the MoE 88 generalist by +0.090 on both seeds (plan 7), so it holds for the strongest per-token MoE I can train. It still needs the label-free chooser on seed 1 and a larger model (plan 10).
+**Claim A, memory-bound serving.** At equal time per token and equal loaded weights, a subject-level MoE beats every per-token MoE. The price is disk. It clears the bar on two seeds against the MoE 8 generalist (+0.139). Against MoE 88 carved per subject and retrained it wins all 16 subject–seed pairs, by 0.027. Copies of MoE 88 beat the MoE 88 generalist by +0.090 on both seeds (plan 7), so it holds for the strongest per-token MoE I can train. Without the label it still leads the MoE 8 generalist by +0.080 on both seeds (8 of 8). It still needs a larger model (plan 10).
 
 **Claim B, equal disk.** A per-token MoE with a subject-level trunk beats the same MoE given the same extra weights as per-token experts, at equal time, memory and steps. **Dropped 12-08:** on MoE 88 the trunk gains only +0.024 over the generalist (8 of 8), under the bar before any equal-disk rival is trained.
 
@@ -55,9 +55,9 @@ The last two findings point at one untested design. On a large per-token MoE, a 
 | Stage | Runs | Compute (h) | Finish |
 |---|---|---|---|
 | 0 | Plan 6, plan 7 | 12 | done 12-08 15:52 |
-| 1 | Parts frontier (plan 8) | 10 | 12-09 00:00 |
-| 2 | Wikipedia, label-free chooser seed 1 (plan 9) | 11 | 12-09 10:00 |
-| 3 | Full width (plan 10) | 9 | 12-09 10:00 |
+| 1 | Parts frontier (plan 8) | 10 | done 12-09 00:05 |
+| 2 | Wikipedia, label-free chooser seed 1 (plan 9) | 11 | 12-09 13:00 |
+| 3 | Full width (plan 10) | 9 | 12-09 13:00 |
 | 4 | Report section | 0 | 12-10 18:00 |
 
 Two runs at a time saturate the M3 GPU. Together they do about 10 MoE-8 steps per second, measured on 12-07. Finish times were revised 12-08 09:30 and assume an open lid. Plan 6 finished at 09:21 instead of 04:30 because the machine slept for parts of the night. Each night asleep adds about 8 hours. The failed gate (12-08 19:44) replaced plan 9's 20 hours of equal-disk rivals with 11 hours on Wikipedia.
@@ -73,7 +73,7 @@ All stages run from `subj/runq.py`. It replaced the five stage scripts, with the
 - Gates pick plan 9's branch, plan 10's part and the grown rival's learning rate once their inputs exist.
 - Log: `runs/queue.log`. Results: `runs/seed1_an.log`, `runs/plan7_an.log`, `runs/plan8_an.log`, `runs/lf_s1.log`, `runs/plan9_an.log`, `runs/plan10_an.log`.
 
-Done: claim C (`runs/claimC.log`), the label-free chooser on seed 0 (`runs/lf_s0.log`) plan 6 (`runs/seed1_an.log`, 12-08 09:21) and plan 7 (`runs/plan7_an.log`, 12-08 15:52). The idle timing re-run (`bench3_q.sh`) was stopped.
+Done: claim C (`runs/claimC.log`), the label-free chooser on seed 0 (`runs/lf_s0.log`) plan 6 (`runs/seed1_an.log`, 12-08 09:21), plan 7 (`runs/plan7_an.log`, 12-08 15:52), plan 8 (`runs/plan8_an.log`, 12-09 00:05) and the label-free chooser on seed 1 (`runs/lf_s1.log`, 12-09 00:04). The idle timing re-run (`bench3_q.sh`) was stopped.
 
 ### Stage 0 settles Claim A on the tiny model
 
@@ -128,7 +128,24 @@ The gate failed on 12-08 at 19:44 (`runs/plan9_gate.log`):
 | Trunk | +0.024 ± 0.004 | 8 of 8 | +0.025 | +0.027 | +0.02 to +0.06 |
 | Word table | +0.011 ± 0.004 | 7 of 8 | +0.005 | +0.029 | +0.02 to +0.05 |
 
-The trunk landed at the low end of its band, and the word table fell below its band. On the largest per-token MoE a subject-level trunk is real but small: 0.71M private weights per subject buy +0.024, against +0.090 for a full private copy. Plan 9 takes the Wikipedia branch. The MoE 8 parts are still running and pick plan 10's part.
+The trunk landed at the low end of its band, and the word table fell below its band. On the largest per-token MoE a subject-level trunk is real but small: 0.71M private weights per subject buy +0.024, against +0.090 for a full private copy. Plan 9 takes the Wikipedia branch.
+
+Plan 8 finished on 12-09 at 00:05 (`runs/plan8_an.log`):
+
+| MoE 8 part | Weights per subject (M) | Gain | Subjects | Share of full copy | Prediction |
+|---|---|---|---|---|---|
+| Attention | 0.13 | −0.008 | 0 of 8 | −8% | 0 to +0.03 |
+| Word table | 0.52 | +0.048 | 8 of 8 | 47% | +0.04 to +0.09 |
+| Trunk | 0.71 | +0.065 | 8 of 8 | 63% | +0.05 to +0.10 |
+| Experts | 1.57 | +0.059 | 8 of 8 | 58% | +0.02 to +0.06 |
+| Full copy | 2.28 | +0.102 | 8 of 8 | 100% | +0.08 to +0.14 |
+
+Four of the five MoE 8 predictions held; attention fell below its band. On MoE 88 attention lost 0.023 (0 of 8), inside "under +0.02". The falsifier, MoE 8 trunk below +0.03, did not trigger.
+
+- The word table carries the subject gain. The word table and the trunk are worth 0.09 per million private weights; the experts and the full copy 0.04.
+- Attention alone hurts on both models, but it adds 0.017 on top of the word table.
+- Phase 19's 0.4-power law predicts the trunk's share exactly (63%) and overstates the experts' (86%).
+- Plan 10 uses the trunk. My registered rule puts its full-width share at 48% to 78% of the full copies' gain.
 
 ### Stage 2 tests Claim B against equal disk, or doubles down on Claim A
 
@@ -144,15 +161,15 @@ The gate failed, so this branch runs. The same compute goes to Claim A: the MoE 
 
 In either case I run the label-free chooser for the MoE-8 subject experts, with no training. Nobody is told the subject: each expert is fed its own label, and the generalist is fed the subject a word-frequency classifier guesses from the text so far. The chooser tries all 8 experts on the first 8, 16, 32 or 64 tokens and commits to the best one only when its lead passes a threshold. Otherwise it stays with the generalist. The length and threshold are picked on even windows and reported on odd ones. I predict it keeps at least half of the told-the-subject gain with under 3% wrong picks. Dense experts kept 49% without the threshold.
 
-Seed 0 (12-07) failed that prediction and still wins like for like:
+Both seeds failed that prediction and still win like for like (seed 1, 12-09):
 
-| Comparison | Gain | Subjects |
-|---|---|---|
-| Chooser vs MoE 8 generalist, guessed label | +0.078 | 8 of 8 |
-| Chooser vs MoE 8 generalist, told | +0.038 | 6 of 8 |
-| Chooser vs MoE 88, guessed label | −0.059 | 1 of 8 |
+| Comparison | Seed 0 | Seed 1 | Subjects |
+|---|---|---|---|
+| Chooser vs MoE 8 generalist, guessed label | +0.078 | +0.082 | 8 of 8 on both |
+| Chooser vs MoE 8 generalist, told | +0.038 | +0.041 | 6 of 8 on both |
+| Chooser vs MoE 88, guessed label | −0.059 | −0.054 | 1 and 0 of 8 |
 
-The chooser commits after 32 tokens. It keeps 27% of the told gain, with 9.8% wrong picks. A wrong expert costs far more than a wrong label, so committing after 8 tokens loses at every threshold. Claim A holds without the label at equal time and memory. The price is all 8 experts on the first 32 tokens of each document.
+The chooser commits after 32 tokens. It keeps 27% of the told gain on both seeds, with 9.8% and 8.4% wrong picks. A wrong expert costs far more than a wrong label, so committing after 8 tokens loses at every threshold. Claim A holds without the label at equal time and memory. The price is all 8 experts on the first 32 tokens of each document.
 
 Claim C costs no compute. Recomputed 12-07 from `runs/add.jsonl` (`claimC.py`):
 

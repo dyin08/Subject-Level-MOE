@@ -1,0 +1,37 @@
+seed s1, odd windows (512): generalist told 3.5837 | experts told 3.4345 | gain 0.1492
+not told: generalist (guessed label) 3.6251 | MoE 88 (guessed) 3.4885 | MoE 88 told 3.4411
+
+n  8 delta -9.00: loss 3.7110 | keeps -85.3% | committed 100.0% | wrong picks 32.4%
+n  8 delta  0.00: loss 3.6809 | keeps -65.1% | committed  87.7% | wrong picks 26.6%
+n  8 delta  0.05: loss 3.6774 | keeps -62.8% | committed  85.2% | wrong picks 25.6%
+n  8 delta  0.10: loss 3.6695 | keeps -57.5% | committed  82.8% | wrong picks 24.4%
+n  8 delta  0.20: loss 3.6494 | keeps -44.0% | committed  74.6% | wrong picks 20.7%
+n  8 delta  0.30: loss 3.6330 | keeps -33.0% | committed  65.6% | wrong picks 16.8%
+n  8 delta  0.50: loss 3.6035 | keeps -13.2% | committed  43.0% | wrong picks  8.4%
+n 16 delta -9.00: loss 3.5855 | keeps  -1.2% | committed 100.0% | wrong picks 19.3%
+n 16 delta  0.00: loss 3.5641 | keeps  13.2% | committed  88.3% | wrong picks 14.1%
+n 16 delta  0.05: loss 3.5634 | keeps  13.7% | committed  84.6% | wrong picks 12.7%
+n 16 delta  0.10: loss 3.5655 | keeps  12.2% | committed  79.5% | wrong picks 11.1%
+n 16 delta  0.20: loss 3.5564 | keeps  18.3% | committed  69.5% | wrong picks  8.6%
+n 16 delta  0.30: loss 3.5665 | keeps  11.6% | committed  55.9% | wrong picks  6.6%
+n 16 delta  0.50: loss 3.5806 | keeps   2.1% | committed  30.3% | wrong picks  2.7%
+n 32 delta -9.00: loss 3.5526 | keeps  20.9% | committed 100.0% | wrong picks 14.6%
+n 32 delta  0.00: loss 3.5467 | keeps  24.8% | committed  88.7% | wrong picks 10.4%
+n 32 delta  0.05: loss 3.5430 | keeps  27.3% | committed  83.6% | wrong picks  8.4%
+n 32 delta  0.10: loss 3.5437 | keeps  26.9% | committed  77.5% | wrong picks  7.6%
+n 32 delta  0.20: loss 3.5511 | keeps  21.9% | committed  62.9% | wrong picks  4.3%
+n 32 delta  0.30: loss 3.5594 | keeps  16.3% | committed  48.6% | wrong picks  2.3%
+n 32 delta  0.50: loss 3.5919 | keeps  -5.5% | committed  19.1% | wrong picks  0.4%
+n 64 delta -9.00: loss 3.5562 | keeps  18.4% | committed 100.0% | wrong picks  7.4%
+n 64 delta  0.00: loss 3.5551 | keeps  19.2% | committed  88.3% | wrong picks  4.9%
+n 64 delta  0.05: loss 3.5551 | keeps  19.2% | committed  83.8% | wrong picks  3.9%
+n 64 delta  0.10: loss 3.5578 | keeps  17.4% | committed  75.4% | wrong picks  1.8%
+n 64 delta  0.20: loss 3.5721 | keeps   7.8% | committed  56.4% | wrong picks  0.8%
+n 64 delta  0.30: loss 3.5853 | keeps  -1.0% | committed  36.5% | wrong picks  0.0%
+n 64 delta  0.50: loss 3.6128 | keeps -19.4% | committed   9.6% | wrong picks  0.0%
+
+picked on even windows: n 32, delta 0.05. Odd windows: loss 3.5430, keeps 27.3% of the told gain, wrong picks 8.4%  [prediction: >= 50%, < 3%]
+  chooser vs generalist, guessed label  +0.0821 ± 0.0087 (8/8)
+  chooser vs generalist told            +0.0408 ± 0.0089 (6/8)
+  chooser vs MoE 88, guessed label      -0.0544 ± 0.0088 (0/8)
+  chooser vs MoE 88 told                -0.1019 ± 0.0089 (0/8)

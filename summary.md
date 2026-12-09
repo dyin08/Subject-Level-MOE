@@ -452,6 +452,24 @@ Not first: family-tree subject copies, weight-merging copies, drop-upcycled riva
 - Languages: walls win only on subject-specific tokens (24% of targets), by +0.005 to +0.017, and lose on generic ones (new targets −0.07).
 - **Ceiling for token-conditional walls:** applying walls only to the token classes where they win would add at most about +0.002 on languages and nothing on Stack Exchange (measured on models trained with walls everywhere, so this is indicative, not a bound). On these datasets a natural-text win cannot come from picking which tokens get walls; it would have to come from keeping the walls from splitting shared knowledge, which is what last-layer walls test.
 
+**Plan 8 result and label-free seed 1 (12-09 00:05, `subj/plan8_an.py`, `runs/plan8_an.log`, `runs/lf_s1.log`): the word table carries the subject gain; plan 10 uses the trunk.** From each 90,000-step generalist, one part per subject trains 2,500 own-subject steps (lr 1e-3) with everything else frozen and shared. The rival is the generalist +20,000 mixed steps at its better learning rate (3e-4). Equal steps, time per token and loaded weights; seed 0.
+
+| Part | Private weights per subject | MoE 8 gain | Share of full copy | Registered (MoE 8) | MoE 88 gain | Registered (MoE 88) |
+|---|---|---|---|---|---|---|
+| Attention | 0.13M | −0.008 (0/8) | −8% | 0 to +0.03 | −0.023 (0/8) | under +0.02 |
+| Word table | 0.52M | +0.048 (8/8) | 47% | +0.04 to +0.09 | +0.011 (7/8) | +0.02 to +0.05 |
+| Trunk | 0.71M | +0.065 (8/8) | 63% | +0.05 to +0.10 | +0.024 (8/8) | +0.02 to +0.06 |
+| Experts | 1.57M | +0.059 (8/8) | 58% | +0.02 to +0.06 | | |
+| Full copy | 2.28M | +0.102 (8/8) | 100% | +0.08 to +0.14 | | |
+
+- Four of five MoE 8 bands held; attention fell below its band. The falsifier (MoE 8 trunk below +0.03) did not trigger.
+- Per private weight the word table and the trunk are worth about 0.09 per million, the experts and the full copy 0.04. Phase 19 found the same ordering on a frozen base (word table 78% of the gain at 58% of the weights).
+- Attention alone hurts on both models, but adds 0.017 on top of the word table.
+- Phase 19's 0.4-power law gives the trunk's share exactly (63%) and overstates the experts' (86%).
+- The plan 10 gate picked the trunk (`runs/plan10_gate.log`).
+
+Label-free chooser, seed 1 (no training): the setting picked on even windows is 32 tokens, δ 0.05. On odd windows it keeps 27.3% of the told gain with 8.4% wrong picks; the prediction (≥ 50%, < 3%) fails again. Like for like it leads the MoE 8 generalist by +0.082 ± 0.009 (8/8); 2-seed mean +0.080. Against the told generalist +0.041 (6/8); against MoE 88 with a guessed label −0.054 (0/8).
+
 **The team's final record (read 12-08, `~/Downloads/GCSR_SEM_K10_RESEARCH_PAPER_DOSSIER.md`): at equal total weights subject structure is worth about zero at 104M too. My wins sit in a regime the team did not test.** Their last design (GCSR-SEM-K10, finished 12-04) trains low-rank subject residuals jointly with a 104.8M top-4 MoE on five arXiv subjects. Each layer gets a generic correction plus subject deviations centred to sum to zero. Label-free clusters seed the roles and a router-only KL keeps them; deployment uses no label. 3 seeds, 245M tokens. It extends the frozen-base specialists compared in Phase 22.
 
 | | Team (104M, arXiv) | Mine (tiny, Stack Exchange) |
