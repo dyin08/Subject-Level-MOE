@@ -12,7 +12,7 @@ Can a Mixture-of-Experts language model whose experts are *subject experts* (cho
 
 ## The answer so far
 
-- **Real text at equal time and loaded memory: subject copies win on two seeds and two bases.** Copies of the 88-expert MoE, each trained 7,500 steps on its subject, beat the 88-expert generalist by +0.085 and +0.096 (8 of 8 each). Copies of the 8-expert MoE beat the 8-expert generalist by +0.136 and +0.141. Speed per token, loaded weights and training steps are equal; the price is 8× the disk. At equal disk the MoE-8 copies tie MoE 88 (−0.005 over 2 seeds).
+- **Real text at equal time and loaded memory: subject copies win on two seeds and two bases.** Copies of the 88-expert MoE, each trained 7,500 steps on its subject, beat the 88-expert generalist by +0.085 and +0.096 (8 of 8 each). Copies of the 8-expert MoE beat the 8-expert generalist by +0.136 and +0.141. On Wikipedia in eight languages the same recipe gains +0.282 (8 of 8, seed 0). Speed per token, loaded weights and training steps are equal; the price is 8× the disk. At equal disk the MoE-8 copies tie MoE 88 (−0.005 over 2 seeds).
 - **Real text at equal disk: no win yet.** On Stack Exchange every walled subject-expert design tied or lost against a fair per-token MoE (walls −0.163 on the tiny model; with an always-on shared expert −0.099, mostly on new targets). On Wikipedia in eight languages, mixed walls won by 0.032 on 5 tiny seeds but lost at mid size (−0.020; −0.018 with a shared expert). Walls in the last layer only shrink the Stack Exchange loss to −0.025 (0 of 8 subjects): the copying damage is gone (repeated targets −0.001), but new targets still lose 0.039. The languages run was dropped on 12-06, after last-layer walls failed on seeds (below).
 - **Constructed conflict data: wins, and we know where they come from.** When subjects are made to disagree, walled subject experts beat a same-size flat MoE by about 0.07 on 3 tiny seeds. At full width they lose with 4 private experts per subject (−0.053), win with 11 (+0.013 and +0.045, 2 seeds) and win more with 16 (+0.043, 8 of 8 subjects). The loss is entirely on targets the model could copy from earlier in the window (repeated targets −0.187; new targets +0.047).
 - **One fix makes 4-per-subject walls win at full width, on all 3 seeds and all 8 subjects every time:** an always-on shared expert. Against a flat MoE with the same expert: +0.067, +0.066, +0.087 (mean +0.073). Against the plain flat: +0.039, +0.040, +0.059 (mean +0.046). Walls in the last layer only looked like a second fix on seed 0 (+0.048) but depend on the seed: +0.018 on seed 1, −0.103 on seed 2 (copying collapses, repeated targets −0.182). Their 3-seed mean, −0.013, is below the registered +0.01 bar, so that design is withdrawn, and so is the claim that copying damage enters only through early walls.
@@ -451,6 +451,24 @@ Not first: family-tree subject copies, weight-merging copies, drop-upcycled riva
 - Stack Exchange: walls lose in every bin, most on generic tokens. Only 6% of targets are subject-specific, and walls lose even there (new targets −0.07).
 - Languages: walls win only on subject-specific tokens (24% of targets), by +0.005 to +0.017, and lose on generic ones (new targets −0.07).
 - **Ceiling for token-conditional walls:** applying walls only to the token classes where they win would add at most about +0.002 on languages and nothing on Stack Exchange (measured on models trained with walls everywhere, so this is indicative, not a bound). On these datasets a natural-text win cannot come from picking which tokens get walls; it would have to come from keeping the walls from splitting shared knowledge, which is what last-layer walls test.
+
+**Plan 9 result (12-09 07:30, `subj/plan9w_an.py`, `runs/plan9_an.log`): language experts beat the generalist by +0.282 on Wikipedia, 8 of 8.** The MoE 8 recipe of plan 6 on Wikipedia in eight languages (`DATADIR=data_wiki`): a 30,000-step base, then the generalist +60,000 mixed steps against 8 copies of 7,500 own-language steps each. Both are told the language. Equal steps, time per token and loaded weights; seed 0. Registered before running: +0.10 to +0.30, bet +0.20, falsifier below +0.08.
+
+| Language | Generalist | Expert | Gain |
+|---|---|---|---|
+| English | 3.722 | 3.429 | +0.293 |
+| French | 3.344 | 3.051 | +0.293 |
+| Spanish | 3.336 | 3.101 | +0.236 |
+| German | 3.601 | 3.272 | +0.329 |
+| Italian | 3.601 | 3.325 | +0.276 |
+| Portuguese | 3.561 | 3.307 | +0.254 |
+| Dutch | 3.619 | 3.297 | +0.322 |
+| Swedish | 1.941 | 1.690 | +0.251 |
+| Mean | 3.341 | 3.059 | +0.282 ± 0.008 |
+
+- Held, near the top of the band. The gain is twice Stack Exchange's on the same base (+0.139), as expected when the groups share less.
+- New targets +0.357, repeated +0.128: most of the gain is in words not yet seen in the window.
+- Claim A now holds on two datasets. The equal-disk rival (MoE 88) was not run on Wikipedia.
 
 **Plan 8 result and label-free seed 1 (12-09 00:05, `subj/plan8_an.py`, `runs/plan8_an.log`, `runs/lf_s1.log`): the word table carries the subject gain; plan 10 uses the trunk.** From each 90,000-step generalist, one part per subject trains 2,500 own-subject steps (lr 1e-3) with everything else frozen and shared. The rival is the generalist +20,000 mixed steps at its better learning rate (3e-4). Equal steps, time per token and loaded weights; seed 0.
 

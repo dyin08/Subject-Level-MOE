@@ -13,12 +13,13 @@ I count a result as clearly better when four things hold:
 
 Seed noise on the tiny model is about 0.01, so 0.03 is three times noise.
 
-## Claim A clears the bar on two seeds and two bases: +0.090 over MoE 88, +0.139 over MoE 8
+## Claim A clears the bar on two seeds and two bases: +0.090 over MoE 88, +0.139 over MoE 8, +0.282 on Wikipedia
 
 | Comparison | Held equal | Gain | Subjects | Seeds |
 |---|---|---|---|---|
 | MoE-88 subject copies vs MoE 88 generalist | time, memory, steps | +0.090 | 8 of 8 | 2 |
 | MoE-8 subject experts vs MoE 8 generalist | time, memory, steps | +0.139 | 8 of 8 | 2 |
+| MoE-8 language experts vs MoE 8 generalist, Wikipedia | time, memory, steps | +0.282 | 8 of 8 | 1 |
 | Dense subject experts vs dense generalist | time, memory, steps | +0.209 | 8 of 8 | 1 |
 | MoE-8 subject experts vs carved MoE 88 | time, memory, steps | +0.027 | 8 of 8 | 2 |
 | MoE-8 subject experts vs MoE 88 | disk, time, steps | −0.005 | 2 and 5 of 8 | 2 |
@@ -44,7 +45,7 @@ The last two findings point at one untested design. On a large per-token MoE, a 
 
 ## Three claims to land
 
-**Claim A, memory-bound serving.** At equal time per token and equal loaded weights, a subject-level MoE beats every per-token MoE. The price is disk. It clears the bar on two seeds against the MoE 8 generalist (+0.139). Against MoE 88 carved per subject and retrained it wins all 16 subject–seed pairs, by 0.027. Copies of MoE 88 beat the MoE 88 generalist by +0.090 on both seeds (plan 7), so it holds for the strongest per-token MoE I can train. Without the label it still leads the MoE 8 generalist by +0.080 on both seeds (8 of 8). It still needs a larger model (plan 10).
+**Claim A, memory-bound serving.** At equal time per token and equal loaded weights, a subject-level MoE beats every per-token MoE. The price is disk. It clears the bar on two seeds against the MoE 8 generalist (+0.139). Against MoE 88 carved per subject and retrained it wins all 16 subject–seed pairs, by 0.027. Copies of MoE 88 beat the MoE 88 generalist by +0.090 on both seeds (plan 7), so it holds for the strongest per-token MoE I can train. Without the label it still leads the MoE 8 generalist by +0.080 on both seeds (8 of 8). On Wikipedia in eight languages the same recipe gains +0.282 (8 of 8, plan 9). It still needs a larger model (plan 10).
 
 **Claim B, equal disk.** A per-token MoE with a subject-level trunk beats the same MoE given the same extra weights as per-token experts, at equal time, memory and steps. **Dropped 12-08:** on MoE 88 the trunk gains only +0.024 over the generalist (8 of 8), under the bar before any equal-disk rival is trained.
 
@@ -56,7 +57,7 @@ The last two findings point at one untested design. On a large per-token MoE, a 
 |---|---|---|---|
 | 0 | Plan 6, plan 7 | 12 | done 12-08 15:52 |
 | 1 | Parts frontier (plan 8) | 10 | done 12-09 00:05 |
-| 2 | Wikipedia, label-free chooser seed 1 (plan 9) | 11 | 12-09 13:00 |
+| 2 | Wikipedia, label-free chooser seed 1 (plan 9) | 11 | done 12-09 07:30 |
 | 3 | Full width (plan 10) | 9 | 12-09 13:00 |
 | 4 | Report section | 0 | 12-10 18:00 |
 
@@ -158,6 +159,24 @@ If the gate passes:
 I predict both rivals gain under 0.015 over the MoE 88 generalist given the same steps. Claim B lands if the part beats the grown rival on both seeds and the scratch rival on seed 0, each by 0.03 on 7 of 8 subjects. The scratch rival runs on one seed only; 110,000 steps twice does not fit.
 
 The gate failed, so this branch runs. The same compute goes to Claim A: the MoE 8 recipe on Wikipedia in eight languages as a second dataset. I predict the language experts lead by +0.10 to +0.30, because languages share less than subjects. Below +0.08 falsifies it.
+
+The prediction held on 12-09 at 07:30 (`runs/plan9_an.log`). Equal steps, time per token and loaded weights; seed 0:
+
+| Language | Generalist | Expert | Gain |
+|---|---|---|---|
+| English | 3.722 | 3.429 | +0.293 |
+| French | 3.344 | 3.051 | +0.293 |
+| Spanish | 3.336 | 3.101 | +0.236 |
+| German | 3.601 | 3.272 | +0.329 |
+| Italian | 3.601 | 3.325 | +0.276 |
+| Portuguese | 3.561 | 3.307 | +0.254 |
+| Dutch | 3.619 | 3.297 | +0.322 |
+| Swedish | 1.941 | 1.690 | +0.251 |
+| Mean | 3.341 | 3.059 | +0.282 ± 0.008 |
+
+- The gain is twice the Stack Exchange gain on the same base (+0.139). Languages share less than subjects, so each copy gives up less by leaving the mix.
+- It sits near the top of the band, above my +0.20 bet.
+- New targets gain +0.357 and repeated targets +0.128. Most of the gain is in words the model has not yet seen in the window.
 
 In either case I run the label-free chooser for the MoE-8 subject experts, with no training. Nobody is told the subject: each expert is fed its own label, and the generalist is fed the subject a word-frequency classifier guesses from the text so far. The chooser tries all 8 experts on the first 8, 16, 32 or 64 tokens and commits to the best one only when its lead passes a threshold. Otherwise it stays with the generalist. The length and threshold are picked on even windows and reported on odd ones. I predict it keeps at least half of the told-the-subject gain with under 3% wrong picks. Dense experts kept 49% without the threshold.
 
