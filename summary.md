@@ -452,6 +452,24 @@ Not first: family-tree subject copies, weight-merging copies, drop-upcycled riva
 - Languages: walls win only on subject-specific tokens (24% of targets), by +0.005 to +0.017, and lose on generic ones (new targets −0.07).
 - **Ceiling for token-conditional walls:** applying walls only to the token classes where they win would add at most about +0.002 on languages and nothing on Stack Exchange (measured on models trained with walls everywhere, so this is indicative, not a bound). On these datasets a natural-text win cannot come from picking which tokens get walls; it would have to come from keeping the walls from splitting shared knowledge, which is what last-layer walls test.
 
+**The team's final record (read 12-08, `~/Downloads/GCSR_SEM_K10_RESEARCH_PAPER_DOSSIER.md`): at equal total weights subject structure is worth about zero at 104M too. My wins sit in a regime the team did not test.** Their last design (GCSR-SEM-K10, finished 12-04) trains low-rank subject residuals jointly with a 104.8M top-4 MoE on five arXiv subjects. Each layer gets a generic correction plus subject deviations centred to sum to zero. Label-free clusters seed the roles and a router-only KL keeps them; deployment uses no label. 3 seeds, 245M tokens. It extends the frozen-base specialists compared in Phase 22.
+
+| | Team (104M, arXiv) | Mine (tiny, Stack Exchange) |
+|---|---|---|
+| Best subject design vs strongest per-token rival, equal total weights | +0.0004 to +0.0015 (across-seed intervals include 0) | −0.005 (MoE-8 copies vs MoE 88, 2 seeds) |
+| Subject structure vs a control without it | +0.0053 vs shuffled clusters (3 of 3 seeds) | wrong-subject expert costs 0.5–1.6 |
+| Generic path plus subject parts | semantic gain 0.0053, centring cost 0.0049 | walls + shared expert −0.099 on real text, +0.073 on constructed conflict |
+| Small private part on a large model | 1.1% of weights, about +0.005 | MoE 88 trunk (4%), +0.024 |
+| Training tokens per stored weight | 2.3 | 81 (MoE 8), 10 (MoE 88) |
+| Effect against seed spread | 0.005 against 0.004–0.009 | 0.09–0.14 against about 0.01 |
+
+- Same conclusion at two scales and on two corpora: subject specialists are real, but per stored weight they are worth what token routing is worth. This backs dropping claim B.
+- Every team arm stores and serves the same 104.8M weights. My wins hold time per token and loaded weights equal and let the disk grow eight-fold. Their design cannot show these wins, and the two results do not conflict.
+- Their model has room to spare at 2.3 tokens per weight. My gain rose from 0.05 to 0.21 as the generalist ran out of room. Their null result is what that predicts.
+- Their specialists differ by thousandths of a nat, so routing errors cost little; a paper-level oracle did worse than their learned router. Mine differ by 0.5–1.6, so the subject is easy to spot but a wrong pick is expensive: the chooser keeps 27%.
+- Their specialisation is strongest at positions 0–31. My label-free shelves lose most at tokens 0–7, and the chooser needs 32 tokens.
+- Their parameter-matched token baseline (a wider shared expert) lost to the plain model, and matched arithmetic still ran 12% slower. My bars stay the better-lr generalist and the carved rival, with measured time reported.
+
 **Plan 9 gate (12-08 19:44, `subj/plan9_gate.py`, `runs/plan9_gate.log`): failed. A subject-level trunk on MoE 88 is real but small; claim B is dropped and plan 9 runs the Wikipedia branch.** From the 90,000-step MoE 88 generalist, one part per subject trains 2,500 own-subject steps with everything else frozen and shared; the rival is the generalist +20,000 mixed steps at its better learning rate (3e-4). Equal steps, time per token and loaded weights.
 
 | MoE 88 part | Private weights per subject | Gain | Subjects | New | Repeated | Registered |

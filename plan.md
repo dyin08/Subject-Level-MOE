@@ -169,7 +169,17 @@ Full width (256 wide, context 256, 2 layers), MoE 8, real text. The base trains 
 
 ### Stage 4 writes the report section
 
-Three claims, each with its table. One figure: loss against disk at fixed time per token, with the per-token MoE curve and the subject-level points.
+Claims A and C, each with its table, and the equal-disk tie as the negative result. One figure: loss against disk at fixed time per token, with the per-token MoE curve and the subject-level points.
+
+The frame joins my results to the team's 104M record (`summary.md`, 12-08). At equal total weights, subject structure is worth about zero on real text at both scales: −0.005 on the tiny model, +0.0004 to +0.0015 at 104M. The win comes from trading disk for loaded memory. It is largest when the generalist is out of room: 81 training tokens per weight on MoE 8 here, 2.3 in the team's runs.
+
+Related work for Claim A:
+
+- DEMix (Gururangan et al. 2022) trains domain experts at equal inference cost.
+- Branch-Train-Merge (Li et al. 2022) branches domain copies from a trained seed model. That is my recipe.
+- c-BTM (Gururangan et al. 2023) does the same with k-means clusters in place of labels.
+
+My addition is the test against per-token MoEs at equal time per token and loaded memory: the 88-expert base, the carved and retrained rival, and the equal-disk tie.
 
 ## Dropped
 
