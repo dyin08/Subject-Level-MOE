@@ -35,3 +35,8 @@ for n in NS:
 fb = min(((blend(b, p)[0][ev].mean(), b, p) for b in B for p in PG))
 print(f"  picked n {best[1]} (even windows): keeps {best[2]:.1f}% ({best[3]}/8) | full blend (9x) keeps {keep(blend(*fb[1:])[0]):.1f}%")
 print("  [prediction: picked n keeps 75-100% and >= 7/8; below 60% falsifies]")
+print("blend vs the generalist told the true label (odd windows), same settings as above")
+for n in NS:
+    bc = min(((same_cost(b, p, n)[0][ev].mean(), b, p) for b in B for p in PG)); out = same_cost(bc[1], bc[2], n)[0]
+    d = (told_gen - out)[od].mean(1); w = sum((told_gen - out)[od & (subj == q)].mean() > 0 for q in range(8))
+    print(f"  {n:3d} | {d.mean():+.4f} ± {d.std(ddof=1) / np.sqrt(len(d)):.4f} ({w}/8)")

@@ -59,7 +59,7 @@ Which part of a copy matters? From the 90,000-step MoE 8 generalist, I train one
 
 Four of five predictions held. Per private weight, the word table is worth twice the experts. The trunk at full width is in the full-width table below.
 
-### Without the label a blend keeps 97% of the gain
+### Without the label a blend keeps 97% of the gain at both widths
 
 Nobody is told the subject. Each copy is fed its own label; the generalist is fed a label guessed from the text so far. All 8 copies and the generalist run on the first n tokens. Each gets weight in proportion to how well it predicted those tokens, and the blend serves them. At token n the most likely model takes over alone. The settings are picked on even windows and reported on odd ones.
 
@@ -72,7 +72,17 @@ Each cell gives seed 0, then seed 1; percentages are the share of the told gain 
 
 At n 64 label-free subject copies beat MoE 88 by +0.04 to +0.05 on 7 of 8 subjects, on both seeds. The price is 80% more compute per document (documents average 638 tokens) and all 9 models for the first 64 tokens. After that one copy serves the document.
 
-### Full width
+At full width the blend needs twice the tokens. My registered prediction was 75–100% kept at the n picked on even windows. It picked 128 and kept 97%.
+
+| Tokens blended (n) | Hard chooser | Blend | Blend vs generalist told the subject | Blend vs generalist, guessed label | Extra compute per document |
+|---|---|---|---|---|---|
+| 32 | 8% | 40% | +0.029 (8 of 8) | +0.068 (8 of 8) | 40% |
+| 64 | 11% | 70% | +0.051 (8 of 8) | +0.090 (8 of 8) | 80% |
+| 128 | 2% | 97% | +0.071 (8 of 8) | +0.110 (8 of 8) | 161% |
+
+At n 128 the label-free copies beat even the generalist told the true subject, by +0.071 on 8 of 8.
+
+### At full width the copies gain +0.069 and the trunk keeps half
 
 | Arm | Private weights per subject | Gain | Subjects | Registered |
 |---|---|---|---|---|

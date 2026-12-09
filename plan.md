@@ -210,6 +210,18 @@ The result landed above the band on both seeds (12-09 16:10, `runs/softlf_an.log
 
 **Full-width blend, registered 12-09 16:25 before running.** The same blend on plan 10's full-width copies and its better generalist (lr 3e-4), forward passes only (`lf_p10.sh`, `softlf_p10_an.py`). The copies differ less at full width, so the subject is harder to spot but a wrong pick costs less. I predict the blend at the picked n keeps 75–100% of the told gain and beats the generalist with a guessed label on at least 7 of 8 subjects. Below 60% falsifies it.
 
+**Result (12-09 18:02, `runs/softlf_p10_an.log`): held.** The picked n is 128; the blend keeps 97.2% (8 of 8), wrong picks 2.1%. Blending to the end keeps 105%.
+
+| Tokens blended (n) | Hard chooser | Blend | Blend vs generalist told the subject | Blend vs generalist, guessed label | Extra compute per document |
+|---|---|---|---|---|---|
+| 32 | 8% | 40% | +0.029 (8 of 8) | +0.068 (8 of 8) | 40% |
+| 64 | 11% | 70% | +0.051 (8 of 8) | +0.090 (8 of 8) | 80% |
+| 128 | 2% | 97% | +0.071 (8 of 8) | +0.110 (8 of 8) | 161% |
+
+- Identifying the subject takes twice the tokens at full width. At n 64 the blend keeps 70%, against 97% on the tiny model.
+- The hard chooser keeps at most 11% (27% on the tiny model).
+- At n 64 and above the label-free copies beat the generalist told the subject, on 8 of 8.
+
 Claim C costs no compute. Recomputed 12-07 from `runs/add.jsonl` (`claimC.py`):
 
 | Seed | Old subjects lead | Music lead |
