@@ -1,0 +1,113 @@
+# Subject-level experts: +0.09 to +0.28 nats at equal time and loaded memory, a tie at equal disk
+
+Davin Yin, CS2420 Group 9. Report section, drafted 12-09. Evidence: `summary.md`. Theory and registered predictions: `theory.md`. Plan and bar: `plan.md`.
+
+## The question
+
+A per-token Mixture-of-Experts picks experts for every token. A subject-level MoE picks one set of weights per document, by its subject. I asked when the subject-level design is clearly better: more accurate at the same inference time, or as accurate and faster.
+
+## Setup
+
+| Item | Setting |
+|---|---|
+| Data | Stack Exchange, 8 subjects; Wikipedia, 8 languages |
+| Vocabulary | 4,096 tokens |
+| Tiny model | 2 layers, width 128, context 128, batch 16 |
+| Full-width model | 2 layers, width 256, context 256, batch 24 |
+| Per-token rivals | MoE 8 (2.28M weights), MoE 88 (18.0M weights) |
+| Subject label | Fed to every arm as an embedding |
+| Metric | Validation cross-entropy (nats per token) |
+
+The subject recipe follows Branch-Train-Merge. A per-token MoE trains 30,000 mixed steps. The generalist then trains 60,000 more mixed steps. Each subject instead gets a copy of the 30,000-step model, trained 7,500 steps on its own text. Both arms take 90,000 steps in total.
+
+Three costs are held equal: time per token, weights loaded to serve one document, and training steps. Disk is not: eight copies take eight times the storage. With fixed-capacity dispatch MoE 88 runs at 1.00–1.07× the time per token of MoE 8 at batch 16 and above.
+
+I count a result as clearly better at +0.03 nats on at least 7 of 8 subjects, on two seeds, with the prediction written before the run. Seed noise is about 0.01. Every comparison is paired per validation window; a positive gain means the subject-level design is better.
+
+## Claim A: subject copies win by +0.09 to +0.28 at equal time and loaded memory
+
+| Base | Data | Generalist | Subject copies | Gain | Subjects | Seeds | Registered |
+|---|---|---|---|---|---|---|---|
+| MoE 8 | Stack Exchange | 3.558 | 3.420 | +0.139 | 8 of 8 | 2 | +0.10 to +0.17 |
+| MoE 88 | Stack Exchange | 3.415 | 3.324 | +0.090 | 8 of 8 | 2 | +0.03 to +0.12 |
+| MoE 8 | Wikipedia | 3.341 | 3.059 | +0.282 | 8 of 8 | 1 | +0.10 to +0.30 |
+| MoE 8, full width | Stack Exchange | PLAN10_GEN | PLAN10_SUB | PLAN10_GAIN | PLAN10_WON | 1 | +0.04 to +0.10 |
+
+Each prediction held inside its band.
+
+The strongest rival at equal loaded memory is MoE 88 cut down per subject. I keep each subject's 8 most-used experts per layer and retrain the cut with the same recipe and steps. The MoE-8 copies beat it by +0.027, on all 16 subject–seed pairs.
+
+**The gain shrinks as the base gets stronger.** Dense copies gain +0.209, MoE-8 copies +0.139, MoE-88 copies +0.090. The fitted gain law gives +0.087 for MoE 88.
+
+**It grows when the groups share less.** Languages share less than subjects: routing agrees with the language far more than with the subject (NMI 0.21–0.27 against 0.01–0.06). The language gain is twice the subject gain on the same base.
+
+**It grows when the generalist is out of room.** The subject gain rose from 0.05 to 0.21 as the generalist trained past its capacity. MoE 8 sees 81 training tokens per weight here.
+
+**Most of the gain is on new words.** On MoE 88, targets not yet seen in the window gain +0.114 and +0.116; repeated targets gain +0.031 and +0.059. On Wikipedia the split is +0.357 against +0.128.
+
+### The word table carries most of the gain
+
+Which part of a copy matters? From the 90,000-step MoE 8 generalist, I train one part per subject for 2,500 own-subject steps and freeze the rest. The rival is the generalist with 20,000 more mixed steps.
+
+| Part | Private weights per subject | Gain | Share of full copy | Registered |
+|---|---|---|---|---|
+| Full copy | 2.28M | +0.102 | 100% | +0.08 to +0.14 |
+| Trunk (word table + attention) | 0.71M | +0.065 | 63% | +0.05 to +0.10 |
+| Experts | 1.57M | +0.059 | 58% | +0.02 to +0.06 |
+| Word table | 0.52M | +0.048 | 47% | +0.04 to +0.09 |
+| Attention | 0.13M | −0.008 | | 0 to +0.03 |
+
+Four of five predictions held. Per private weight, the word table is worth twice the experts. The trunk at full width is in the full-width table below.
+
+### The label is not needed
+
+A label-free chooser runs all 8 copies on the first 32 tokens of a document and commits to the best one if it leads the generalist by a set margin. It beats the MoE 8 generalist by +0.078 and +0.082 (8 of 8 on both seeds). It keeps 27% of the told-the-subject gain. A wrong expert costs 0.5–1.6 nats, so the chooser needs 32 tokens before it commits. The price is 8 copies on those first 32 tokens.
+
+### Full width
+
+| Arm | Private weights per subject | Gain | Subjects | Registered |
+|---|---|---|---|---|
+| Full copy | PLAN10_FULLW | PLAN10_GAIN | PLAN10_WON | +0.04 to +0.10 |
+| Trunk | PLAN10_TRUNKW | PLAN10_TGAIN | PLAN10_TWON | 48–78% of the full copy |
+
+PLAN10_TEXT
+
+## At equal disk subject structure is worth zero: −0.005
+
+| Comparison | Disk | Gain | Subjects | Seeds |
+|---|---|---|---|---|
+| MoE-8 copies vs MoE 88 | 18.3M vs 18.0M | −0.005 | 2 and 5 of 8 | 2 |
+| Walls from scratch vs per-token MoE | equal | −0.163 to −0.025 | 0 of 8 | 1 to 3 |
+| MoE 88 with a subject trunk vs MoE 88 | 23.0M vs 18.0M | +0.024 | 8 of 8 | 1 |
+| Team, 104M, best subject design vs per-token rival | equal | +0.0004 to +0.0015 | | 3 |
+
+Per stored weight, a subject split and a token split are worth the same. Walls that make experts private from the first step split shared knowledge eight ways and lose in all four designs I tried. A private trunk on MoE 88 gains +0.024, under the bar before any equal-disk rival is trained, so I dropped the equal-disk claim.
+
+The reason is structural. A per-token MoE told the subject can already represent anything a subject router can (`theory.md`, Proposition 1). On real text the subjects share most of what is learnable: 0.1–0.3% of gradient conflict is between subjects, and about 11% of tokens are subject-specific. Subject-level experts only win once the subject has been learned and the remaining weights are scarce.
+
+![Loss against disk at equal time per token](report_fig_disk.png)
+
+## Claim C: keeping the old model and adding a copy wins by +0.04 on old subjects and +0.10 on the new one
+
+A ninth subject (music) arrives after 10,000 steps on eight subjects with an 88-expert per-token MoE. Every arm gets 1,500 update steps.
+
+| Seed | Keep-and-add, old / music | Best single model, old / music | Lead, old | Lead, music |
+|---|---|---|---|---|
+| 0 | 3.908 / 4.019 | 3.944 / 4.128 | +0.036 | +0.109 |
+| 1 | 3.915 / 4.020 | 3.955 / 4.114 | +0.040 | +0.094 |
+
+Keep-and-add serves the old subjects with the untouched model and music with a copy trained on music only. The best single model that keeps the old subjects is half replay. Training on music alone forgets the old subjects (+0.65). Training only new experts keeps them but loses music by 0.74. The price is twice the disk.
+
+## The team's 104M result is the same tie at equal weights
+
+The team's final design (GCSR-SEM-K10) adds low-rank subject residuals to a 104.8M top-4 MoE on arXiv. At equal total weights it beats the per-token rival by +0.0004 to +0.0015. My equal-disk result is −0.005. Two scales and two corpora give the same answer.
+
+The win in Claim A comes from trading disk for loaded memory. It is largest when the generalist is out of room. My MoE 8 sees 81 training tokens per weight; the team's model sees 2.3. Their null result is what the room effect predicts.
+
+## Related work
+
+- DEMix layers (Gururangan et al., 2022) train domain experts selected by domain at equal inference cost.
+- Branch-Train-Merge (Li et al., 2022) branches domain copies from a trained seed model. My recipe is BTM's.
+- c-BTM (Gururangan et al., 2023) replaces domain labels with k-means clusters.
+
+My addition is the test against per-token MoEs: the 88-expert base, the carved and retrained rival at equal loaded memory, and the equal-disk tie.
