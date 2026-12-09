@@ -1,0 +1,36 @@
+seed 1e-3, odd windows (512): generalist told 3.5829 | copies told 3.4442 | gain 0.1387 | generalist guessed 3.6224
+  hard chooser     loss 3.5449 | keeps  27.4% | vs generalist guessed +0.0775 ± 0.0084 (8/8) | n 32, delta 0.0
+  same-cost blend  loss 3.4477 | keeps  97.4% | vs generalist guessed +0.1747 ± 0.0073 (8/8) | beta 0.5, generalist prior 0.11, n 64; wrong picks 5.5%, kept generalist 12.3%
+  full blend (9x)  loss 3.4274 | keeps 112.1% | vs generalist guessed +0.1950 ± 0.0061 (8/8) | beta 0.5, generalist prior 0.11
+  same-cost blend by position: first n tokens / after +0.2231 / +0.1262 vs generalist guessed
+  [prediction: same cost keeps 30-45% (below 30% falsifies); full blend 60-90%]
+  by n (odd windows; keeps % of told gain):  n | hard chooser | same-cost blend | 9-model tokens per 128-token window
+     8 |  -9.5% |  -7.9% | 8
+    16 |   0.7% |  32.8% | 16
+    32 |  27.4% |  74.0% | 32
+    64 |  17.0% |  97.4% | 64
+  told copies vs generalist guessed: first 32 +0.2540 | 32-63 +0.1623 | 64+ +0.1483
+  told copies vs generalist told:    first 32 +0.1575 | 64+ +0.1339
+  n 32: blend vs MoE 8 guessed   +0.1422 ± 0.0093 (8/8) | extra compute per 638-token document 40%
+  n 32: blend vs MoE 88 guessed  +0.0058 ± 0.0090 (3/8) | extra compute per 638-token document 40%
+  n 64: blend vs MoE 8 guessed   +0.1747 ± 0.0073 (8/8) | extra compute per 638-token document 80%
+  n 64: blend vs MoE 88 guessed  +0.0383 ± 0.0072 (7/8) | extra compute per 638-token document 80%
+
+seed s1, odd windows (512): generalist told 3.5837 | copies told 3.4345 | gain 0.1492 | generalist guessed 3.6251
+  hard chooser     loss 3.5430 | keeps  27.3% | vs generalist guessed +0.0821 ± 0.0087 (8/8) | n 32, delta 0.05
+  same-cost blend  loss 3.4383 | keeps  97.5% | vs generalist guessed +0.1868 ± 0.0072 (8/8) | beta 0.5, generalist prior 0.11, n 64; wrong picks 4.9%, kept generalist 11.7%
+  full blend (9x)  loss 3.4214 | keeps 108.8% | vs generalist guessed +0.2037 ± 0.0063 (8/8) | beta 0.5, generalist prior 0.11
+  same-cost blend by position: first n tokens / after +0.2338 / +0.1399 vs generalist guessed
+  [prediction: same cost keeps 30-45% (below 30% falsifies); full blend 60-90%]
+  by n (odd windows; keeps % of told gain):  n | hard chooser | same-cost blend | 9-model tokens per 128-token window
+     8 | -13.2% | -10.8% | 8
+    16 |  11.6% |  33.6% | 16
+    32 |  27.3% |  65.3% | 32
+    64 |  19.2% |  97.5% | 64
+  told copies vs generalist guessed: first 32 +0.2561 | 32-63 +0.1925 | 64+ +0.1568
+  told copies vs generalist told:    first 32 +0.1546 | 64+ +0.1414
+  n 32: blend vs MoE 8 guessed   +0.1388 ± 0.0096 (8/8) | extra compute per 638-token document 40%
+  n 32: blend vs MoE 88 guessed  +0.0022 ± 0.0095 (3/8) | extra compute per 638-token document 40%
+  n 64: blend vs MoE 8 guessed   +0.1868 ± 0.0072 (8/8) | extra compute per 638-token document 80%
+  n 64: blend vs MoE 88 guessed  +0.0503 ± 0.0069 (7/8) | extra compute per 638-token document 80%
+

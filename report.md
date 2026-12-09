@@ -59,9 +59,18 @@ Which part of a copy matters? From the 90,000-step MoE 8 generalist, I train one
 
 Four of five predictions held. Per private weight, the word table is worth twice the experts. The trunk at full width is in the full-width table below.
 
-### The label is not needed
+### Without the label a blend keeps 97% of the gain
 
-A label-free chooser runs all 8 copies on the first 32 tokens of a document and commits to the best one if it leads the generalist by a set margin. It beats the MoE 8 generalist by +0.078 and +0.082 (8 of 8 on both seeds). It keeps 27% of the told-the-subject gain. A wrong expert costs 0.5–1.6 nats, so the chooser needs 32 tokens before it commits. The price is 8 copies on those first 32 tokens.
+Nobody is told the subject. Each copy is fed its own label; the generalist is fed a label guessed from the text so far. All 8 copies and the generalist run on the first n tokens. Each gets weight in proportion to how well it predicted those tokens, and the blend serves them. At token n the most likely model takes over alone. The settings are picked on even windows and reported on odd ones.
+
+| Tokens blended (n) | Hard chooser | Blend | Blend vs MoE 8, guessed label | Blend vs MoE 88, guessed label | Extra compute per document |
+|---|---|---|---|---|---|
+| 32 | 27%, 27% | 74%, 65% | +0.142, +0.139 (8 of 8) | +0.006, +0.002 (3 of 8) | 40% |
+| 64 | 17%, 19% | 97%, 97% | +0.175, +0.187 (8 of 8) | +0.038, +0.050 (7 of 8) | 80% |
+
+Each cell gives seed 0, then seed 1; percentages are the share of the told gain kept. A hard chooser that serves the generalist until it commits keeps only 27%. It loses the first tokens, where a wrong guess at the subject costs most, and a wrong copy costs 0.5–1.6 nats. The blend never pays that price in full.
+
+At n 64 label-free subject copies beat MoE 88 by +0.04 to +0.05 on 7 of 8 subjects, on both seeds. The price is 80% more compute per document (documents average 638 tokens) and all 9 models for the first 64 tokens. After that one copy serves the document.
 
 ### Full width
 

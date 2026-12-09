@@ -45,7 +45,7 @@ The last two findings point at one untested design. On a large per-token MoE, a 
 
 ## Three claims to land
 
-**Claim A, memory-bound serving.** At equal time per token and equal loaded weights, a subject-level MoE beats every per-token MoE. The price is disk. It clears the bar on two seeds against the MoE 8 generalist (+0.139). Against MoE 88 carved per subject and retrained it wins all 16 subject–seed pairs, by 0.027. Copies of MoE 88 beat the MoE 88 generalist by +0.090 on both seeds (plan 7), so it holds for the strongest per-token MoE I can train. Without the label it still leads the MoE 8 generalist by +0.080 on both seeds (8 of 8). On Wikipedia in eight languages the same recipe gains +0.282 (8 of 8, plan 9). It still needs a larger model (plan 10).
+**Claim A, memory-bound serving.** At equal time per token and equal loaded weights, a subject-level MoE beats every per-token MoE. The price is disk. It clears the bar on two seeds against the MoE 8 generalist (+0.139). Against MoE 88 carved per subject and retrained it wins all 16 subject–seed pairs, by 0.027. Copies of MoE 88 beat the MoE 88 generalist by +0.090 on both seeds (plan 7), so it holds for the strongest per-token MoE I can train. Without the label, blending the copies over the first 64 tokens keeps 97% of the told gain on both seeds and beats MoE 88 by +0.04 to +0.05 (7 of 8), at 80% more compute per document. On Wikipedia in eight languages the same recipe gains +0.282 (8 of 8, plan 9). It still needs a larger model (plan 10).
 
 **Claim B, equal disk.** A per-token MoE with a subject-level trunk beats the same MoE given the same extra weights as per-token experts, at equal time, memory and steps. **Dropped 12-08:** on MoE 88 the trunk gains only +0.024 over the generalist (8 of 8), under the bar before any equal-disk rival is trained.
 
@@ -194,6 +194,18 @@ The chooser commits after 32 tokens. It keeps 27% of the told gain on both seeds
 
 - Same cost as the chooser: blend over the first n tokens, then commit to the most likely model. I predict it keeps 30–45% of the told gain on both seeds. Below 30% falsifies it.
 - Blend to the end: 9× the compute, an upper bound. I predict 60–90%.
+
+The result landed above the band on both seeds (12-09 16:10, `runs/softlf_an.log`). Each cell gives seed 0, then seed 1; percentages are the share of the told gain kept:
+
+| Tokens blended (n) | Hard chooser | Blend | Blend vs MoE 8, guessed label | Blend vs MoE 88, guessed label | Extra compute per document |
+|---|---|---|---|---|---|
+| 32 | 27%, 27% | 74%, 65% | +0.142, +0.139 (8 of 8) | +0.006, +0.002 (3 of 8) | 40% |
+| 64 | 17%, 19% | 97%, 97% | +0.175, +0.187 (8 of 8) | +0.038, +0.050 (7 of 8) | 80% |
+
+- The prediction missed high; the falsifier did not fire. Blending to the end keeps 112% and 109%, because nine models together beat the told copy.
+- The chooser lost its gain in the first tokens. There it served the generalist with a guessed label, which trails the told copies by 0.25 in the first 32 tokens. The blend is close to the told copy from the first tokens, and it commits to a wrong copy 5% of the time.
+- My Phase 22 shelves already showed this: the same Bayes average kept 95–98% of the oracle shelf's gain. I did not carry it over to the copies.
+- At n 64 the label-free copies beat MoE 88 by +0.038 and +0.050 on 7 of 8 subjects, both seeds. The price is 80% more compute per document (documents average 638 tokens) and all 9 models for the first 64 tokens. After that one copy is loaded.
 
 Claim C costs no compute. Recomputed 12-07 from `runs/add.jsonl` (`claimC.py`):
 
