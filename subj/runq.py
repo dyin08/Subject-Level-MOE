@@ -173,6 +173,17 @@ def gen_plan10():
 GENS.append(([f"tokloss/p8_m8_gen_{lr}.npz" for lr in ("1e-3", "3e-4")] + [f"tokloss/p8_m8_{p}{s}.npz" for p in ("trunk", "emb", "ffn", "attn") for s in range(8)],
              gen_plan10))
 
+# ---- plan 11 (stage 3b): plan 10 on seed 1, registered 12-09 18:20 in plan.md ----
+F1 = FW + ["--seed", "1", "--out", "runs/plan11.jsonl"]
+train("P11_base", F1 + ["--steps", "45000"], 50, big=True)
+pair_tf("P11_gen_3e-4", F1 + "--init ckpt/P11_base.pt --lr 3e-4 --steps 16000 --spliced_frac 0".split(), "p11_gen_3e-4", CF, 8, 50,
+        deps=["ckpt/P11_base.pt"], big=True)
+for s in range(8):
+    pair_tf(f"P11_full{s}", F1 + f"--init ckpt/P11_base.pt --lr 1e-3 --steps 2000 --train_subj {s}".split(), f"p11_full{s}", CF, 8, 51,
+            deps=["ckpt/P11_base.pt"], big=True)
+script("an:plan11", f"{PY} plan11_an.py > runs/plan11_an.log 2>&1 && touch runs/plan11_done", "runs/plan11_done",
+       ["tokloss/p11_gen_3e-4.npz"] + [f"tokloss/p11_full{s}.npz" for s in range(8)], 52)
+
 # ---- scheduler ----
 def ps():
     out = subprocess.run(["ps", "-Ao", "pid=,command="], capture_output=True, text=True).stdout.splitlines()

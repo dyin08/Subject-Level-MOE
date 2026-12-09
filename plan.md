@@ -60,6 +60,7 @@ The last two findings point at one untested design. On a large per-token MoE, a 
 | 1 | Parts frontier (plan 8) | 10 | done 12-09 00:05 |
 | 2 | Wikipedia, label-free chooser seed 1 (plan 9) | 11 | done 12-09 07:30 |
 | 3 | Full width (plan 10) | 9 | done 12-09 17:56 |
+| 3b | Full width, seed 1 (plan 11) | 10 | 12-10 04:30 |
 | 4 | Report section | 0 | 12-10 18:00 |
 
 Two runs at a time saturate the M3 GPU. Together they do about 10 MoE-8 steps per second, measured on 12-07. Finish times were revised 12-08 09:30 and assume an open lid. Plan 6 finished at 09:21 instead of 04:30 because the machine slept for parts of the night. Each night asleep adds about 8 hours. The failed gate (12-08 19:44) replaced plan 9's 20 hours of equal-disk rivals with 11 hours on Wikipedia.
@@ -245,6 +246,12 @@ Full width (256 wide, context 256, 2 layers), MoE 8, real text. The base trains 
 - The trunk keeps 50% of the full copies' gain (63% on the tiny model).
 - New targets gain +0.094 (full) and +0.049 (trunk); repeated targets +0.038 and +0.017.
 - The gain is half the tiny model's (+0.139), on a generalist 0.43 nats stronger.
+
+**Plan 11, registered 12-09 18:20 before running: seed 1 at full width.** Plan 10 rests on seed 0. Plan 11 repeats it on seed 1: a new 45,000-step base, the generalist +16,000 mixed steps at lr 3e-4 (the better rate on seed 0), and full copies at 2,000 own-subject steps each. No trunk copies. Validation windows are the same as plan 10's. Seed spread on the tiny model was 0.005 to 0.011.
+
+- I predict full copies at +0.05 to +0.09 over the seed-1 generalist, on at least 7 of 8 subjects. Below +0.03, or fewer than 7 of 8, full width does not clear the bar.
+- I predict the blend on seed 1 keeps 75–100% of the told gain at the picked n. Below 60% falsifies it.
+- About 10 hours with the lid open (`runq.py`, `plan11_an.py`, `lf_p11.sh`, `softlf_p11_an.py`).
 
 ### Stage 4 writes the report section
 
