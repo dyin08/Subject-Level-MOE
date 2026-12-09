@@ -1,0 +1,35 @@
+init: <All keys matched successfully> grown from 0
+step 0 loss 2.8581 t 1.4
+step 500 loss 3.4605 t 200.1
+step 1000 loss 3.5083 t 393.9
+step 1500 loss 3.4131 t 627.0
+step 2000 loss 3.2955 t 1822.2
+step 2500 loss 3.2621 t 4869.2
+step 3000 loss 3.4721 t 5074.9
+step 3500 loss 3.3634 t 5284.0
+step 4000 loss 3.4736 t 5497.3
+step 4500 loss 3.199 t 5713.1
+step 5000 loss 3.1601 t 5939.3
+step 5500 loss 3.144 t 6176.7
+step 6000 loss 3.1693 t 8033.6
+step 6500 loss 3.3567 t 9234.4
+step 7000 loss 3.2503 t 9440.4
+step 7500 loss 3.3258 t 9695.2
+step 8000 loss 3.2018 t 9930.0
+step 8500 loss 3.3436 t 10176.7
+step 9000 loss 3.2755 t 10432.8
+step 9500 loss 3.1411 t 10637.2
+step 10000 loss 3.1426 t 10850.3
+step 10500 loss 3.274 t 11066.2
+step 11000 loss 3.0713 t 11271.4
+step 11500 loss 3.2598 t 11478.2
+step 12000 loss 3.1988 t 11678.0
+step 12500 loss 3.135 t 11888.0
+step 13000 loss 3.3022 t 12086.9
+step 13500 loss 3.0643 t 12296.3
+step 14000 loss 3.1595 t 12520.5
+step 14500 loss 3.1401 t 12730.5
+step 15000 loss 3.0215 t 12960.5
+step 15500 loss 2.8196 t 13300.5
+step 15999 loss 3.1121 t 13610.8
+RESULT P10_gen_1e-3 {"loss_nat": 3.1393, "loss_spliced": 3.4406, "loss_sp_near": 3.954, "loss_sp_far": 3.2285, "L1_nmi": 0.0099, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.2762, "removal_other": 0.1803, "removal_specificity": 1.4619, "swap_other_minus_own": 0.1248, "train_secs": 13610.8}

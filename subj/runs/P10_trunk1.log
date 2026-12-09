@@ -1,0 +1,8 @@
+init: <All keys matched successfully> grown from 0
+TRAINONLY trunk FFSLICE 0 trainable 1708544 of 5906944
+step 0 loss 2.7741 t 2.4
+step 500 loss 2.9819 t 381.9
+step 1000 loss 2.9813 t 814.7
+step 1500 loss 2.7685 t 1250.3
+step 1999 loss 2.7495 t 1706.9
+RESULT P10_trunk1 {"loss_nat": 3.463, "loss_spliced": 3.7169, "loss_sp_near": 4.1132, "loss_sp_far": 3.5586, "L1_nmi": 0.0093, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.2565, "removal_other": 0.1791, "removal_specificity": 1.37, "swap_other_minus_own": 0.1083, "train_secs": 1706.9}

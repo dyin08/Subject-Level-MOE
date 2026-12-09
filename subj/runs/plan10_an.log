@@ -1,0 +1,4 @@
+full width MoE 8: base (45,000 steps) 3.1667 | generalist +16,000: lr 1e-3 3.1482, lr 3e-4 3.1256
+  full  3.0569 (8/8) vs generalist: +0.0687 ± 0.0040 (8/8) | new +0.0944 | repeated +0.0377   [prediction: +0.04 to +0.10; falsifier below +0.03]
+  trunk 3.0911 (8/8) vs generalist: +0.0345 ± 0.0027 (8/8) | new +0.0492 | repeated +0.0174   [prediction: same share of the full copies' gain as on the tiny model, within 15 points]
+  share of the full copies' gain kept by trunk: 50%

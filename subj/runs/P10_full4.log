@@ -1,0 +1,7 @@
+init: <All keys matched successfully> grown from 0
+step 0 loss 2.954 t 2.8
+step 500 loss 3.1917 t 444.6
+step 1000 loss 2.7192 t 855.6
+step 1500 loss 2.7461 t 1225.9
+step 1999 loss 2.5489 t 1613.7
+RESULT P10_full4 {"loss_nat": 3.7993, "loss_spliced": 4.0581, "loss_sp_near": 4.5012, "loss_sp_far": 3.8801, "L1_nmi": 0.0092, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.2249, "removal_other": 0.1652, "removal_specificity": 1.3077, "swap_other_minus_own": 0.0738, "train_secs": 1613.7}

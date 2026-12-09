@@ -1,4 +1,4 @@
-# Subject-level experts: +0.09 to +0.28 nats at equal time and loaded memory, a tie at equal disk
+# Subject-level experts: +0.07 to +0.28 nats at equal time and loaded memory, a tie at equal disk
 
 Davin Yin, CS2420 Group 9. Report section, drafted 12-09. Evidence: `summary.md`. Theory and registered predictions: `theory.md`. Plan and bar: `plan.md`.
 
@@ -24,14 +24,14 @@ Three costs are held equal: time per token, weights loaded to serve one document
 
 I count a result as clearly better at +0.03 nats on at least 7 of 8 subjects, on two seeds, with the prediction written before the run. Seed noise is about 0.01. Every comparison is paired per validation window; a positive gain means the subject-level design is better.
 
-## Claim A: subject copies win by +0.09 to +0.28 at equal time and loaded memory
+## Claim A: subject copies win by +0.07 to +0.28 at equal time and loaded memory
 
 | Base | Data | Generalist | Subject copies | Gain | Subjects | Seeds | Registered |
 |---|---|---|---|---|---|---|---|
 | MoE 8 | Stack Exchange | 3.558 | 3.420 | +0.139 | 8 of 8 | 2 | +0.10 to +0.17 |
 | MoE 88 | Stack Exchange | 3.415 | 3.324 | +0.090 | 8 of 8 | 2 | +0.03 to +0.12 |
 | MoE 8 | Wikipedia | 3.341 | 3.059 | +0.282 | 8 of 8 | 1 | +0.10 to +0.30 |
-| MoE 8, full width | Stack Exchange | PLAN10_GEN | PLAN10_SUB | PLAN10_GAIN | PLAN10_WON | 1 | +0.04 to +0.10 |
+| MoE 8, full width | Stack Exchange | 3.126 | 3.057 | +0.069 | 8 of 8 | 1 | +0.04 to +0.10 |
 
 Each prediction held inside its band.
 
@@ -76,10 +76,14 @@ At n 64 label-free subject copies beat MoE 88 by +0.04 to +0.05 on 7 of 8 subjec
 
 | Arm | Private weights per subject | Gain | Subjects | Registered |
 |---|---|---|---|---|
-| Full copy | PLAN10_FULLW | PLAN10_GAIN | PLAN10_WON | +0.04 to +0.10 |
-| Trunk | PLAN10_TRUNKW | PLAN10_TGAIN | PLAN10_TWON | 48–78% of the full copy |
+| Full copy | 5.91M | +0.069 | 8 of 8 | +0.04 to +0.10 |
+| Trunk | 1.71M | +0.035 | 8 of 8 | 48–78% of the full copy |
 
-PLAN10_TEXT
+Both predictions held. The full-width base trains 45,000 mixed steps. The generalist then trains 16,000 more mixed steps, at the better of two learning rates. Each copy trains 2,000 steps on its own subject, 16,000 in all.
+
+The trunk keeps 50% of the full copy's gain, against 63% on the tiny model. Per private weight it is worth 1.7 times the full copy. Most of the gain is again on new words: +0.094 against +0.038 on repeated ones.
+
+The gain is half the tiny model's, on a generalist 0.43 nats stronger. That is the direction the gain law gives.
 
 ## At equal disk subject structure is worth zero: −0.005
 
