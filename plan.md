@@ -340,6 +340,12 @@ Result, 12-10 06:45 (`runs/wdoc_an.log`). 1,024 articles, 719 tokens on average.
 - An equal-disk win needs at least +0.03 on 7 of 8 languages on both seeds. Below that on either seed, the tie holds on languages too.
 - About 8.5 hours for both seeds side by side, 0.34 s per step (`runq.py`, `plan13_an.py`).
 
+**Commit when confident, registered 12-10 07:20 before running.** The fixed blend commits every document at token n. On Wikipedia at n 16 that failed: 2–4% of articles commit wrong, and a wrong language costs 11 to 12 times the gain. Instead each document commits at the first token where one model holds weight τ or more, or at token n_max. Easy documents stop early and ambiguous ones keep blending. Same scores, no new runs (`softdoc_adapt.py`). β, the generalist prior, τ and n_max are picked on even documents under a compute budget, and reported on odd ones. The budgets are the fixed blend's own compute at n 16 and n 32.
+
+- At the n 32 budget I predict the confident commit keeps at least 97% on all four tiny cases: Stack Exchange and Wikipedia, both seeds.
+- At the n 16 budget I predict at least 85% on Wikipedia, against 35% and 58% for the fixed blend.
+- If it keeps under 2 points more than the fixed blend at equal compute in every case, confidence adds nothing.
+
 ### Stage 4 writes the report section
 
 Claims A and C, each with its table, and the equal-disk tie as the negative result. One figure: loss against disk at fixed time per token, with the per-token MoE curve and the subject-level points.
