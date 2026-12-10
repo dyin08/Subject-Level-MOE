@@ -62,6 +62,7 @@ The last two findings point at one untested design. On a large per-token MoE, a 
 | 3 | Full width (plan 10) | 9 | done 12-09 17:56 |
 | 3b | Full width, seed 1 (plan 11) | 7 | done 12-10 01:14 |
 | 3c | Wikipedia, seed 1 (plan 12) | 4 | done 12-10 06:30 |
+| 3d | Wikipedia, equal disk (plan 13) | 8.5 | 12-10 15:30 |
 | 4 | Report section | 0 | 12-10 18:00 |
 
 Two runs at a time saturate the M3 GPU. Together they do about 10 MoE-8 steps per second, measured on 12-07. Finish times were revised 12-08 09:30 and assume an open lid. Plan 6 finished at 09:21 instead of 04:30 because the machine slept for parts of the night. Each night asleep adds about 8 hours. The failed gate (12-08 19:44) replaced plan 9's 20 hours of equal-disk rivals with 11 hours on Wikipedia.
@@ -337,7 +338,7 @@ Result, 12-10 06:45 (`runs/wdoc_an.log`). 1,024 articles, 719 tokens on average.
 - Languages share less than subjects, so the copies lose less by splitting the data. MoE 88 also gains more from capacity here, but its word table and attention stay shared, and the word table carries most of a copy's gain. On Wikipedia, walls from scratch already beat a flat MoE at equal disk by +0.032 on 5 tiny seeds.
 - I predict MoE 88 beats the MoE 8 generalist by +0.18 to +0.27, and the copies beat MoE 88 by +0.02 to +0.10 on each seed (bet +0.05).
 - An equal-disk win needs at least +0.03 on 7 of 8 languages on both seeds. Below that on either seed, the tie holds on languages too.
-- About 13 hours for both seeds side by side (`runq.py`, `plan13_an.py`).
+- About 8.5 hours for both seeds side by side, 0.34 s per step (`runq.py`, `plan13_an.py`).
 
 ### Stage 4 writes the report section
 
