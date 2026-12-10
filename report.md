@@ -1,6 +1,6 @@
 # Subject-level experts: +0.07 to +0.28 nats at equal time and loaded memory, a tie at equal disk
 
-Davin Yin, CS2420 Group 9. Report section, drafted 12-09. Evidence: `summary.md`. Theory and registered predictions: `theory.md`. Plan and bar: `plan.md`.
+Davin Yin, CS2420 Group 9. Report section, updated 12-10. Evidence: `summary.md`. Theory and registered predictions: `theory.md`. Plan and bar: `plan.md`.
 
 ## The question
 
@@ -90,7 +90,7 @@ Each cell gives seed 0, then seed 1. At n 128 the label-free copies beat even th
 | Full copy, seed 1 | 5.91M | +0.071 | 8 of 8 | 1 | +0.05 to +0.09 |
 | Trunk | 1.71M | +0.035 | 8 of 8 | 1 | 48–78% of the full copy |
 
-All three predictions held. Full width clears the bar on two seeds. The full-width base trains 45,000 mixed steps. The generalist then trains 16,000 more mixed steps, at the better of two learning rates. Each copy trains 2,000 steps on its own subject, 16,000 in all.
+All three predictions held. Full width clears the bar on two seeds. The full-width base trains 45,000 mixed steps. The generalist then trains 16,000 more mixed steps at lr 3e-4, the better of two rates on seed 0. Each copy trains 2,000 steps on its own subject, 16,000 in all.
 
 The trunk keeps 50% of the full copy's gain, against 63% on the tiny model. Per private weight it is worth 1.7 times the full copy. Most of the gain is again on new words: +0.093 against +0.042 on repeated ones, averaged over the two seeds.
 
