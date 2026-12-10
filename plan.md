@@ -332,6 +332,13 @@ Result, 12-10 06:45 (`runs/wdoc_an.log`). 1,024 articles, 719 tokens on average.
 - Blend at n 16: 35% and 58%, against at least 90%: failed. A wrong language costs 3.4 nats per token, 11 to 12 times the gain. Picking wrong on 2–4% of articles undoes a third to two thirds of the gain. Openings tell languages apart less: in an article's first 8 tokens a wrong language costs 2.7 nats, against 4.4 just after.
 - The guessed language costs the generalist only 0.010 per token (right on 98% of tokens), so the blend beats the generalist guessed by 0.010 more than the generalist told.
 
+**Plan 13, registered 12-10 07:05 before running: equal disk on Wikipedia.** On Stack Exchange the MoE-8 copies (18.3M weights on disk) tie MoE 88 (18.0M): −0.005. MoE 88 was never trained on Wikipedia. Plan 13 trains it with the Stack Exchange recipe on both seeds: 30,000 mixed steps from scratch, then 60,000 more at lr 1e-3, told the language. The rivals are the plan 9 and plan 12 language copies. Same validation windows.
+
+- Languages share less than subjects, so the copies lose less by splitting the data. MoE 88 also gains more from capacity here, but its word table and attention stay shared, and the word table carries most of a copy's gain. On Wikipedia, walls from scratch already beat a flat MoE at equal disk by +0.032 on 5 tiny seeds.
+- I predict MoE 88 beats the MoE 8 generalist by +0.18 to +0.27, and the copies beat MoE 88 by +0.02 to +0.10 on each seed (bet +0.05).
+- An equal-disk win needs at least +0.03 on 7 of 8 languages on both seeds. Below that on either seed, the tie holds on languages too.
+- About 13 hours for both seeds side by side (`runq.py`, `plan13_an.py`).
+
 ### Stage 4 writes the report section
 
 Claims A and C, each with its table, and the equal-disk tie as the negative result. One figure: loss against disk at fixed time per token, with the per-token MoE curve and the subject-level points.
