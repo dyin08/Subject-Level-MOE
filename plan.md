@@ -362,7 +362,7 @@ Result, 12-10 07:25 (`runs/softdoc_adapt.log`), odd documents:
 - At the n 32 budget: 94–102%, against ≥ 97% predicted in all four cases. Failed; three of four fall below 97%. Against the fixed blend: −2.2 to +8.3 points.
 - At the n 16 budget on Wikipedia: 81% and 70%, against ≥ 85%. Failed. Against the fixed blend: +46 and +12 points.
 - Not falsified: the confident commit beats the fixed blend by 7 to 46 points at the n 16 budget in all four cases.
-- Confidence is miscalibrated. A model holding 99.9% of the weight is still wrong on 1–3% of articles. Losses on nearby tokens move together, so the blend counts the same evidence several times.
+- Confidence is miscalibrated. A model holding 99.9% of the weight is still wrong on 1–3% of articles. A likely cause: losses on nearby tokens move together, so the blend counts the same evidence several times.
 
 ### Stage 4 writes the report section
 
