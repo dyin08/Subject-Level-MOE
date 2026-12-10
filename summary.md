@@ -452,6 +452,25 @@ Not first: family-tree subject copies, weight-merging copies, drop-upcycled riva
 - Languages: walls win only on subject-specific tokens (24% of targets), by +0.005 to +0.017, and lose on generic ones (new targets −0.07).
 - **Ceiling for token-conditional walls:** applying walls only to the token classes where they win would add at most about +0.002 on languages and nothing on Stack Exchange (measured on models trained with walls everywhere, so this is indicative, not a bound). On these datasets a natural-text win cannot come from picking which tokens get walls; it would have to come from keeping the walls from splitting shared knowledge, which is what last-layer walls test.
 
+**The equal-disk tie is a pattern, not a wash (12-10 17:35, `subj/distinct_an.py`, `runs/distinct_an.log`; existing scores, not registered).** Distinctiveness of a subject = KL divergence of its word frequencies from the average over the 8 subjects (nats). Gap = MoE 88 loss − MoE-8 copy loss on that subject, both told the subject; seed 0, then seed 1.
+
+| Subject | Distinctiveness | Copy vs MoE 88, windows | Copy vs MoE 88, documents |
+|---|---|---|---|
+| Cooking | 0.277 | +0.014, +0.015 | +0.021, +0.029 |
+| Math | 0.256 | +0.027, +0.032 | −0.014, +0.003 |
+| History | 0.235 | −0.005, +0.021 | −0.013, −0.003 |
+| Law | 0.231 | −0.009, +0.000 | +0.015, +0.017 |
+| Computer science | 0.164 | −0.026, +0.002 | −0.030, −0.019 |
+| Physics | 0.151 | −0.032, −0.034 | −0.055, −0.034 |
+| Chemistry | 0.147 | −0.029, −0.029 | −0.080, −0.066 |
+| Biology | 0.136 | −0.023, −0.001 | −0.052, −0.045 |
+
+- Distinctiveness predicts the gap: r = 0.87 on windows and 0.90 on documents (8 subjects, 2-seed means). The copies win above about 0.21–0.24 and lose below.
+- The pattern is the same on both seeds: the per-subject gaps correlate at 0.85 (windows) and 0.99 (documents).
+- Cooking wins on both protocols and both seeds. Physics, chemistry and biology lose on both. Those three share vocabulary with one another.
+- Leave-one-out error of the line: 0.014 (windows) and 0.018 (documents), against a spread of 0.021 and 0.034.
+- Wikipedia's languages sit at 0.41–0.65 (mean 0.49). The windows line gives +0.093 there, an equal-disk win. Plan 13 tests it; this number was written at 17:35, before plan 13 produced any result.
+
 **Commit when confident (12-10 07:25, `subj/softdoc_adapt.py`, `runs/softdoc_adapt.log`): helps when compute is tight, not at 35%.** Each document commits at the first token where one model holds weight τ, or at n_max; settings picked on even documents under the fixed blend's compute at n 16 and n 32. Registered 12-10 07:16: ≥ 97% at the n 32 budget in all four tiny cases; ≥ 85% on Wikipedia at the n 16 budget; falsifier under 2 points better than the fixed blend everywhere.
 
 | Data, seed | Budget | Fixed: kept | Confident: kept | Confident: compute | τ, n_max | Wrong picks, fixed / confident |

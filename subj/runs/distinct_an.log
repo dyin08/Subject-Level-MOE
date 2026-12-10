@@ -1,0 +1,14 @@
+subject    distinct | copy vs MoE 8 (s0, s1) | copy vs MoE 88, windows (s0, s1) | copy vs MoE 88, documents (s0, s1)
+cooking    0.277    | +0.170 +0.170          | +0.014 +0.015                   | +0.021 +0.029
+math       0.256    | +0.137 +0.146          | +0.027 +0.032                   | -0.014 +0.003
+history    0.235    | +0.160 +0.165          | -0.005 +0.021                   | -0.013 -0.003
+law        0.231    | +0.136 +0.148          | -0.009 +0.000                   | +0.015 +0.017
+cs         0.164    | +0.107 +0.125          | -0.026 +0.002                   | -0.030 -0.019
+physics    0.151    | +0.114 +0.102          | -0.032 -0.034                   | -0.055 -0.034
+chemistry  0.147    | +0.121 +0.129          | -0.029 -0.029                   | -0.080 -0.066
+biology    0.136    | +0.140 +0.147          | -0.023 -0.001                   | -0.052 -0.045
+seed-to-seed r of the per-subject gap vs MoE 88: windows 0.85, documents 0.99
+Wikipedia distinctiveness: en 0.47, fr 0.47, es 0.44, de 0.58, it 0.45, pt 0.41, nl 0.47, sv 0.65; mean 0.49 (Stack Exchange mean 0.20)
+windows: gap = -0.071 + 0.331 x distinctiveness, r 0.87 (8 subjects), zero at 0.214, leave-one-out rmse 0.014 (sd of gap 0.021); at Wikipedia's mean 0.49: +0.093
+documents: gap = -0.128 + 0.538 x distinctiveness, r 0.90 (8 subjects), zero at 0.238, leave-one-out rmse 0.018 (sd of gap 0.034); at Wikipedia's mean 0.49: +0.138
+copy vs MoE 8 generalist against distinctiveness: r 0.74

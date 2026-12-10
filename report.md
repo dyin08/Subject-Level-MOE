@@ -108,6 +108,25 @@ The gain is half the tiny model's, on a generalist 0.44 nats stronger. That is t
 
 Per stored weight, a subject split is worth no more than a token split. Walls that make experts private from the first step split shared knowledge eight ways and lose in all four designs I tried. A private trunk on MoE 88 gains +0.024, under the bar before any equal-disk rival is trained, so I dropped the equal-disk claim.
 
+### The tie hides a pattern: distinctive subjects win at equal disk (r = 0.87 to 0.90)
+
+I measure a subject's distinctiveness as the KL divergence of its word frequencies from the average over the 8 subjects. The table gives the copy's lead over MoE 88 on that subject, seed 0 then seed 1.
+
+| Subject | Distinctiveness | Copy vs MoE 88, windows | Copy vs MoE 88, documents |
+|---|---|---|---|
+| Cooking | 0.277 | +0.014, +0.015 | +0.021, +0.029 |
+| Math | 0.256 | +0.027, +0.032 | −0.014, +0.003 |
+| History | 0.235 | −0.005, +0.021 | −0.013, −0.003 |
+| Law | 0.231 | −0.009, +0.000 | +0.015, +0.017 |
+| Computer science | 0.164 | −0.026, +0.002 | −0.030, −0.019 |
+| Physics | 0.151 | −0.032, −0.034 | −0.055, −0.034 |
+| Chemistry | 0.147 | −0.029, −0.029 | −0.080, −0.066 |
+| Biology | 0.136 | −0.023, −0.001 | −0.052, −0.045 |
+
+Distinctiveness predicts the gap: r = 0.87 on windows and 0.90 on documents. The copies win above about 0.21–0.24 and lose below. The per-subject gaps repeat across seeds (r = 0.85 and 0.99). Cooking wins on both protocols and both seeds. Physics, chemistry and biology lose on both; they share vocabulary with one another. I computed this from existing runs and did not register it.
+
+The team's five arXiv subjects are overlapping sciences, the side of this line where copies lose.
+
 The reason is structural. A per-token MoE told the subject can already represent anything a subject router can (`theory.md`, Proposition 1). On real text the subjects share most of what is learnable: 0.1–0.3% of gradient conflict is between subjects, and about 11% of tokens are subject-specific. Subject-level experts only win once the subject has been learned and the remaining weights are scarce.
 
 ![Loss against disk at equal time per token](report_fig_disk.png)
