@@ -312,6 +312,12 @@ The prediction held on 12-10 at 06:30 (`runs/plan12_an.log`). Seed 1, with seed 
 - New targets gain +0.362 and repeated targets +0.158 (seed 0: +0.357 and +0.128).
 - Wikipedia now clears the bar on two seeds. Every Claim A row has two seeds.
 
+**Wikipedia per document, registered 12-10 06:45 before running.** Wikipedia is the one Claim A row not yet scored on whole documents or without the label. Same protocol as the Stack Exchange blend: the first 128 validation articles per language, cut into consecutive 128-token chunks; copy k is fed label k, the generalist the language a word-frequency classifier guesses; settings picked on even articles, reported on odd. Plans 9 and 12, no training.
+
+- Told, I predict copies beat the generalist by +0.24 to +0.30 per document on both seeds, 8 of 8. Stack Exchange documents kept 87–94% of the window gain. Below +0.15, or fewer than 7 of 8, falsifies it.
+- Without the label, a language shows in its first words, so the blend keeps more than on Stack Exchange: 95–102% at n 32 and at least 90% at n 16, with under 1% wrong picks. Below 80% at n 32 falsifies it.
+- About 30 minutes (`mk_docs.py`, `wdoc_score.sh`, `softdoc_an.py p9w | p12w`).
+
 ### Stage 4 writes the report section
 
 Claims A and C, each with its table, and the equal-disk tie as the negative result. One figure: loss against disk at fixed time per token, with the per-token MoE curve and the subject-level points.
