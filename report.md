@@ -33,7 +33,7 @@ I count a result as clearly better at +0.03 nats on at least 7 of 8 subjects, on
 | MoE 8 | Wikipedia | 3.341 | 3.059 | +0.282 | 8 of 8 | 1 | +0.10 to +0.30 |
 | MoE 8, full width | Stack Exchange | 3.120 | 3.050 | +0.070 | 8 of 8 | 2 | +0.04 to +0.10 |
 
-Each prediction held inside its band. Scored on whole documents instead of windows (1,024 documents, below), the gains are +0.119 and +0.129 on the tiny MoE 8 and +0.065 and +0.067 at full width, 8 of 8 each.
+Each prediction held inside its band. Scored on whole documents instead of windows (1,024 documents, below), the gains are +0.119 and +0.129 on the tiny MoE 8, +0.075 and +0.083 on MoE 88, and +0.065 and +0.067 at full width, 8 of 8 each.
 
 The strongest rival at equal loaded memory is MoE 88 cut down per subject. I keep each subject's 8 most-used experts per layer and retrain the cut with the same recipe and steps. The MoE-8 copies beat it by +0.027, on all 16 subject–seed pairs.
 

@@ -287,7 +287,7 @@ Full width (256 wide, context 256, 2 layers), MoE 8, real text. The base trains 
 - At n 32 (39% more compute) the label-free blend beats the generalist told the subject, 8 of 8, both widths, both seeds.
 - Vs MoE 88 with a guessed label at n 64: −0.007 and +0.008 (5 of 8). Registered +0.02 to +0.05: failed. The window-level win (+0.038, +0.050) came from the protocol. Restarting the guess every window cost MoE 88 0.050 and 0.047; on whole documents the guess costs it 0.017 and 0.018 (right on 84% of tokens, against 79% on windows).
 - On documents MoE 88 told beats the told MoE-8 copies by 0.023 and 0.011 (windows: −0.008 and +0.007).
-- On all 1,024 documents, told: MoE-8 copies beat MoE 8 by +0.119 and +0.129 (tiny) and +0.065 and +0.067 (full width), 8 of 8 each; MoE 88 beats the MoE-8 copies by 0.026 and 0.014. Claim A holds per document.
+- On all 1,024 documents, told: MoE-8 copies beat MoE 8 by +0.119 and +0.129 (tiny) and +0.065 and +0.067 (full width), MoE-88 copies beat MoE 88 by +0.075 and +0.083 (windows +0.085 and +0.096), 8 of 8 each; MoE 88 beats the MoE-8 copies by 0.026 and 0.014. Claim A holds per document.
 
 **Plan 12, registered 12-10 02:15 before running: Wikipedia on seed 1.** Wikipedia (+0.282) is the one Claim A row on a single seed. Plan 12 repeats plan 9 on seed 1: a new 30,000-step MoE 8 base, the generalist +60,000 mixed steps, and 8 language copies at 7,500 own-language steps each, lr 1e-3 throughout. Same validation windows.
 

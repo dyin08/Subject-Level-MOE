@@ -80,3 +80,35 @@ saved tokloss/doc_m8gen_told_s1.npz
 EVALLAB tokloss/docuni_T128.npy agrees with the true label on 0.8395
 saved tokloss/doc_m88gen_guess_s1.npz
 saved tokloss/doc_m88gen_told_s1.npz
+EVALLAB tokloss/docconst0_T128.npy agrees with the true label on 0.1512
+saved tokloss/doc_m88sub0_1e-3.npz
+EVALLAB tokloss/docconst1_T128.npy agrees with the true label on 0.1176
+saved tokloss/doc_m88sub1_1e-3.npz
+EVALLAB tokloss/docconst2_T128.npy agrees with the true label on 0.1029
+saved tokloss/doc_m88sub2_1e-3.npz
+EVALLAB tokloss/docconst3_T128.npy agrees with the true label on 0.1169
+saved tokloss/doc_m88sub3_1e-3.npz
+EVALLAB tokloss/docconst4_T128.npy agrees with the true label on 0.1205
+saved tokloss/doc_m88sub4_1e-3.npz
+EVALLAB tokloss/docconst5_T128.npy agrees with the true label on 0.121
+saved tokloss/doc_m88sub5_1e-3.npz
+EVALLAB tokloss/docconst6_T128.npy agrees with the true label on 0.1916
+saved tokloss/doc_m88sub6_1e-3.npz
+EVALLAB tokloss/docconst7_T128.npy agrees with the true label on 0.0784
+saved tokloss/doc_m88sub7_1e-3.npz
+EVALLAB tokloss/docconst0_T128.npy agrees with the true label on 0.1512
+saved tokloss/doc_m88sub0_s1.npz
+EVALLAB tokloss/docconst1_T128.npy agrees with the true label on 0.1176
+saved tokloss/doc_m88sub1_s1.npz
+EVALLAB tokloss/docconst2_T128.npy agrees with the true label on 0.1029
+saved tokloss/doc_m88sub2_s1.npz
+EVALLAB tokloss/docconst3_T128.npy agrees with the true label on 0.1169
+saved tokloss/doc_m88sub3_s1.npz
+EVALLAB tokloss/docconst4_T128.npy agrees with the true label on 0.1205
+saved tokloss/doc_m88sub4_s1.npz
+EVALLAB tokloss/docconst5_T128.npy agrees with the true label on 0.121
+saved tokloss/doc_m88sub5_s1.npz
+EVALLAB tokloss/docconst6_T128.npy agrees with the true label on 0.1916
+saved tokloss/doc_m88sub6_s1.npz
+EVALLAB tokloss/docconst7_T128.npy agrees with the true label on 0.0784
+saved tokloss/doc_m88sub7_s1.npz
