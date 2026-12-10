@@ -263,6 +263,12 @@ Full width (256 wide, context 256, 2 layers), MoE 8, real text. The base trains 
 - The 2-seed mean is +0.070; the seeds differ by 0.002.
 - The seed-1 blend keeps 91.4% at the picked n (128), 8 of 8; blending to the end keeps 103%. It beats the generalist told the subject by +0.068 (8 of 8).
 
+**Blend once per document, registered 12-10 01:25 before running.** The blend results so far restart in every validation window, but I count their compute once per document. This test scores whole documents. The first 128 validation documents of each subject are cut into consecutive chunks of the model's context (`mk_docs.py`). The blend runs over the first n tokens of the document, then the most likely model serves the rest. Compute is counted exactly: 8 extra models on min(n, length) tokens of each document. Settings are picked on even documents and reported on odd ones. Forward passes only, both widths, both seeds (`doc_score.sh`, `softdoc_an.py`).
+
+- A wrong pick now costs a whole document, but only the first n tokens of each document pay for identification, and a document's opening names its subject.
+- I predict the blend keeps 80–100% of the told gain at the tiny model's n 64 and at full width's n 128, on both seeds. Below 60% falsifies the label-free claim.
+- I predict the tiny blend at n 64 beats MoE 88 with a guessed label by +0.02 to +0.05. Below +0.03 on either seed, the label-free win over MoE 88 does not clear the bar.
+
 ### Stage 4 writes the report section
 
 Claims A and C, each with its table, and the equal-disk tie as the negative result. One figure: loss against disk at fixed time per token, with the per-token MoE curve and the subject-level points.

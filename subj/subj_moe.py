@@ -1159,6 +1159,12 @@ if DOC_ROUTED:  # route by document cluster; subject metrics still use the true 
     nat_yr = torch.from_numpy(np.concatenate([_wd(s, args.eval_seqs) for s in range(S)])).to(dev)
 else:
     nat_yr = nat_y
+# EVALX=file.npz (x [N, T+1], subj [N]): score these windows instead of the usual ones (for example whole validation documents cut into
+# consecutive chunks, mk_docs.py); with --tokloss_out the losses on them are saved.
+if os.environ.get("EVALX"):
+    _z = np.load(os.environ["EVALX"]); nat_x = torch.from_numpy(_z["x"].astype(np.int64)).to(dev)
+    labels_nat = np.repeat(_z["subj"][:, None], T, 1); nat_y = torch.from_numpy(np.repeat(_z["subj"][:, None], T + 1, 1).astype(np.int64)).to(dev)
+    nat_yr = nat_y; assert nat_x.shape[1] == T + 1, nat_x.shape
 # EVALLAB=file.npy: at evaluation feed these labels [N, T+1] to the model instead of the true ones (for example a subject guessed
 # causally from the text so far), to score a label-fed model when nobody tells it the subject.
 if os.environ.get("EVALLAB"):
@@ -1196,13 +1202,13 @@ if args.tokloss_out:
     if os.environ.get("ROUTES_OUT"):  # ROUTES_OUT=file.npz: also save each token's expert per layer [L, N, T] on the same windows
         np.savez_compressed(os.environ["ROUTES_OUT"], nat=np.stack(run(nat_x, nat_yr)[1]))
     pos = []
-    for s_ in range(S):
+    for s_ in ([] if os.environ.get("EVALX") else range(S)):
         st = VAL[s_]; step = (len(st) - T - 1) // args.eval_seqs
         e = np.flatnonzero(st == meta["eos"]); a = np.arange(len(st))
         last = np.r_[-1, e][np.searchsorted(e, a, side="left")]  # last EOS strictly before a
         since = a - last - 1  # tokens of the same document before a
         pos.append(np.stack([since[i * step + 1:i * step + T + 1] for i in range(args.eval_seqs)]))
-    np.savez_compressed(args.tokloss_out, loss=L_nat, x=nat_x.cpu().numpy(), subj=labels_nat, dpos=np.concatenate(pos))
+    np.savez_compressed(args.tokloss_out, loss=L_nat, x=nat_x.cpu().numpy(), subj=labels_nat, dpos=np.concatenate(pos) if pos else np.zeros(0))
     print("saved", args.tokloss_out); raise SystemExit
 if args.swap_out:  # cluster-swap test: correct cluster vs adjustment off vs each wrong cluster
     def _pass():
