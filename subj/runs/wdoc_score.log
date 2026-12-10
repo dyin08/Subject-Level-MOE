@@ -1,0 +1,39 @@
+T 128: 6226 chunks, 1024 documents, 736758 targets; guessed label right on 0.9826
+EVALLAB tokloss/wdocconst0_T128.npy agrees with the true label on 0.1295
+saved tokloss/wdoc_p9w_sub0.npz
+EVALLAB tokloss/wdocconst1_T128.npy agrees with the true label on 0.1235
+saved tokloss/wdoc_p9w_sub1.npz
+EVALLAB tokloss/wdocconst2_T128.npy agrees with the true label on 0.134
+saved tokloss/wdoc_p9w_sub2.npz
+EVALLAB tokloss/wdocconst3_T128.npy agrees with the true label on 0.1503
+saved tokloss/wdoc_p9w_sub3.npz
+EVALLAB tokloss/wdocconst4_T128.npy agrees with the true label on 0.1385
+saved tokloss/wdoc_p9w_sub4.npz
+EVALLAB tokloss/wdocconst5_T128.npy agrees with the true label on 0.1214
+saved tokloss/wdoc_p9w_sub5.npz
+EVALLAB tokloss/wdocconst6_T128.npy agrees with the true label on 0.1307
+saved tokloss/wdoc_p9w_sub6.npz
+EVALLAB tokloss/wdocconst7_T128.npy agrees with the true label on 0.0721
+saved tokloss/wdoc_p9w_sub7.npz
+EVALLAB tokloss/wdocuni_T128.npy agrees with the true label on 0.9824
+saved tokloss/wdoc_p9w_gen_guess.npz
+saved tokloss/wdoc_p9w_gen_told.npz
+EVALLAB tokloss/wdocconst0_T128.npy agrees with the true label on 0.1295
+saved tokloss/wdoc_p12w_sub0.npz
+EVALLAB tokloss/wdocconst1_T128.npy agrees with the true label on 0.1235
+saved tokloss/wdoc_p12w_sub1.npz
+EVALLAB tokloss/wdocconst2_T128.npy agrees with the true label on 0.134
+saved tokloss/wdoc_p12w_sub2.npz
+EVALLAB tokloss/wdocconst3_T128.npy agrees with the true label on 0.1503
+saved tokloss/wdoc_p12w_sub3.npz
+EVALLAB tokloss/wdocconst4_T128.npy agrees with the true label on 0.1385
+saved tokloss/wdoc_p12w_sub4.npz
+EVALLAB tokloss/wdocconst5_T128.npy agrees with the true label on 0.1214
+saved tokloss/wdoc_p12w_sub5.npz
+EVALLAB tokloss/wdocconst6_T128.npy agrees with the true label on 0.1307
+saved tokloss/wdoc_p12w_sub6.npz
+EVALLAB tokloss/wdocconst7_T128.npy agrees with the true label on 0.0721
+saved tokloss/wdoc_p12w_sub7.npz
+EVALLAB tokloss/wdocuni_T128.npy agrees with the true label on 0.9824
+saved tokloss/wdoc_p12w_gen_guess.npz
+saved tokloss/wdoc_p12w_gen_told.npz

@@ -46,7 +46,7 @@ The last two findings point at one untested design. On a large per-token MoE, a 
 
 ## Three claims to land
 
-**Claim A, memory-bound serving.** At equal time per token and equal loaded weights, a subject-level MoE beats every per-token MoE. The price is disk. It clears the bar on two seeds against the MoE 8 generalist (+0.139). Against MoE 88 carved per subject and retrained it wins all 16 subject–seed pairs, by 0.027. Copies of MoE 88 beat the MoE 88 generalist by +0.090 on both seeds (plan 7), so it holds for the strongest per-token MoE I can train. Without the label, blending the copies over each document's first 32 tokens keeps 93–97% of the told gain and beats the generalist told the subject (8 of 8, both seeds), at 39% more compute per document. It ties MoE 88 with a guessed label (−0.007 and +0.008 at n 64); the window-level win over MoE 88 did not survive whole documents. On Wikipedia in eight languages the same recipe gains +0.282 and +0.292 (8 of 8 each, plans 9 and 12). At full width (5.9M weights per copy) the copies gain +0.069 and +0.071 (8 of 8 each, plans 10 and 11).
+**Claim A, memory-bound serving.** At equal time per token and equal loaded weights, a subject-level MoE beats every per-token MoE. The price is disk. It clears the bar on two seeds against the MoE 8 generalist (+0.139). Against MoE 88 carved per subject and retrained it wins all 16 subject–seed pairs, by 0.027. Copies of MoE 88 beat the MoE 88 generalist by +0.090 on both seeds (plan 7), so it holds for the strongest per-token MoE I can train. Without the label, blending the copies over each document's first 32 tokens keeps 93–97% of the told gain and beats the generalist told the subject (8 of 8, both seeds), at 39% more compute per document. It ties MoE 88 with a guessed label (−0.007 and +0.008 at n 64); the window-level win over MoE 88 did not survive whole documents. On Wikipedia in eight languages the same recipe gains +0.282 and +0.292 (8 of 8 each, plans 9 and 12); on whole articles +0.288 and +0.310, and the blend over the first 32 tokens keeps 93% and 94%. At full width (5.9M weights per copy) the copies gain +0.069 and +0.071 (8 of 8 each, plans 10 and 11).
 
 **Claim B, equal disk.** A per-token MoE with a subject-level trunk beats the same MoE given the same extra weights as per-token experts, at equal time, memory and steps. **Dropped 12-08:** on MoE 88 the trunk gains only +0.024 over the generalist (8 of 8), under the bar before any equal-disk rival is trained.
 
@@ -312,11 +312,25 @@ The prediction held on 12-10 at 06:30 (`runs/plan12_an.log`). Seed 1, with seed 
 - New targets gain +0.362 and repeated targets +0.158 (seed 0: +0.357 and +0.128).
 - Wikipedia now clears the bar on two seeds. Every Claim A row has two seeds.
 
-**Wikipedia per document, registered 12-10 06:45 before running.** Wikipedia is the one Claim A row not yet scored on whole documents or without the label. Same protocol as the Stack Exchange blend: the first 128 validation articles per language, cut into consecutive 128-token chunks; copy k is fed label k, the generalist the language a word-frequency classifier guesses; settings picked on even articles, reported on odd. Plans 9 and 12, no training.
+**Wikipedia per document, registered 12-10 06:32 before running.** Wikipedia is the one Claim A row not yet scored on whole documents or without the label. Same protocol as the Stack Exchange blend: the first 128 validation articles per language, cut into consecutive 128-token chunks; copy k is fed label k, the generalist the language a word-frequency classifier guesses; settings picked on even articles, reported on odd. Plans 9 and 12, no training.
 
 - Told, I predict copies beat the generalist by +0.24 to +0.30 per document on both seeds, 8 of 8. Stack Exchange documents kept 87–94% of the window gain. Below +0.15, or fewer than 7 of 8, falsifies it.
 - Without the label, a language shows in its first words, so the blend keeps more than on Stack Exchange: 95–102% at n 32 and at least 90% at n 16, with under 1% wrong picks. Below 80% at n 32 falsifies it.
 - About 30 minutes (`mk_docs.py`, `wdoc_score.sh`, `softdoc_an.py p9w | p12w`).
+
+Result, 12-10 06:45 (`runs/wdoc_an.log`). 1,024 articles, 719 tokens on average. Seed 0, then seed 1; odd articles:
+
+| n | Kept | Blend vs generalist told | Extra compute | Wrong picks |
+|---|---|---|---|---|
+| 8 | 5%, 15% | +0.015, +0.048 (6 of 8) | 9% | 2.5%, 2.0% |
+| 16 | 35%, 58% | +0.104 (6 of 8), +0.186 (8 of 8) | 18% | 3.7%, 2.3% |
+| 32 | 93%, 94% | +0.279, +0.300 (8 of 8) | 36% | 0.2%, 0.2% |
+| 64 | 99%, 99% | +0.298, +0.314 (8 of 8) | 71% | 0, 0 |
+
+- Told, on all 1,024 articles: +0.288 and +0.310, 8 of 8 each (windows +0.282, +0.292). Seed 0 is in the band; seed 1 is 0.010 above it. Not falsified. Unlike Stack Exchange, articles gain more than windows.
+- Blend at n 32: 93% and 94%, below the 95–102% band and above the 80% falsifier. Wrong picks 0.2%: held.
+- Blend at n 16: 35% and 58%, against at least 90%: failed. A wrong language costs 3.4 nats per token, 11 to 12 times the gain. Picking wrong on 2–4% of articles undoes a third to two thirds of the gain. Openings tell languages apart less: in an article's first 8 tokens a wrong language costs 2.7 nats, against 4.4 just after.
+- The guessed language costs the generalist only 0.010 per token (right on 98% of tokens), so the blend beats the generalist guessed by 0.010 more than the generalist told.
 
 ### Stage 4 writes the report section
 

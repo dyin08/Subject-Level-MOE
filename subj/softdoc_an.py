@@ -2,16 +2,18 @@
 # subject: copy k is fed label k, the generalist a guessed label. Weights w_k(t) ∝ prior_k exp(-beta * loss of model k on the document so
 # far); the blend serves the first n tokens of each document, then the most likely model serves the rest. Extra compute: 8 more models on
 # min(n, length) tokens of each document. beta and the generalist's prior are picked on even documents; reported on odd ones.
-# Usage: python3 softdoc_an.py p10 | p11 (full width) | 1e-3 | s1 (tiny). Prediction: keeps 80-100% of the told gain at n 64 (tiny) and
+# Usage: python3 softdoc_an.py p10 | p11 (full width) | 1e-3 | s1 (tiny) | p9w | p12w (Wikipedia, tiny; registered 12-10 06:32). Prediction: keeps 80-100% of the told gain at n 64 (tiny) and
 # n 128 (full width), below 60% falsifies; tiny n 64 vs MoE 88 with a guessed label +0.02 to +0.05.
 import sys, numpy as np
-w = sys.argv[1]; full = w in ("p10", "p11"); T = 256 if full else 128
-if full:
+w = sys.argv[1]; full = w in ("p10", "p11"); wiki = w in ("p9w", "p12w"); T = 256 if full else 128
+if wiki:
+    cop = [f"wdoc_{w}_sub{k}" for k in range(8)]; riv = {"generalist": (f"wdoc_{w}_gen_guess", f"wdoc_{w}_gen_told")}; NS = (8, 16, 32, 64, 128)
+elif full:
     cop = [f"doc_{w}_full{k}" for k in range(8)]; riv = {"generalist": (f"doc_{w}_gen_guess", f"doc_{w}_gen_told")}; NS = (16, 32, 64, 128, 256)
 else:
     cop = [f"doc_m8sub{k}_{w}" for k in range(8)]; NS = (16, 32, 64, 128)
     riv = {"MoE 8": (f"doc_m8gen_guess_{w}", f"doc_m8gen_told_{w}"), "MoE 88": (f"doc_m88gen_guess_{w}", f"doc_m88gen_told_{w}")}
-D = np.load(f"tokloss/docs_T{T}.npz"); nv = D["nvalid"]; m = np.arange(T)[None] < nv[:, None]
+D = np.load(f"tokloss/{'w' if wiki else ''}docs_T{T}.npz"); nv = D["nvalid"]; m = np.arange(T)[None] < nv[:, None]
 def ld(n):
     z = np.load(f"tokloss/{n}.npz"); assert np.array_equal(z["x"], D["x"]), n; return z["loss"].astype(np.float64)[m]
 doc_c = D["doc"]; dlen = np.bincount(doc_c, weights=nv).astype(int); ND = len(dlen); dsub = np.zeros(ND, int); dsub[doc_c] = D["subj"]
@@ -31,7 +33,7 @@ told_gen = R[gname][1]; gain = told_gen[od].mean() - own[od].mean()
 def cmp(a, out):
     d = np.bincount(tok_doc, weights=a - out, minlength=ND)[dod]; won = sum((a - out)[od & (dsub[tok_doc] == q)].mean() > 0 for q in range(8))
     return f"{(a - out)[od].mean():+.4f} ± {d.std(ddof=1) / np.sqrt(len(d)) / dlen[dod].mean():.4f} ({won}/8)"
-print(f"{'full width ' + w if full else 'tiny ' + w}: {ND} documents ({dod.sum()} reported), mean length {dlen.mean():.0f} | odd documents: "
+print(f"{'Wikipedia ' + w if wiki else 'full width ' + w if full else 'tiny ' + w}: {ND} documents ({dod.sum()} reported), mean length {dlen.mean():.0f} | odd documents: "
       f"{gname} told {told_gen[od].mean():.4f}, guessed {R[gname][0][od].mean():.4f} | copies told {own[od].mean():.4f} | told gain {gain:.4f}"
       + "".join(f" | {k} told {b[od].mean():.4f}, guessed {a[od].mean():.4f}" for k, (a, b) in R.items() if k != gname))
 print("  n | kept | " + " | ".join(f"vs {k} told | vs {k} guessed" for k in R) + " | extra compute | wrong picks | beta, generalist prior")

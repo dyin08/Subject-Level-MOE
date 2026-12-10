@@ -1,0 +1,14 @@
+Wikipedia p9w: 1024 documents (512 reported), mean length 719 | odd documents: generalist told 3.4379, guessed 3.4488 | copies told 3.1387 | told gain 0.2993
+  n | kept | vs generalist told | vs generalist guessed | extra compute | wrong picks | beta, generalist prior
+    8 |   4.9% | +0.0148 ± 0.0218 (6/8) | +0.0256 ± 0.0216 (6/8) | 9% | 2.5% | 0.5, 0.90
+   16 |  34.7% | +0.1037 ± 0.0384 (6/8) | +0.1146 ± 0.0384 (6/8) | 18% | 3.7% | 1.0, 0.90
+   32 |  93.1% | +0.2787 ± 0.0180 (8/8) | +0.2895 ± 0.0181 (8/8) | 36% | 0.2% | 0.5, 0.11
+   64 |  99.4% | +0.2975 ± 0.0125 (8/8) | +0.3084 ± 0.0127 (8/8) | 71% | 0.0% | 0.5, 0.11
+  128 |  99.4% | +0.2975 ± 0.0125 (8/8) | +0.3083 ± 0.0127 (8/8) | 142% | 0.0% | 0.5, 0.11
+Wikipedia p12w: 1024 documents (512 reported), mean length 719 | odd documents: generalist told 3.4421, guessed 3.4517 | copies told 3.1236 | told gain 0.3185
+  n | kept | vs generalist told | vs generalist guessed | extra compute | wrong picks | beta, generalist prior
+    8 |  14.9% | +0.0475 ± 0.0208 (6/8) | +0.0572 ± 0.0206 (6/8) | 9% | 2.0% | 0.5, 0.90
+   16 |  58.2% | +0.1855 ± 0.0290 (8/8) | +0.1951 ± 0.0289 (8/8) | 18% | 2.3% | 0.5, 0.50
+   32 |  94.1% | +0.2996 ± 0.0134 (8/8) | +0.3093 ± 0.0134 (8/8) | 36% | 0.2% | 0.5, 0.50
+   64 |  98.7% | +0.3143 ± 0.0128 (8/8) | +0.3239 ± 0.0129 (8/8) | 71% | 0.0% | 0.5, 0.11
+  128 |  99.4% | +0.3166 ± 0.0126 (8/8) | +0.3263 ± 0.0128 (8/8) | 142% | 0.0% | 0.5, 0.11

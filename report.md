@@ -33,7 +33,7 @@ I count a result as clearly better at +0.03 nats on at least 7 of 8 subjects, on
 | MoE 8 | Wikipedia | 3.340 | 3.053 | +0.287 | 8 of 8 | 2 | +0.10 to +0.30, then +0.25 to +0.31 |
 | MoE 8, full width | Stack Exchange | 3.120 | 3.050 | +0.070 | 8 of 8 | 2 | +0.04 to +0.10 |
 
-Each prediction held inside its band. Scored on whole documents instead of windows (1,024 documents, below), the gains are +0.119 and +0.129 on the tiny MoE 8, +0.075 and +0.083 on MoE 88, and +0.065 and +0.067 at full width, 8 of 8 each.
+Each prediction held inside its band. Scored on whole documents instead of windows (1,024 documents, below), the gains are +0.119 and +0.129 on the tiny MoE 8, +0.075 and +0.083 on MoE 88, +0.065 and +0.067 at full width, and +0.288 and +0.310 on Wikipedia articles, 8 of 8 each.
 
 The strongest rival at equal loaded memory is MoE 88 cut down per subject. I keep each subject's 8 most-used experts per layer and retrain the cut with the same recipe and steps. The MoE-8 copies beat it by +0.027, on all 16 subject–seed pairs.
 
@@ -63,7 +63,7 @@ Four of five predictions held. Per private weight, the word table is worth twice
 
 Nobody is told the subject. Each copy is fed its own label; the generalist is fed a label guessed from the document so far. All 8 copies and the generalist run on the first n tokens of a document. Each gets weight in proportion to how well it predicted the tokens so far, and the blend serves them. At token n the most likely model takes over alone for the rest of the document.
 
-I score whole documents: the first 128 validation documents of each subject, 657 tokens on average. Extra compute counts the 8 extra models on each document's first n tokens. Settings are picked on even documents and reported on odd ones.
+I score whole documents: the first 128 validation documents of each subject or language, 657 tokens on average on Stack Exchange and 719 on Wikipedia. Extra compute counts the 8 extra models on each document's first n tokens. Settings are picked on even documents and reported on odd ones.
 
 | Model | Tokens blended (n) | Kept | Blend vs generalist told the subject | Extra compute per document |
 |---|---|---|---|---|
@@ -71,8 +71,10 @@ I score whole documents: the first 128 validation documents of each subject, 657
 | Tiny | 64 | 99%, 101% | +0.123, +0.138 (8 of 8) | 78% |
 | Full width | 32 | 83%, 81% | +0.057, +0.057 (8 of 8) | 39% |
 | Full width | 128 | 99%, 94% | +0.069, +0.066 (8 of 8) | 156% |
+| Wikipedia | 16 | 35%, 58% | +0.104, +0.186 (6 and 8 of 8) | 18% |
+| Wikipedia | 32 | 93%, 94% | +0.279, +0.300 (8 of 8) | 36% |
 
-Each cell gives seed 0, then seed 1; "kept" is the share of the told gain. My registered prediction was 80–100% at n 64 (tiny) and n 128 (full width), with 60% as the falsifier. Three of four landed in the band; tiny seed 1 kept 101%.
+Each cell gives seed 0, then seed 1; "kept" is the share of the told gain. My registered prediction was 80–100% at n 64 (tiny) and n 128 (full width), with 60% as the falsifier. Three of four landed in the band; tiny seed 1 kept 101%. On Wikipedia I predicted 95–102% at n 32 and at least 90% at n 16. It kept 93–94% at n 32 and failed at n 16. A wrong language costs 3.4 nats per token, 11 to 12 times the gain, so wrong picks on 2–4% of articles undo most of it. Openings tell languages apart less: in an article's first 8 tokens a wrong language costs 2.7 nats, against 4.4 just after.
 
 At 39% more compute, label-free copies beat the generalist that is told the subject, on 8 of 8 subjects at both widths and on both seeds. During those first tokens all 9 models are loaded. A hard chooser that serves the generalist until it commits keeps only 27% on windows: a wrong copy costs 0.5–1.6 nats, and the blend never pays that in full.
 
