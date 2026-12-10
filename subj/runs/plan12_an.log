@@ -1,0 +1,4 @@
+seed 1: generalist 3.3392 | language copies 3.0470 (8/8)
+  seed 1 copies vs generalist: +0.2922 ± 0.0073 (8/8) | new +0.3620 | repeated +0.1577   [prediction: +0.25 to +0.31, 8 of 8; falsifier below +0.10 or fewer than 7 of 8]
+  seed 0 copies vs generalist: +0.2817 ± 0.0075 (8/8) | new +0.3573 | repeated +0.1284
+  2-seed mean +0.2870

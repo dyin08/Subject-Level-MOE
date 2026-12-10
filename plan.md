@@ -13,13 +13,13 @@ I count a result as clearly better when four things hold:
 
 Seed noise on the tiny model is about 0.01, so 0.03 is three times noise.
 
-## Claim A clears the bar on two seeds and two bases: +0.090 over MoE 88, +0.139 over MoE 8, +0.282 on Wikipedia, +0.070 at full width
+## Claim A clears the bar on two seeds and two bases: +0.090 over MoE 88, +0.139 over MoE 8, +0.287 on Wikipedia, +0.070 at full width
 
 | Comparison | Held equal | Gain | Subjects | Seeds |
 |---|---|---|---|---|
 | MoE-88 subject copies vs MoE 88 generalist | time, memory, steps | +0.090 | 8 of 8 | 2 |
 | MoE-8 subject experts vs MoE 8 generalist | time, memory, steps | +0.139 | 8 of 8 | 2 |
-| MoE-8 language experts vs MoE 8 generalist, Wikipedia | time, memory, steps | +0.282 | 8 of 8 | 1 |
+| MoE-8 language experts vs MoE 8 generalist, Wikipedia | time, memory, steps | +0.287 | 8 of 8 | 2 |
 | MoE-8 subject copies vs MoE 8 generalist, full width | time, memory, steps | +0.070 | 8 of 8 | 2 |
 | Dense subject experts vs dense generalist | time, memory, steps | +0.209 | 8 of 8 | 1 |
 | MoE-8 subject experts vs carved MoE 88 | time, memory, steps | +0.027 | 8 of 8 | 2 |
@@ -46,7 +46,7 @@ The last two findings point at one untested design. On a large per-token MoE, a 
 
 ## Three claims to land
 
-**Claim A, memory-bound serving.** At equal time per token and equal loaded weights, a subject-level MoE beats every per-token MoE. The price is disk. It clears the bar on two seeds against the MoE 8 generalist (+0.139). Against MoE 88 carved per subject and retrained it wins all 16 subject–seed pairs, by 0.027. Copies of MoE 88 beat the MoE 88 generalist by +0.090 on both seeds (plan 7), so it holds for the strongest per-token MoE I can train. Without the label, blending the copies over each document's first 32 tokens keeps 93–97% of the told gain and beats the generalist told the subject (8 of 8, both seeds), at 39% more compute per document. It ties MoE 88 with a guessed label (−0.007 and +0.008 at n 64); the window-level win over MoE 88 did not survive whole documents. On Wikipedia in eight languages the same recipe gains +0.282 (8 of 8, plan 9). At full width (5.9M weights per copy) the copies gain +0.069 and +0.071 (8 of 8 each, plans 10 and 11).
+**Claim A, memory-bound serving.** At equal time per token and equal loaded weights, a subject-level MoE beats every per-token MoE. The price is disk. It clears the bar on two seeds against the MoE 8 generalist (+0.139). Against MoE 88 carved per subject and retrained it wins all 16 subject–seed pairs, by 0.027. Copies of MoE 88 beat the MoE 88 generalist by +0.090 on both seeds (plan 7), so it holds for the strongest per-token MoE I can train. Without the label, blending the copies over each document's first 32 tokens keeps 93–97% of the told gain and beats the generalist told the subject (8 of 8, both seeds), at 39% more compute per document. It ties MoE 88 with a guessed label (−0.007 and +0.008 at n 64); the window-level win over MoE 88 did not survive whole documents. On Wikipedia in eight languages the same recipe gains +0.282 and +0.292 (8 of 8 each, plans 9 and 12). At full width (5.9M weights per copy) the copies gain +0.069 and +0.071 (8 of 8 each, plans 10 and 11).
 
 **Claim B, equal disk.** A per-token MoE with a subject-level trunk beats the same MoE given the same extra weights as per-token experts, at equal time, memory and steps. **Dropped 12-08:** on MoE 88 the trunk gains only +0.024 over the generalist (8 of 8), under the bar before any equal-disk rival is trained.
 
@@ -61,7 +61,7 @@ The last two findings point at one untested design. On a large per-token MoE, a 
 | 2 | Wikipedia, label-free chooser seed 1 (plan 9) | 11 | done 12-09 07:30 |
 | 3 | Full width (plan 10) | 9 | done 12-09 17:56 |
 | 3b | Full width, seed 1 (plan 11) | 7 | done 12-10 01:14 |
-| 3c | Wikipedia, seed 1 (plan 12) | 6 | 12-10 08:30 |
+| 3c | Wikipedia, seed 1 (plan 12) | 4 | done 12-10 06:30 |
 | 4 | Report section | 0 | 12-10 18:00 |
 
 Two runs at a time saturate the M3 GPU. Together they do about 10 MoE-8 steps per second, measured on 12-07. Finish times were revised 12-08 09:30 and assume an open lid. Plan 6 finished at 09:21 instead of 04:30 because the machine slept for parts of the night. Each night asleep adds about 8 hours. The failed gate (12-08 19:44) replaced plan 9's 20 hours of equal-disk rivals with 11 hours on Wikipedia.
@@ -293,6 +293,24 @@ Full width (256 wide, context 256, 2 layers), MoE 8, real text. The base trains 
 
 - I predict copies at +0.25 to +0.31 over the seed-1 generalist, on 8 of 8 languages. Below +0.10, or fewer than 7 of 8, Wikipedia does not clear the bar.
 - About 6 hours with the lid open (`runq.py`, `plan12_an.py`).
+
+The prediction held on 12-10 at 06:30 (`runs/plan12_an.log`). Seed 1, with seed 0 for comparison:
+
+| Language | Generalist | Copy | Gain, seed 1 | Gain, seed 0 | Mean |
+|---|---|---|---|---|---|
+| English | 3.735 | 3.428 | +0.307 | +0.293 | +0.300 |
+| French | 3.340 | 3.040 | +0.299 | +0.293 | +0.296 |
+| Spanish | 3.338 | 3.086 | +0.252 | +0.236 | +0.244 |
+| German | 3.616 | 3.260 | +0.356 | +0.329 | +0.342 |
+| Italian | 3.594 | 3.302 | +0.292 | +0.276 | +0.284 |
+| Portuguese | 3.546 | 3.291 | +0.256 | +0.254 | +0.255 |
+| Dutch | 3.615 | 3.297 | +0.318 | +0.322 | +0.320 |
+| Swedish | 1.929 | 1.672 | +0.257 | +0.251 | +0.254 |
+| Mean | 3.339 | 3.047 | +0.292 ± 0.007 | +0.282 ± 0.008 | +0.287 |
+
+- Every language gains at least +0.25 on seed 1; no language moves more than 0.027 between seeds.
+- New targets gain +0.362 and repeated targets +0.158 (seed 0: +0.357 and +0.128).
+- Wikipedia now clears the bar on two seeds. Every Claim A row has two seeds.
 
 ### Stage 4 writes the report section
 

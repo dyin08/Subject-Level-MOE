@@ -1,4 +1,4 @@
-# Subject-level experts: +0.07 to +0.28 nats at equal time and loaded memory, a tie at equal disk
+# Subject-level experts: +0.07 to +0.29 nats at equal time and loaded memory, a tie at equal disk
 
 Davin Yin, CS2420 Group 9. Report section, updated 12-10. Evidence: `summary.md`. Theory and registered predictions: `theory.md`. Plan and bar: `plan.md`.
 
@@ -24,13 +24,13 @@ Three costs are held equal: time per token, weights loaded to serve one document
 
 I count a result as clearly better at +0.03 nats on at least 7 of 8 subjects, on two seeds, with the prediction written before the run. Seed noise is about 0.01. Every comparison is paired per validation window; a positive gain means the subject-level design is better.
 
-## Claim A: subject copies win by +0.07 to +0.28 at equal time and loaded memory
+## Claim A: subject copies win by +0.07 to +0.29 at equal time and loaded memory
 
 | Base | Data | Generalist | Subject copies | Gain | Subjects | Seeds | Registered |
 |---|---|---|---|---|---|---|---|
 | MoE 8 | Stack Exchange | 3.558 | 3.420 | +0.139 | 8 of 8 | 2 | +0.10 to +0.17 |
 | MoE 88 | Stack Exchange | 3.415 | 3.324 | +0.090 | 8 of 8 | 2 | +0.03 to +0.12 |
-| MoE 8 | Wikipedia | 3.341 | 3.059 | +0.282 | 8 of 8 | 1 | +0.10 to +0.30 |
+| MoE 8 | Wikipedia | 3.340 | 3.053 | +0.287 | 8 of 8 | 2 | +0.10 to +0.30, then +0.25 to +0.31 |
 | MoE 8, full width | Stack Exchange | 3.120 | 3.050 | +0.070 | 8 of 8 | 2 | +0.04 to +0.10 |
 
 Each prediction held inside its band. Scored on whole documents instead of windows (1,024 documents, below), the gains are +0.119 and +0.129 on the tiny MoE 8, +0.075 and +0.083 on MoE 88, and +0.065 and +0.067 at full width, 8 of 8 each.
@@ -43,7 +43,7 @@ The strongest rival at equal loaded memory is MoE 88 cut down per subject. I kee
 
 **It grows when the generalist is out of room.** The subject gain rose from 0.05 to 0.21 as the generalist trained past its capacity. MoE 8 sees 81 training tokens per weight here.
 
-**Most of the gain is on new words.** On MoE 88, targets not yet seen in the window gain +0.114 and +0.116; repeated targets gain +0.031 and +0.059. On Wikipedia the split is +0.357 against +0.128.
+**Most of the gain is on new words.** On MoE 88, targets not yet seen in the window gain +0.114 and +0.116; repeated targets gain +0.031 and +0.059. On Wikipedia the split is +0.357 and +0.362 against +0.128 and +0.158.
 
 ### The word table carries most of the gain
 
