@@ -452,6 +452,24 @@ Not first: family-tree subject copies, weight-merging copies, drop-upcycled riva
 - Languages: walls win only on subject-specific tokens (24% of targets), by +0.005 to +0.017, and lose on generic ones (new targets −0.07).
 - **Ceiling for token-conditional walls:** applying walls only to the token classes where they win would add at most about +0.002 on languages and nothing on Stack Exchange (measured on models trained with walls everywhere, so this is indicative, not a bound). On these datasets a natural-text win cannot come from picking which tokens get walls; it would have to come from keeping the walls from splitting shared knowledge, which is what last-layer walls test.
 
+**Commit when confident (12-10 07:25, `subj/softdoc_adapt.py`, `runs/softdoc_adapt.log`): helps when compute is tight, not at 35%.** Each document commits at the first token where one model holds weight τ, or at n_max; settings picked on even documents under the fixed blend's compute at n 16 and n 32. Registered 12-10 07:16: ≥ 97% at the n 32 budget in all four tiny cases; ≥ 85% on Wikipedia at the n 16 budget; falsifier under 2 points better than the fixed blend everywhere.
+
+| Data, seed | Budget | Fixed: kept | Confident: kept | Confident: compute | τ, n_max | Wrong picks, fixed / confident |
+|---|---|---|---|---|---|---|
+| Stack Exchange, 0 | n 16 | 71.7% | 78.9% | 18% | 0.995, 64 | 6.4% / 8.0% |
+| Stack Exchange, 1 | n 16 | 78.3% | 91.3% | 18% | 0.95, 32 | 5.9% / 7.0% |
+| Wikipedia, 0 | n 16 | 34.7% | 81.0% | 18% | 0.999, 32 | 3.7% / 2.3% |
+| Wikipedia, 1 | n 16 | 58.2% | 70.4% | 17% | 0.999, 32 | 2.3% / 3.3% |
+| Stack Exchange, 0 | n 32 | 96.6% | 94.4% | 34% | 0.9999, 64 | 5.5% / 5.1% |
+| Stack Exchange, 1 | n 32 | 93.2% | 101.5% | 35% | 0.9999, 128 | 6.2% / 4.7% |
+| Wikipedia, 0 | n 32 | 93.1% | 94.6% | 33% | 0.999, 64 | 0.2% / 1.0% |
+| Wikipedia, 1 | n 32 | 94.1% | 94.9% | 26% | 0.995, 128 | 0.2% / 1.0% |
+
+- At the n 32 budget: 94–102%, against ≥ 97% predicted in all four cases. Failed; three of four fall below 97%. Against the fixed blend: −2.2 to +8.3 points.
+- At the n 16 budget on Wikipedia: 81% and 70%, against ≥ 85%. Failed. Against the fixed blend: +46 and +12 points.
+- Not falsified: the confident commit beats the fixed blend by 7 to 46 points at the n 16 budget in all four cases.
+- Confidence is miscalibrated. A model holding 99.9% of the weight is still wrong on 1–3% of articles. Losses on nearby tokens move together, so the blend counts the same evidence several times.
+
 **Wikipedia per document (12-10 06:45, `subj/wdoc_score.sh`, `subj/softdoc_an.py p9w | p12w`, `runs/wdoc_an.log`): told gains hold on whole articles; the blend needs 32 tokens, not 16.** The first 128 validation articles per language scored whole (`DATADIR=data_wiki mk_docs.py 128`), plans 9 and 12. Registered 12-10 06:32: told +0.24 to +0.30 (8/8, both seeds), blend 95–102% at n 32 and ≥ 90% at n 16, wrong picks < 1%; falsifiers told below +0.15, blend below 80% at n 32.
 
 | n | Kept | Blend vs generalist told | Extra compute | Wrong picks |

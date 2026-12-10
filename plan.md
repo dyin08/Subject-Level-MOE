@@ -340,11 +340,29 @@ Result, 12-10 06:45 (`runs/wdoc_an.log`). 1,024 articles, 719 tokens on average.
 - An equal-disk win needs at least +0.03 on 7 of 8 languages on both seeds. Below that on either seed, the tie holds on languages too.
 - About 8.5 hours for both seeds side by side, 0.34 s per step (`runq.py`, `plan13_an.py`).
 
-**Commit when confident, registered 12-10 07:20 before running.** The fixed blend commits every document at token n. On Wikipedia at n 16 that failed: 2–4% of articles commit wrong, and a wrong language costs 11 to 12 times the gain. Instead each document commits at the first token where one model holds weight τ or more, or at token n_max. Easy documents stop early and ambiguous ones keep blending. Same scores, no new runs (`softdoc_adapt.py`). β, the generalist prior, τ and n_max are picked on even documents under a compute budget, and reported on odd ones. The budgets are the fixed blend's own compute at n 16 and n 32.
+**Commit when confident, registered 12-10 07:16 before running.** The fixed blend commits every document at token n. On Wikipedia at n 16 that failed: 2–4% of articles commit wrong, and a wrong language costs 11 to 12 times the gain. Instead each document commits at the first token where one model holds weight τ or more, or at token n_max. Easy documents stop early and ambiguous ones keep blending. Same scores, no new runs (`softdoc_adapt.py`). β, the generalist prior, τ and n_max are picked on even documents under a compute budget, and reported on odd ones. The budgets are the fixed blend's own compute at n 16 and n 32.
 
 - At the n 32 budget I predict the confident commit keeps at least 97% on all four tiny cases: Stack Exchange and Wikipedia, both seeds.
 - At the n 16 budget I predict at least 85% on Wikipedia, against 35% and 58% for the fixed blend.
 - If it keeps under 2 points more than the fixed blend at equal compute in every case, confidence adds nothing.
+
+Result, 12-10 07:25 (`runs/softdoc_adapt.log`), odd documents:
+
+| Data, seed | Budget | Fixed: kept | Confident: kept | Confident: compute | τ, n_max | Wrong picks, fixed / confident |
+|---|---|---|---|---|---|---|
+| Stack Exchange, 0 | n 16 | 71.7% | 78.9% | 18% | 0.995, 64 | 6.4% / 8.0% |
+| Stack Exchange, 1 | n 16 | 78.3% | 91.3% | 18% | 0.95, 32 | 5.9% / 7.0% |
+| Wikipedia, 0 | n 16 | 34.7% | 81.0% | 18% | 0.999, 32 | 3.7% / 2.3% |
+| Wikipedia, 1 | n 16 | 58.2% | 70.4% | 17% | 0.999, 32 | 2.3% / 3.3% |
+| Stack Exchange, 0 | n 32 | 96.6% | 94.4% | 34% | 0.9999, 64 | 5.5% / 5.1% |
+| Stack Exchange, 1 | n 32 | 93.2% | 101.5% | 35% | 0.9999, 128 | 6.2% / 4.7% |
+| Wikipedia, 0 | n 32 | 93.1% | 94.6% | 33% | 0.999, 64 | 0.2% / 1.0% |
+| Wikipedia, 1 | n 32 | 94.1% | 94.9% | 26% | 0.995, 128 | 0.2% / 1.0% |
+
+- At the n 32 budget: 94–102%, against ≥ 97% predicted in all four cases. Failed; three of four fall below 97%. Against the fixed blend: −2.2 to +8.3 points.
+- At the n 16 budget on Wikipedia: 81% and 70%, against ≥ 85%. Failed. Against the fixed blend: +46 and +12 points.
+- Not falsified: the confident commit beats the fixed blend by 7 to 46 points at the n 16 budget in all four cases.
+- Confidence is miscalibrated. A model holding 99.9% of the weight is still wrong on 1–3% of articles. Losses on nearby tokens move together, so the blend counts the same evidence several times.
 
 ### Stage 4 writes the report section
 

@@ -1,0 +1,28 @@
+Stack Exchange 1e-3: 1024 documents, mean length 657; odd: told gain 0.1240
+  budget of fixed n 16 (20% on even documents)
+    fixed n  16          : kept  71.7% | vs generalist told +0.0890 (8/8) | extra compute  19% | wrong picks 6.4%
+    confident tau 0.995, n_max 64: kept  78.9% | vs generalist told +0.0978 (8/8) | extra compute  18% | wrong picks 8.0% | beta, prior 1.0, 0.11
+  budget of fixed n 32 (40% on even documents)
+    fixed n  32          : kept  96.6% | vs generalist told +0.1198 (8/8) | extra compute  38% | wrong picks 5.5%
+    confident tau 0.9999, n_max 64: kept  94.4% | vs generalist told +0.1171 (8/8) | extra compute  34% | wrong picks 5.1% | beta, prior 1.0, 0.11
+Stack Exchange s1: 1024 documents, mean length 657; odd: told gain 0.1367
+  budget of fixed n 16 (20% on even documents)
+    fixed n  16          : kept  78.3% | vs generalist told +0.1070 (8/8) | extra compute  19% | wrong picks 5.9%
+    confident tau 0.95, n_max 32: kept  91.3% | vs generalist told +0.1248 (8/8) | extra compute  18% | wrong picks 7.0% | beta, prior 0.5, 0.11
+  budget of fixed n 32 (40% on even documents)
+    fixed n  32          : kept  93.2% | vs generalist told +0.1274 (8/8) | extra compute  38% | wrong picks 6.2%
+    confident tau 0.9999, n_max 128: kept 101.5% | vs generalist told +0.1387 (8/8) | extra compute  35% | wrong picks 4.7% | beta, prior 1.0, 0.11
+Wikipedia p9w: 1024 documents, mean length 719; odd: told gain 0.2993
+  budget of fixed n 16 (18% on even documents)
+    fixed n  16          : kept  34.7% | vs generalist told +0.1037 (6/8) | extra compute  18% | wrong picks 3.7%
+    confident tau 0.999, n_max 32: kept  81.0% | vs generalist told +0.2425 (8/8) | extra compute  18% | wrong picks 2.3% | beta, prior 1.0, 0.50
+  budget of fixed n 32 (35% on even documents)
+    fixed n  32          : kept  93.1% | vs generalist told +0.2787 (8/8) | extra compute  36% | wrong picks 0.2%
+    confident tau 0.999, n_max 64: kept  94.6% | vs generalist told +0.2832 (8/8) | extra compute  33% | wrong picks 1.0% | beta, prior 0.5, 0.11
+Wikipedia p12w: 1024 documents, mean length 719; odd: told gain 0.3185
+  budget of fixed n 16 (18% on even documents)
+    fixed n  16          : kept  58.2% | vs generalist told +0.1855 (8/8) | extra compute  18% | wrong picks 2.3%
+    confident tau 0.999, n_max 32: kept  70.4% | vs generalist told +0.2243 (8/8) | extra compute  17% | wrong picks 3.3% | beta, prior 1.0, 0.50
+  budget of fixed n 32 (35% on even documents)
+    fixed n  32          : kept  94.1% | vs generalist told +0.2996 (8/8) | extra compute  36% | wrong picks 0.2%
+    confident tau 0.995, n_max 128: kept  94.9% | vs generalist told +0.3023 (8/8) | extra compute  26% | wrong picks 1.0% | beta, prior 0.5, 0.11
