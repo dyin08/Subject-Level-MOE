@@ -33,7 +33,7 @@ I count a result as clearly better at +0.03 nats on at least 7 of 8 subjects, on
 | MoE 8 | Wikipedia | 3.341 | 3.059 | +0.282 | 8 of 8 | 1 | +0.10 to +0.30 |
 | MoE 8, full width | Stack Exchange | 3.120 | 3.050 | +0.070 | 8 of 8 | 2 | +0.04 to +0.10 |
 
-Each prediction held inside its band.
+Each prediction held inside its band. Scored on whole documents instead of windows (1,024 documents, below), the gains are +0.119 and +0.129 on the tiny MoE 8 and +0.065 and +0.067 at full width, 8 of 8 each.
 
 The strongest rival at equal loaded memory is MoE 88 cut down per subject. I keep each subject's 8 most-used experts per layer and retrain the cut with the same recipe and steps. The MoE-8 copies beat it by +0.027, on all 16 subject–seed pairs.
 
@@ -92,16 +92,17 @@ The trunk keeps 50% of the full copy's gain, against 63% on the tiny model. Per 
 
 The gain is half the tiny model's, on a generalist 0.44 nats stronger. That is the direction the gain law gives.
 
-## At equal disk subject structure is worth zero: −0.005
+## At equal disk subject structure buys nothing: −0.005 on windows, −0.020 on documents
 
 | Comparison | Disk | Gain | Subjects | Seeds |
 |---|---|---|---|---|
 | MoE-8 copies vs MoE 88 | 18.3M vs 18.0M | −0.005 | 2 and 5 of 8 | 2 |
+| Same, whole documents | 18.3M vs 18.0M | −0.026, −0.014 | 2 and 3 of 8 | 2 |
 | Walls from scratch vs per-token MoE | equal | −0.163 to −0.025 | 0 of 8 | 1 to 3 |
 | MoE 88 with a subject trunk vs MoE 88 | 23.0M vs 18.0M | +0.024 | 8 of 8 | 1 |
 | Team, 104M, best subject design vs per-token rival | equal | +0.0004 to +0.0015 | | 3 |
 
-Per stored weight, a subject split and a token split are worth the same. Walls that make experts private from the first step split shared knowledge eight ways and lose in all four designs I tried. A private trunk on MoE 88 gains +0.024, under the bar before any equal-disk rival is trained, so I dropped the equal-disk claim.
+Per stored weight, a subject split is worth no more than a token split. Walls that make experts private from the first step split shared knowledge eight ways and lose in all four designs I tried. A private trunk on MoE 88 gains +0.024, under the bar before any equal-disk rival is trained, so I dropped the equal-disk claim.
 
 The reason is structural. A per-token MoE told the subject can already represent anything a subject router can (`theory.md`, Proposition 1). On real text the subjects share most of what is learnable: 0.1–0.3% of gradient conflict is between subjects, and about 11% of tokens are subject-specific. Subject-level experts only win once the subject has been learned and the remaining weights are scarce.
 

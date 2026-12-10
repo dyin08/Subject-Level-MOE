@@ -470,6 +470,7 @@ Not first: family-tree subject copies, weight-merging copies, drop-upcycled riva
 - At n 32 (39% more compute) the label-free blend beats the generalist told the subject, 8 of 8, both widths, both seeds.
 - Vs MoE 88 with a guessed label at n 64: −0.007 and +0.008 (5 of 8). Registered +0.02 to +0.05: failed. The window-level win (+0.038, +0.050) came from the protocol. Restarting the guess every window cost MoE 88 0.050 and 0.047; on whole documents the guess costs it 0.017 and 0.018 (right on 84% of tokens, against 79% on windows).
 - On documents MoE 88 told beats the told MoE-8 copies by 0.023 and 0.011 (windows: −0.008 and +0.007).
+- On all 1,024 documents, told: MoE-8 copies beat MoE 8 by +0.119 and +0.129 (tiny) and +0.065 and +0.067 (full width), 8 of 8 each; MoE 88 beats the MoE-8 copies by 0.026 and 0.014 (copies win 2 and 3 of 8). Claim A holds per document; the equal-disk tie leans to MoE 88.
 
 **Plan 11 result (12-10 01:19, `subj/plan11_an.py`, `subj/softlf_p11_an.py`, `runs/plan11_an.log`, `runs/softlf_p11_an.log`): full width clears the bar on two seeds.** Plan 10 repeated on seed 1: a new 45,000-step base, the generalist +16,000 mixed steps at lr 3e-4, full copies at 2,000 own-subject steps. Same validation windows. Registered 12-09 18:20: copies +0.05 to +0.09 on ≥ 7 of 8 (falsifier below +0.03); seed-1 blend keeps 75–100% (falsifier below 60%).
 
