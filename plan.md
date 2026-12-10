@@ -61,6 +61,7 @@ The last two findings point at one untested design. On a large per-token MoE, a 
 | 2 | Wikipedia, label-free chooser seed 1 (plan 9) | 11 | done 12-09 07:30 |
 | 3 | Full width (plan 10) | 9 | done 12-09 17:56 |
 | 3b | Full width, seed 1 (plan 11) | 7 | done 12-10 01:14 |
+| 3c | Wikipedia, seed 1 (plan 12) | 6 | 12-10 08:30 |
 | 4 | Report section | 0 | 12-10 18:00 |
 
 Two runs at a time saturate the M3 GPU. Together they do about 10 MoE-8 steps per second, measured on 12-07. Finish times were revised 12-08 09:30 and assume an open lid. Plan 6 finished at 09:21 instead of 04:30 because the machine slept for parts of the night. Each night asleep adds about 8 hours. The failed gate (12-08 19:44) replaced plan 9's 20 hours of equal-disk rivals with 11 hours on Wikipedia.
@@ -287,6 +288,11 @@ Full width (256 wide, context 256, 2 layers), MoE 8, real text. The base trains 
 - Vs MoE 88 with a guessed label at n 64: −0.007 and +0.008 (5 of 8). Registered +0.02 to +0.05: failed. The window-level win (+0.038, +0.050) came from the protocol. Restarting the guess every window cost MoE 88 0.050 and 0.047; on whole documents the guess costs it 0.017 and 0.018 (right on 84% of tokens, against 79% on windows).
 - On documents MoE 88 told beats the told MoE-8 copies by 0.023 and 0.011 (windows: −0.008 and +0.007).
 - On all 1,024 documents, told: MoE-8 copies beat MoE 8 by +0.119 and +0.129 (tiny) and +0.065 and +0.067 (full width), 8 of 8 each; MoE 88 beats the MoE-8 copies by 0.026 and 0.014. Claim A holds per document.
+
+**Plan 12, registered 12-10 02:15 before running: Wikipedia on seed 1.** Wikipedia (+0.282) is the one Claim A row on a single seed. Plan 12 repeats plan 9 on seed 1: a new 30,000-step MoE 8 base, the generalist +60,000 mixed steps, and 8 language copies at 7,500 own-language steps each, lr 1e-3 throughout. Same validation windows.
+
+- I predict copies at +0.25 to +0.31 over the seed-1 generalist, on 8 of 8 languages. Below +0.10, or fewer than 7 of 8, Wikipedia does not clear the bar.
+- About 6 hours with the lid open (`runq.py`, `plan12_an.py`).
 
 ### Stage 4 writes the report section
 

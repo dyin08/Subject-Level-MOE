@@ -23,3 +23,7 @@ for x in 1e-3 s1; do
   sc doc_m88gen_guess_$x 128 tokloss/docuni_T128.npy ${=C} --experts 88 --load ckpt/CAP_m88gen_$x.pt
   sc doc_m88gen_told_$x 128 "" ${=C} --experts 88 --load ckpt/CAP_m88gen_$x.pt
 done
+# MoE-88 copies (Claim A's MoE 88 row) on whole documents, told their own subject.
+for x in 1e-3 s1; do
+  for k in 0 1 2 3 4 5 6 7; do sc doc_m88sub${k}_$x 128 tokloss/docconst${k}_T128.npy ${=C} --experts 88 --load ckpt/CAP_m88sub${k}_$x.pt; done
+done

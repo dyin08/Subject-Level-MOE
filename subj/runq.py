@@ -184,6 +184,18 @@ for s in range(8):
 script("an:plan11", f"{PY} plan11_an.py > runs/plan11_an.log 2>&1 && touch runs/plan11_done", "runs/plan11_done",
        ["tokloss/p11_gen_3e-4.npz"] + [f"tokloss/p11_full{s}.npz" for s in range(8)], 52)
 
+# ---- plan 12 (stage 3c): plan 9 (Wikipedia) on seed 1, registered 12-10 02:15 in plan.md ----
+WENV, WL = {"DATADIR": "data_wiki"}, ["--subjects", "en,fr,es,de,it,pt,nl,sv"]
+W1, CW1 = WL + T + ["--experts", "8", "--seed", "1", "--out", "runs/plan12.jsonl"], WL + C
+train("P12W_m8_30k", W1 + ["--steps", "30000"], 60, env=WENV)
+pair_tf("P12W_gen", W1 + "--init ckpt/P12W_m8_30k.pt --lr 1e-3 --steps 60000 --spliced_frac 0".split(), "p12w_gen", CW1, 8, 60,
+        env=WENV, deps=["ckpt/P12W_m8_30k.pt"])
+for s in range(8):
+    pair_tf(f"P12W_sub{s}", W1 + f"--init ckpt/P12W_m8_30k.pt --lr 1e-3 --steps 7500 --train_subj {s}".split(), f"p12w_sub{s}", CW1, 8, 61,
+            env=WENV, deps=["ckpt/P12W_m8_30k.pt"])
+script("an:plan12", f"{PY} plan12_an.py > runs/plan12_an.log 2>&1 && touch runs/plan12_done", "runs/plan12_done",
+       ["tokloss/p12w_gen.npz"] + [f"tokloss/p12w_sub{s}.npz" for s in range(8)], 62)
+
 # ---- scheduler ----
 def ps():
     out = subprocess.run(["ps", "-Ao", "pid=,command="], capture_output=True, text=True).stdout.splitlines()

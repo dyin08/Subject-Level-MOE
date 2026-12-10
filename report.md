@@ -121,7 +121,7 @@ Keep-and-add serves the old subjects with the untouched model and music with a c
 
 ## The team's 104M result is the same tie at equal weights
 
-The team's final design (GCSR-SEM-K10) adds low-rank subject residuals to a 104.8M top-4 MoE on arXiv. At equal total weights it beats the per-token rival by +0.0004 to +0.0015. My equal-disk result is −0.005. Two scales and two corpora give the same answer.
+The team's final design (GCSR-SEM-K10) adds low-rank subject residuals to a 104.8M top-4 MoE on arXiv. At equal total weights it beats the per-token rival by +0.0004 to +0.0015. My equal-disk result is −0.005 on windows and −0.020 on documents. Two scales and two corpora give the same answer.
 
 The win in Claim A comes from trading disk for loaded memory. It is largest when the generalist is out of room. My MoE 8 sees 81 training tokens per weight; the team's model sees 2.3. Their null result is what the room effect predicts.
 
