@@ -1,4 +1,4 @@
-# Subject-level experts: +0.07 to +0.29 nats at equal time and loaded memory, a tie at equal disk
+# Subject-level experts: +0.07 to +0.29 nats at equal time and loaded memory, a tie at equal disk, +0.046 at equal size when subjects disagree
 
 Davin Yin, CS2420 Group 9. Report section, updated 12-10. Evidence: `summary.md`. Theory and registered predictions: `theory.md`. Plan and bar: `plan.md`.
 
@@ -130,6 +130,27 @@ The team's five arXiv subjects are overlapping sciences, the side of this line w
 The reason is structural. A per-token MoE told the subject can already represent anything a subject router can (`theory.md`, Proposition 1). On real text the subjects share most of what is learnable: 0.1–0.3% of gradient conflict is between subjects, and about 11% of tokens are subject-specific. Subject-level experts only win once the subject has been learned and the remaining weights are scarce.
 
 ![Loss against disk at equal time per token](report_fig_disk.png)
+
+## When subjects disagree, subject experts win at equal size: +0.046 on 3 seeds
+
+I make the subjects disagree. Each subject gets its own fixed shuffle of token ids 300 and up, in training and validation: 3,796 ids, 62% of tokens. The same context then needs a different answer in each subject.
+
+The subject-level model has 32 experts in walled groups, 4 private to each subject, picked by the label. One always-on shared expert sits under them. The rival is a per-token MoE with 32 experts, told the subject. Full width, 2 layers, equal steps and time.
+
+| Seed | vs per-token MoE | vs per-token MoE + shared expert | Subjects |
+|---|---|---|---|
+| 0 | +0.039 | +0.067 | 8 of 8 |
+| 1 | +0.040 | +0.066 | 8 of 8 |
+| 2 | +0.059 | +0.087 | 8 of 8 |
+| Mean | +0.046 | +0.073 | 24 of 24 |
+
+Across seeds the 95% interval is +0.018 to +0.074 against the plain per-token MoE (p = 0.02) and +0.044 to +0.103 against the one with the shared expert (p = 0.009). Within a seed the standard error is 0.002. I had registered +0.05 ± 0.02 for the second column. The shared expert costs the per-token MoE 0.027, so the plain one is the stronger rival and +0.046 is the number I use. The walled model carries one expert more than it, 3% of the expert weights.
+
+**Walls add subject knowledge and break copying.** Against the plain per-token MoE the walled model gains +0.101 on targets not yet seen in the window and gives back 0.027 on repeated ones. Without the shared expert the same walls lose by 0.053: repeated targets fall by 0.179. Every subject then has to relearn copying from an eighth of the data. The shared expert repairs most of it.
+
+**The gain grows with the amount of disagreement.** On the tiny model, walled groups against the per-token MoE: −0.164 with no ids shuffled, a tie at 100, +0.037 at 500, +0.057 at 1,000 and +0.077 at 2,000 (3 seeds at 2,000).
+
+On real text the same design loses: −0.099 on Stack Exchange and −0.018 on Wikipedia at mid size. Real subjects disagree on too little. Between-subject conflict is 0.1–0.3% of the gradient conflict on Stack Exchange.
 
 ## Claim C: keeping the old model and adding a copy wins by +0.04 on old subjects and +0.10 on the new one
 
