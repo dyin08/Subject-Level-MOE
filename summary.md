@@ -12,7 +12,7 @@ Can a Mixture-of-Experts language model whose experts are *subject experts* (cho
 
 ## The answer so far
 
-- **Real text at equal time and loaded memory: subject copies win on two seeds and two bases.** Copies of the 88-expert MoE, each trained 7,500 steps on its subject, beat the 88-expert generalist by +0.085 and +0.096 (8 of 8 each). Copies of the 8-expert MoE beat the 8-expert generalist by +0.136 and +0.141. On Wikipedia in eight languages the same recipe gains +0.282 (8 of 8, seed 0). At full width (5.9M weights per copy) MoE-8 copies gain +0.069 (8 of 8, seed 0). There the blend keeps 97% over the first 128 tokens and beats the generalist told the subject by +0.071 (8 of 8). Without the label, blending the copies by how well each predicted the window so far keeps 97% of the gain on both seeds and beats MoE 88 by +0.04 to +0.05 (7 of 8), at 80% more compute per document. Speed per token, loaded weights and training steps are equal; the price is 8× the disk. At equal disk the MoE-8 copies tie MoE 88 (−0.005 over 2 seeds).
+- **Real text at equal time and loaded memory: subject copies win on two seeds and two bases.** Copies of the 88-expert MoE, each trained 7,500 steps on its subject, beat the 88-expert generalist by +0.085 and +0.096 (8 of 8 each). Copies of the 8-expert MoE beat the 8-expert generalist by +0.136 and +0.141. On Wikipedia in eight languages the same recipe gains +0.282 (8 of 8, seed 0). At full width (5.9M weights per copy) MoE-8 copies gain +0.069 and +0.071 (8 of 8 each, 2 seeds). There the blend keeps 97% and 91% over the first 128 tokens and beats the generalist told the subject by +0.071 and +0.068 (8 of 8). Without the label, blending the copies by how well each predicted the window so far keeps 97% of the gain on both seeds and beats MoE 88 by +0.04 to +0.05 (7 of 8), at 80% more compute per document. Speed per token, loaded weights and training steps are equal; the price is 8× the disk. At equal disk the MoE-8 copies tie MoE 88 (−0.005 over 2 seeds).
 - **Real text at equal disk: no win yet.** On Stack Exchange every walled subject-expert design tied or lost against a fair per-token MoE (walls −0.163 on the tiny model; with an always-on shared expert −0.099, mostly on new targets). On Wikipedia in eight languages, mixed walls won by 0.032 on 5 tiny seeds but lost at mid size (−0.020; −0.018 with a shared expert). Walls in the last layer only shrink the Stack Exchange loss to −0.025 (0 of 8 subjects): the copying damage is gone (repeated targets −0.001), but new targets still lose 0.039. The languages run was dropped on 12-06, after last-layer walls failed on seeds (below).
 - **Constructed conflict data: wins, and we know where they come from.** When subjects are made to disagree, walled subject experts beat a same-size flat MoE by about 0.07 on 3 tiny seeds. At full width they lose with 4 private experts per subject (−0.053), win with 11 (+0.013 and +0.045, 2 seeds) and win more with 16 (+0.043, 8 of 8 subjects). The loss is entirely on targets the model could copy from earlier in the window (repeated targets −0.187; new targets +0.047).
 - **One fix makes 4-per-subject walls win at full width, on all 3 seeds and all 8 subjects every time:** an always-on shared expert. Against a flat MoE with the same expert: +0.067, +0.066, +0.087 (mean +0.073). Against the plain flat: +0.039, +0.040, +0.059 (mean +0.046). Walls in the last layer only looked like a second fix on seed 0 (+0.048) but depend on the seed: +0.018 on seed 1, −0.103 on seed 2 (copying collapses, repeated targets −0.182). Their 3-seed mean, −0.013, is below the registered +0.01 bar, so that design is withdrawn, and so is the claim that copying damage enters only through early walls.
@@ -452,13 +452,23 @@ Not first: family-tree subject copies, weight-merging copies, drop-upcycled riva
 - Languages: walls win only on subject-specific tokens (24% of targets), by +0.005 to +0.017, and lose on generic ones (new targets −0.07).
 - **Ceiling for token-conditional walls:** applying walls only to the token classes where they win would add at most about +0.002 on languages and nothing on Stack Exchange (measured on models trained with walls everywhere, so this is indicative, not a bound). On these datasets a natural-text win cannot come from picking which tokens get walls; it would have to come from keeping the walls from splitting shared knowledge, which is what last-layer walls test.
 
+**Plan 11 result (12-10 01:19, `subj/plan11_an.py`, `subj/softlf_p11_an.py`, `runs/plan11_an.log`, `runs/softlf_p11_an.log`): full width clears the bar on two seeds.** Plan 10 repeated on seed 1: a new 45,000-step base, the generalist +16,000 mixed steps at lr 3e-4, full copies at 2,000 own-subject steps. Same validation windows. Registered 12-09 18:20: copies +0.05 to +0.09 on ≥ 7 of 8 (falsifier below +0.03); seed-1 blend keeps 75–100% (falsifier below 60%).
+
+| Seed | Generalist | Full copies | Gain | Subjects | New targets | Repeated targets |
+|---|---|---|---|---|---|---|
+| 0 | 3.126 | 3.057 | +0.069 ± 0.004 | 8 of 8 | +0.094 | +0.038 |
+| 1 | 3.114 | 3.043 | +0.071 ± 0.003 | 8 of 8 | +0.091 | +0.047 |
+
+- Both held. The 2-seed mean is +0.070; the seeds differ by 0.002.
+- The seed-1 blend keeps 91.4% at n 128 (8 of 8, wrong picks 2.5%) and 73% at n 64. It beats the generalist told the subject by +0.068 at n 128 (8 of 8) and +0.054 at n 64 (7 of 8). The full-width blend table below now carries both seeds.
+
 **Full-width blend (12-09 18:02, `subj/softlf_p10_an.py`, `runs/softlf_p10_an.log`): keeps 97% at n 128, beats the told generalist by +0.071.** The blend of the soft label-free note below, on plan 10's 8 full copies (each fed its own label) and its lr 3e-4 generalist (fed the unigram-guessed label, right on 79% of positions). Windows of 256 tokens; settings picked on even windows, reported on odd ones. Told gain 0.0735 (generalist 3.144, copies 3.071); generalist with a guessed label 3.183. Registered 12-09 16:25: keeps 75–100% at the picked n, ≥ 7 of 8; below 60% falsifies.
 
 | Tokens blended (n) | Hard chooser | Blend | Blend vs generalist told the subject | Blend vs generalist, guessed label | Extra compute per document |
 |---|---|---|---|---|---|
-| 32 | 8% | 40% | +0.029 (8 of 8) | +0.068 (8 of 8) | 40% |
-| 64 | 11% | 70% | +0.051 (8 of 8) | +0.090 (8 of 8) | 80% |
-| 128 | 2% | 97% | +0.071 (8 of 8) | +0.110 (8 of 8) | 161% |
+| 32 | 8%, 10% | 40%, 39% | +0.029, +0.029 (8 of 8) | +0.068, +0.067 (8 of 8) | 40% |
+| 64 | 11%, 16% | 70%, 73% | +0.051, +0.054 (8 and 7 of 8) | +0.090, +0.092 (8 of 8) | 80% |
+| 128 | 2%, −4% | 97%, 91% | +0.071, +0.068 (8 of 8) | +0.110, +0.106 (8 of 8) | 161% |
 
 - Held: the picked n is 128, keeping 97.2% (8 of 8) with 2.1% wrong picks. Blending to the end keeps 105%.
 - Identifying the subject takes twice the tokens of the tiny model: 70% at n 64 (tiny 97%).

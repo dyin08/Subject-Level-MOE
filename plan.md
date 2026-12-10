@@ -13,14 +13,14 @@ I count a result as clearly better when four things hold:
 
 Seed noise on the tiny model is about 0.01, so 0.03 is three times noise.
 
-## Claim A clears the bar on two seeds and two bases: +0.090 over MoE 88, +0.139 over MoE 8, +0.282 on Wikipedia, +0.069 at full width
+## Claim A clears the bar on two seeds and two bases: +0.090 over MoE 88, +0.139 over MoE 8, +0.282 on Wikipedia, +0.070 at full width
 
 | Comparison | Held equal | Gain | Subjects | Seeds |
 |---|---|---|---|---|
 | MoE-88 subject copies vs MoE 88 generalist | time, memory, steps | +0.090 | 8 of 8 | 2 |
 | MoE-8 subject experts vs MoE 8 generalist | time, memory, steps | +0.139 | 8 of 8 | 2 |
 | MoE-8 language experts vs MoE 8 generalist, Wikipedia | time, memory, steps | +0.282 | 8 of 8 | 1 |
-| MoE-8 subject copies vs MoE 8 generalist, full width | time, memory, steps | +0.069 | 8 of 8 | 1 |
+| MoE-8 subject copies vs MoE 8 generalist, full width | time, memory, steps | +0.070 | 8 of 8 | 2 |
 | Dense subject experts vs dense generalist | time, memory, steps | +0.209 | 8 of 8 | 1 |
 | MoE-8 subject experts vs carved MoE 88 | time, memory, steps | +0.027 | 8 of 8 | 2 |
 | MoE-8 subject experts vs MoE 88 | disk, time, steps | −0.005 | 2 and 5 of 8 | 2 |
@@ -46,7 +46,7 @@ The last two findings point at one untested design. On a large per-token MoE, a 
 
 ## Three claims to land
 
-**Claim A, memory-bound serving.** At equal time per token and equal loaded weights, a subject-level MoE beats every per-token MoE. The price is disk. It clears the bar on two seeds against the MoE 8 generalist (+0.139). Against MoE 88 carved per subject and retrained it wins all 16 subject–seed pairs, by 0.027. Copies of MoE 88 beat the MoE 88 generalist by +0.090 on both seeds (plan 7), so it holds for the strongest per-token MoE I can train. Without the label, blending the copies over the first 64 tokens keeps 97% of the told gain on both seeds and beats MoE 88 by +0.04 to +0.05 (7 of 8), at 80% more compute per document. On Wikipedia in eight languages the same recipe gains +0.282 (8 of 8, plan 9). At full width (5.9M weights per copy) the copies gain +0.069 (8 of 8, plan 10).
+**Claim A, memory-bound serving.** At equal time per token and equal loaded weights, a subject-level MoE beats every per-token MoE. The price is disk. It clears the bar on two seeds against the MoE 8 generalist (+0.139). Against MoE 88 carved per subject and retrained it wins all 16 subject–seed pairs, by 0.027. Copies of MoE 88 beat the MoE 88 generalist by +0.090 on both seeds (plan 7), so it holds for the strongest per-token MoE I can train. Without the label, blending the copies over the first 64 tokens keeps 97% of the told gain on both seeds and beats MoE 88 by +0.04 to +0.05 (7 of 8), at 80% more compute per document. On Wikipedia in eight languages the same recipe gains +0.282 (8 of 8, plan 9). At full width (5.9M weights per copy) the copies gain +0.069 and +0.071 (8 of 8 each, plans 10 and 11).
 
 **Claim B, equal disk.** A per-token MoE with a subject-level trunk beats the same MoE given the same extra weights as per-token experts, at equal time, memory and steps. **Dropped 12-08:** on MoE 88 the trunk gains only +0.024 over the generalist (8 of 8), under the bar before any equal-disk rival is trained.
 
@@ -60,7 +60,7 @@ The last two findings point at one untested design. On a large per-token MoE, a 
 | 1 | Parts frontier (plan 8) | 10 | done 12-09 00:05 |
 | 2 | Wikipedia, label-free chooser seed 1 (plan 9) | 11 | done 12-09 07:30 |
 | 3 | Full width (plan 10) | 9 | done 12-09 17:56 |
-| 3b | Full width, seed 1 (plan 11) | 10 | 12-10 04:30 |
+| 3b | Full width, seed 1 (plan 11) | 7 | done 12-10 01:14 |
 | 4 | Report section | 0 | 12-10 18:00 |
 
 Two runs at a time saturate the M3 GPU. Together they do about 10 MoE-8 steps per second, measured on 12-07. Finish times were revised 12-08 09:30 and assume an open lid. Plan 6 finished at 09:21 instead of 04:30 because the machine slept for parts of the night. Each night asleep adds about 8 hours. The failed gate (12-08 19:44) replaced plan 9's 20 hours of equal-disk rivals with 11 hours on Wikipedia.
@@ -215,9 +215,9 @@ The result landed above the band on both seeds (12-09 16:10, `runs/softlf_an.log
 
 | Tokens blended (n) | Hard chooser | Blend | Blend vs generalist told the subject | Blend vs generalist, guessed label | Extra compute per document |
 |---|---|---|---|---|---|
-| 32 | 8% | 40% | +0.029 (8 of 8) | +0.068 (8 of 8) | 40% |
-| 64 | 11% | 70% | +0.051 (8 of 8) | +0.090 (8 of 8) | 80% |
-| 128 | 2% | 97% | +0.071 (8 of 8) | +0.110 (8 of 8) | 161% |
+| 32 | 8%, 10% | 40%, 39% | +0.029, +0.029 (8 of 8) | +0.068, +0.067 (8 of 8) | 40% |
+| 64 | 11%, 16% | 70%, 73% | +0.051, +0.054 (8 and 7 of 8) | +0.090, +0.092 (8 of 8) | 80% |
+| 128 | 2%, −4% | 97%, 91% | +0.071, +0.068 (8 of 8) | +0.110, +0.106 (8 of 8) | 161% |
 
 - Identifying the subject takes twice the tokens at full width. At n 64 the blend keeps 70%, against 97% on the tiny model.
 - The hard chooser keeps at most 11% (27% on the tiny model).
@@ -252,6 +252,16 @@ Full width (256 wide, context 256, 2 layers), MoE 8, real text. The base trains 
 - I predict full copies at +0.05 to +0.09 over the seed-1 generalist, on at least 7 of 8 subjects. Below +0.03, or fewer than 7 of 8, full width does not clear the bar.
 - I predict the blend on seed 1 keeps 75–100% of the told gain at the picked n. Below 60% falsifies it.
 - About 10 hours with the lid open (`runq.py`, `plan11_an.py`, `lf_p11.sh`, `softlf_p11_an.py`).
+
+**Result (12-10 01:19, `runs/plan11_an.log`, `runs/softlf_p11_an.log`): both held. Full width clears the bar on two seeds.**
+
+| Seed | Generalist | Full copies | Gain | Subjects | New targets | Repeated targets |
+|---|---|---|---|---|---|---|
+| 0 | 3.126 | 3.057 | +0.069 ± 0.004 | 8 of 8 | +0.094 | +0.038 |
+| 1 | 3.114 | 3.043 | +0.071 ± 0.003 | 8 of 8 | +0.091 | +0.047 |
+
+- The 2-seed mean is +0.070; the seeds differ by 0.002.
+- The seed-1 blend keeps 91.4% at the picked n (128), 8 of 8; blending to the end keeps 103%. It beats the generalist told the subject by +0.068 (8 of 8).
 
 ### Stage 4 writes the report section
 

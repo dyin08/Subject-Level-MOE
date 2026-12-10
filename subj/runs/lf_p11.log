@@ -1,0 +1,18 @@
+EVALLAB tokloss/evallab_const0_p10.npy agrees with the true label on 0.125
+saved tokloss/lf_p11_full0.npz
+EVALLAB tokloss/evallab_const1_p10.npy agrees with the true label on 0.125
+saved tokloss/lf_p11_full1.npz
+EVALLAB tokloss/evallab_const2_p10.npy agrees with the true label on 0.125
+saved tokloss/lf_p11_full2.npz
+EVALLAB tokloss/evallab_const3_p10.npy agrees with the true label on 0.125
+saved tokloss/lf_p11_full3.npz
+EVALLAB tokloss/evallab_const4_p10.npy agrees with the true label on 0.125
+saved tokloss/lf_p11_full4.npz
+EVALLAB tokloss/evallab_const5_p10.npy agrees with the true label on 0.125
+saved tokloss/lf_p11_full5.npz
+EVALLAB tokloss/evallab_const6_p10.npy agrees with the true label on 0.125
+saved tokloss/lf_p11_full6.npz
+EVALLAB tokloss/evallab_const7_p10.npy agrees with the true label on 0.125
+saved tokloss/lf_p11_full7.npz
+EVALLAB tokloss/evallab_unigram_p10.npy agrees with the true label on 0.7914
+saved tokloss/lf_p11_gen.npz

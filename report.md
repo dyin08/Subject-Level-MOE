@@ -31,7 +31,7 @@ I count a result as clearly better at +0.03 nats on at least 7 of 8 subjects, on
 | MoE 8 | Stack Exchange | 3.558 | 3.420 | +0.139 | 8 of 8 | 2 | +0.10 to +0.17 |
 | MoE 88 | Stack Exchange | 3.415 | 3.324 | +0.090 | 8 of 8 | 2 | +0.03 to +0.12 |
 | MoE 8 | Wikipedia | 3.341 | 3.059 | +0.282 | 8 of 8 | 1 | +0.10 to +0.30 |
-| MoE 8, full width | Stack Exchange | 3.126 | 3.057 | +0.069 | 8 of 8 | 1 | +0.04 to +0.10 |
+| MoE 8, full width | Stack Exchange | 3.120 | 3.050 | +0.070 | 8 of 8 | 2 | +0.04 to +0.10 |
 
 Each prediction held inside its band.
 
@@ -72,28 +72,29 @@ Each cell gives seed 0, then seed 1; percentages are the share of the told gain 
 
 At n 64 label-free subject copies beat MoE 88 by +0.04 to +0.05 on 7 of 8 subjects, on both seeds. The price is 80% more compute per document (documents average 638 tokens) and all 9 models for the first 64 tokens. After that one copy serves the document.
 
-At full width the blend needs twice the tokens. My registered prediction was 75–100% kept at the n picked on even windows. It picked 128 and kept 97%.
+At full width the blend needs twice the tokens. My registered prediction was 75–100% kept at the n picked on even windows. It picked 128 on both seeds and kept 97% and 91%.
 
 | Tokens blended (n) | Hard chooser | Blend | Blend vs generalist told the subject | Blend vs generalist, guessed label | Extra compute per document |
 |---|---|---|---|---|---|
-| 32 | 8% | 40% | +0.029 (8 of 8) | +0.068 (8 of 8) | 40% |
-| 64 | 11% | 70% | +0.051 (8 of 8) | +0.090 (8 of 8) | 80% |
-| 128 | 2% | 97% | +0.071 (8 of 8) | +0.110 (8 of 8) | 161% |
+| 32 | 8%, 10% | 40%, 39% | +0.029, +0.029 (8 of 8) | +0.068, +0.067 (8 of 8) | 40% |
+| 64 | 11%, 16% | 70%, 73% | +0.051, +0.054 (8 and 7 of 8) | +0.090, +0.092 (8 of 8) | 80% |
+| 128 | 2%, −4% | 97%, 91% | +0.071, +0.068 (8 of 8) | +0.110, +0.106 (8 of 8) | 161% |
 
-At n 128 the label-free copies beat even the generalist told the true subject, by +0.071 on 8 of 8.
+Each cell gives seed 0, then seed 1. At n 128 the label-free copies beat even the generalist told the true subject, by +0.071 and +0.068 on 8 of 8.
 
-### At full width the copies gain +0.069 and the trunk keeps half
+### At full width the copies gain +0.070 on two seeds and the trunk keeps half
 
-| Arm | Private weights per subject | Gain | Subjects | Registered |
-|---|---|---|---|---|
-| Full copy | 5.91M | +0.069 | 8 of 8 | +0.04 to +0.10 |
-| Trunk | 1.71M | +0.035 | 8 of 8 | 48–78% of the full copy |
+| Arm | Private weights per subject | Gain | Subjects | Seeds | Registered |
+|---|---|---|---|---|---|
+| Full copy, seed 0 | 5.91M | +0.069 | 8 of 8 | 1 | +0.04 to +0.10 |
+| Full copy, seed 1 | 5.91M | +0.071 | 8 of 8 | 1 | +0.05 to +0.09 |
+| Trunk | 1.71M | +0.035 | 8 of 8 | 1 | 48–78% of the full copy |
 
-Both predictions held. The full-width base trains 45,000 mixed steps. The generalist then trains 16,000 more mixed steps, at the better of two learning rates. Each copy trains 2,000 steps on its own subject, 16,000 in all.
+All three predictions held. Full width clears the bar on two seeds. The full-width base trains 45,000 mixed steps. The generalist then trains 16,000 more mixed steps, at the better of two learning rates. Each copy trains 2,000 steps on its own subject, 16,000 in all.
 
-The trunk keeps 50% of the full copy's gain, against 63% on the tiny model. Per private weight it is worth 1.7 times the full copy. Most of the gain is again on new words: +0.094 against +0.038 on repeated ones.
+The trunk keeps 50% of the full copy's gain, against 63% on the tiny model. Per private weight it is worth 1.7 times the full copy. Most of the gain is again on new words: +0.093 against +0.042 on repeated ones, averaged over the two seeds.
 
-The gain is half the tiny model's, on a generalist 0.43 nats stronger. That is the direction the gain law gives.
+The gain is half the tiny model's, on a generalist 0.44 nats stronger. That is the direction the gain law gives.
 
 ## At equal disk subject structure is worth zero: −0.005
 
