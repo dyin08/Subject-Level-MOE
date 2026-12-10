@@ -196,6 +196,15 @@ for s in range(8):
 script("an:plan12", f"{PY} plan12_an.py > runs/plan12_an.log 2>&1 && touch runs/plan12_done", "runs/plan12_done",
        ["tokloss/p12w_gen.npz"] + [f"tokloss/p12w_sub{s}.npz" for s in range(8)], 62)
 
+# ---- plan 13 (plan.md, registered 12-10 06:52): equal disk on Wikipedia, MoE 88 with the Stack Exchange recipe, both seeds ----
+for sd in (0, 1):
+    W13 = WL + T + ["--experts", "88", "--seed", str(sd), "--out", "runs/plan13.jsonl"]
+    train(f"P13W_m88_30k_s{sd}", W13 + ["--steps", "30000"], 64, env=WENV)
+    pair_tf(f"P13W_m88gen_s{sd}", W13 + f"--init ckpt/P13W_m88_30k_s{sd}.pt --lr 1e-3 --steps 60000 --spliced_frac 0".split(), f"p13w_m88gen_s{sd}",
+            CW1, 88, 64, env=WENV, deps=[f"ckpt/P13W_m88_30k_s{sd}.pt"])
+script("an:plan13", f"{PY} plan13_an.py > runs/plan13_an.log 2>&1 && touch runs/plan13_done", "runs/plan13_done",
+       ["tokloss/p13w_m88gen_s0.npz", "tokloss/p13w_m88gen_s1.npz"], 65)
+
 # ---- scheduler ----
 def ps():
     out = subprocess.run(["ps", "-Ao", "pid=,command="], capture_output=True, text=True).stdout.splitlines()
