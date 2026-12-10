@@ -46,7 +46,7 @@ The last two findings point at one untested design. On a large per-token MoE, a 
 
 ## Three claims to land
 
-**Claim A, memory-bound serving.** At equal time per token and equal loaded weights, a subject-level MoE beats every per-token MoE. The price is disk. It clears the bar on two seeds against the MoE 8 generalist (+0.139). Against MoE 88 carved per subject and retrained it wins all 16 subject–seed pairs, by 0.027. Copies of MoE 88 beat the MoE 88 generalist by +0.090 on both seeds (plan 7), so it holds for the strongest per-token MoE I can train. Without the label, blending the copies over the first 64 tokens keeps 97% of the told gain on both seeds and beats MoE 88 by +0.04 to +0.05 (7 of 8), at 80% more compute per document. On Wikipedia in eight languages the same recipe gains +0.282 (8 of 8, plan 9). At full width (5.9M weights per copy) the copies gain +0.069 and +0.071 (8 of 8 each, plans 10 and 11).
+**Claim A, memory-bound serving.** At equal time per token and equal loaded weights, a subject-level MoE beats every per-token MoE. The price is disk. It clears the bar on two seeds against the MoE 8 generalist (+0.139). Against MoE 88 carved per subject and retrained it wins all 16 subject–seed pairs, by 0.027. Copies of MoE 88 beat the MoE 88 generalist by +0.090 on both seeds (plan 7), so it holds for the strongest per-token MoE I can train. Without the label, blending the copies over each document's first 32 tokens keeps 93–97% of the told gain and beats the generalist told the subject (8 of 8, both seeds), at 39% more compute per document. It ties MoE 88 with a guessed label (−0.007 and +0.008 at n 64); the window-level win over MoE 88 did not survive whole documents. On Wikipedia in eight languages the same recipe gains +0.282 (8 of 8, plan 9). At full width (5.9M weights per copy) the copies gain +0.069 and +0.071 (8 of 8 each, plans 10 and 11).
 
 **Claim B, equal disk.** A per-token MoE with a subject-level trunk beats the same MoE given the same extra weights as per-token experts, at equal time, memory and steps. **Dropped 12-08:** on MoE 88 the trunk gains only +0.024 over the generalist (8 of 8), under the bar before any equal-disk rival is trained.
 
@@ -207,7 +207,7 @@ The result landed above the band on both seeds (12-09 16:10, `runs/softlf_an.log
 - The prediction missed high; the falsifier did not fire. Blending to the end keeps 112% and 109%, because nine models together beat the told copy.
 - The chooser lost its gain in the first tokens. There it served the generalist with a guessed label, which trails the told copies by 0.25 in the first 32 tokens. The blend is close to the told copy from the first tokens, and it commits to a wrong copy 5% of the time.
 - My Phase 22 shelves already showed this: the same Bayes average kept 95–98% of the oracle shelf's gain. I did not carry it over to the copies.
-- At n 64 the label-free copies beat MoE 88 by +0.038 and +0.050 on 7 of 8 subjects, both seeds. The price is 80% more compute per document (documents average 638 tokens) and all 9 models for the first 64 tokens. After that one copy is loaded.
+- At n 64 the label-free copies beat MoE 88 by +0.038 and +0.050 on 7 of 8 subjects, both seeds. Scored on whole documents this becomes a tie (−0.007, +0.008; see the per-document result below). The price is 80% more compute per document (documents average 638 tokens) and all 9 models for the first 64 tokens. After that one copy is loaded.
 
 **Full-width blend, registered 12-09 16:25 before running.** The same blend on plan 10's full-width copies and its better generalist (lr 3e-4), forward passes only (`lf_p10.sh`, `softlf_p10_an.py`). The copies differ less at full width, so the subject is harder to spot but a wrong pick costs less. I predict the blend at the picked n keeps 75–100% of the told gain and beats the generalist with a guessed label on at least 7 of 8 subjects. Below 60% falsifies it.
 
@@ -268,6 +268,24 @@ Full width (256 wide, context 256, 2 layers), MoE 8, real text. The base trains 
 - A wrong pick now costs a whole document, but only the first n tokens of each document pay for identification, and a document's opening names its subject.
 - I predict the blend keeps 80–100% of the told gain at the tiny model's n 64 and at full width's n 128, on both seeds. Below 60% falsifies the label-free claim.
 - I predict the tiny blend at n 64 beats MoE 88 with a guessed label by +0.02 to +0.05. Below +0.03 on either seed, the label-free win over MoE 88 does not clear the bar.
+
+**Result (12-10 02:00, `runs/softdoc_an.log`): the share kept held; the win over MoE 88 failed.** 1,024 documents, mean length 657 tokens, 512 reported. Told gains on documents: tiny +0.124 and +0.137, full width +0.069 and +0.071, close to the window values.
+
+| Model | Seed | n | Kept | Vs generalist told | Vs generalist guessed | Vs MoE 88 told | Vs MoE 88 guessed | Extra compute | Wrong picks |
+|---|---|---|---|---|---|---|---|---|---|
+| Tiny | 0 | 32 | 96.6% | +0.120 (8/8) | +0.133 (8/8) | −0.028 (0/8) | −0.011 (4/8) | 39% | 5.5% |
+| Tiny | 1 | 32 | 93.2% | +0.127 (8/8) | +0.141 (8/8) | −0.020 (3/8) | −0.003 (4/8) | 39% | 6.2% |
+| Tiny | 0 | 64 | 99.2% | +0.123 (8/8) | +0.136 (8/8) | −0.024 (1/8) | −0.007 (5/8) | 78% | 3.9% |
+| Tiny | 1 | 64 | 101.0% | +0.138 (8/8) | +0.152 (8/8) | −0.010 (3/8) | +0.008 (5/8) | 78% | 5.1% |
+| Full width | 0 | 32 | 82.6% | +0.057 (8/8) | +0.077 (8/8) | | | 39% | 8.2% |
+| Full width | 1 | 32 | 80.8% | +0.057 (8/8) | +0.078 (8/8) | | | 39% | 7.6% |
+| Full width | 0 | 128 | 99.1% | +0.069 (8/8) | +0.089 (8/8) | | | 156% | 3.8% |
+| Full width | 1 | 128 | 94.2% | +0.066 (8/8) | +0.087 (8/8) | | | 156% | 3.0% |
+
+- Kept at the registered n: 99.2% and 101.0% (tiny), 99.1% and 94.2% (full width). Three of four in the 80–100% band; tiny seed 1 is 1 point above it. Not falsified.
+- At n 32 (39% more compute) the label-free blend beats the generalist told the subject, 8 of 8, both widths, both seeds.
+- Vs MoE 88 with a guessed label at n 64: −0.007 and +0.008 (5 of 8). Registered +0.02 to +0.05: failed. The window-level win (+0.038, +0.050) came from the protocol. Restarting the guess every window cost MoE 88 0.050 and 0.047; on whole documents the guess costs it 0.017 and 0.018 (right on 84% of tokens, against 79% on windows).
+- On documents MoE 88 told beats the told MoE-8 copies by 0.023 and 0.011 (windows: −0.008 and +0.007).
 
 ### Stage 4 writes the report section
 

@@ -59,28 +59,24 @@ Which part of a copy matters? From the 90,000-step MoE 8 generalist, I train one
 
 Four of five predictions held. Per private weight, the word table is worth twice the experts. The trunk at full width is in the full-width table below.
 
-### Without the label a blend keeps 97% of the gain at both widths
+### Without the label a blend keeps 94–101% of the gain per document
 
-Nobody is told the subject. Each copy is fed its own label; the generalist is fed a label guessed from the text so far. All 8 copies and the generalist run on the first n tokens. Each gets weight in proportion to how well it predicted those tokens, and the blend serves them. At token n the most likely model takes over alone. The settings are picked on even windows and reported on odd ones.
+Nobody is told the subject. Each copy is fed its own label; the generalist is fed a label guessed from the document so far. All 8 copies and the generalist run on the first n tokens of a document. Each gets weight in proportion to how well it predicted the tokens so far, and the blend serves them. At token n the most likely model takes over alone for the rest of the document.
 
-| Tokens blended (n) | Hard chooser | Blend | Blend vs MoE 8, guessed label | Blend vs MoE 88, guessed label | Extra compute per document |
-|---|---|---|---|---|---|
-| 32 | 27%, 27% | 74%, 65% | +0.142, +0.139 (8 of 8) | +0.006, +0.002 (3 of 8) | 40% |
-| 64 | 17%, 19% | 97%, 97% | +0.175, +0.187 (8 of 8) | +0.038, +0.050 (7 of 8) | 80% |
+I score whole documents: the first 128 validation documents of each subject, 657 tokens on average. Extra compute counts the 8 extra models on each document's first n tokens. Settings are picked on even documents and reported on odd ones.
 
-Each cell gives seed 0, then seed 1; percentages are the share of the told gain kept. A hard chooser that serves the generalist until it commits keeps only 27%. It loses the first tokens, where a wrong guess at the subject costs most, and a wrong copy costs 0.5–1.6 nats. The blend never pays that price in full.
+| Model | Tokens blended (n) | Kept | Blend vs generalist told the subject | Extra compute per document |
+|---|---|---|---|---|
+| Tiny | 32 | 97%, 93% | +0.120, +0.127 (8 of 8) | 39% |
+| Tiny | 64 | 99%, 101% | +0.123, +0.138 (8 of 8) | 78% |
+| Full width | 32 | 83%, 81% | +0.057, +0.057 (8 of 8) | 39% |
+| Full width | 128 | 99%, 94% | +0.069, +0.066 (8 of 8) | 156% |
 
-At n 64 label-free subject copies beat MoE 88 by +0.04 to +0.05 on 7 of 8 subjects, on both seeds. The price is 80% more compute per document (documents average 638 tokens) and all 9 models for the first 64 tokens. After that one copy serves the document.
+Each cell gives seed 0, then seed 1; "kept" is the share of the told gain. My registered prediction was 80–100% at n 64 (tiny) and n 128 (full width), with 60% as the falsifier. Three of four landed in the band; tiny seed 1 kept 101%.
 
-At full width the blend needs twice the tokens. My registered prediction was 75–100% kept at the n picked on even windows. It picked 128 on both seeds and kept 97% and 91%.
+At 39% more compute, label-free copies beat the generalist that is told the subject, on 8 of 8 subjects at both widths and on both seeds. During those first tokens all 9 models are loaded. A hard chooser that serves the generalist until it commits keeps only 27% on windows: a wrong copy costs 0.5–1.6 nats, and the blend never pays that in full.
 
-| Tokens blended (n) | Hard chooser | Blend | Blend vs generalist told the subject | Blend vs generalist, guessed label | Extra compute per document |
-|---|---|---|---|---|---|
-| 32 | 8%, 10% | 40%, 39% | +0.029, +0.029 (8 of 8) | +0.068, +0.067 (8 of 8) | 40% |
-| 64 | 11%, 16% | 70%, 73% | +0.051, +0.054 (8 and 7 of 8) | +0.090, +0.092 (8 of 8) | 80% |
-| 128 | 2%, −4% | 97%, 91% | +0.071, +0.068 (8 of 8) | +0.110, +0.106 (8 of 8) | 161% |
-
-Each cell gives seed 0, then seed 1. At n 128 the label-free copies beat even the generalist told the true subject, by +0.071 and +0.068 on 8 of 8.
+**Label-free copies tie MoE 88: −0.007 and +0.008.** Scored on 128-token windows, the tiny blend beat MoE 88 with a guessed label by +0.038 and +0.050 (7 of 8). That protocol restarts the guess in every window, which costs MoE 88 0.049. On whole documents the guess costs it 0.017. At n 64 the blend then ties MoE 88 (5 of 8 on each seed). I had registered +0.02 to +0.05, so this claim fails.
 
 ### At full width the copies gain +0.070 on two seeds and the trunk keeps half
 
