@@ -19,7 +19,7 @@ T = "--d 128 --layers 2 --heads 4 --T 128 --bs 16 --cl_embed lab8 --hid 384 --ff
 C = T + "--eval_seqs 128 --out runs/_test.jsonl --tag _tl".split()
 FW = "--layers 2 --d 256 --T 256 --bs 24 --hid 512 --heads 4 --ffn moe --experts 8 --cl_embed lab8".split()
 CF = FW + "--eval_seqs 128 --out runs/_test.jsonl --tag _tl".split()
-WM = [("0.1", "0.08"), ("0.15", "0.12"), ("0.25", "0.2")]  # GPU memory allowance by attempt (x 17.8 GB)
+WM = [("0.15", "0.12"), ("0.2", "0.16"), ("0.2", "0.16")]  # GPU memory allowance by attempt (x 17.8 GB); two slots stay under 10 GB
 DRY = "--dry" in sys.argv
 
 def log(msg):
