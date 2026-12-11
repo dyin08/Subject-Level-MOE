@@ -63,7 +63,7 @@ The last two findings point at one untested design. On a large per-token MoE, a 
 | 3b | Full width, seed 1 (plan 11) | 7 | done 12-10 01:14 |
 | 3c | Wikipedia, seed 1 (plan 12) | 4 | done 12-10 06:30 |
 | 3d | Wikipedia, equal disk (plan 13) | 5 | done 12-10 22:42 |
-| 3e | Conflict data, top-2 rival (plan 14) | 3 | started 12-10 22:42; 12-11 about 02:00 |
+| 3e | Conflict data, top-2 rival (plan 14) | 3 | started 12-10 22:42; 12-11 about 07:15 at the shared-GPU pace (2.6 h per seed) |
 | 4 | Report section | 0 | 12-10 18:00 |
 
 Two runs at a time saturate the M3 GPU. Together they do about 10 MoE-8 steps per second, measured on 12-07. Finish times were revised 12-08 09:30 and assume an open lid. Plan 6 finished at 09:21 instead of 04:30 because the machine slept for parts of the night. Each night asleep adds about 8 hours. The failed gate (12-08 19:44) replaced plan 9's 20 hours of equal-disk rivals with 11 hours on Wikipedia.
@@ -363,6 +363,7 @@ Result, 12-10 06:45 (`runs/wdoc_an.log`). 1,024 articles, 719 tokens on average.
 - A fair win at equal weights and equal compute needs all 3 seeds above zero and a 3-seed 95% interval above zero. All seeds above zero with the interval reaching zero is a lean. A mean below +0.01 or any seed below zero means the +0.046 came from the second expert pass, and the report will say so.
 - One run at a time after plan 13, to stay under 10 GB; about an hour each (`runq.py`, `conflict_rep_an.py`).
 - Code check, added 12-10 21:35 before the first top-2 run (`test_top2.py`). The layer's output matches a hand computation exactly, top-1 and top-2, with and without UNPAD. Every chosen expert gets a gradient and no other does, and the balance term matches its formula. No token is dropped in training. For a given seed every arm sees the same batches: the data generator is seeded by the seed alone.
+- Learning check, 12-10 23:15, seed 0 at step 1,500 of 9,000. On identical batches top-2 is level with top-1 at step 500 (5.796 against 5.810) and behind at 1,000 and 1,500 (by 0.065 and 0.105). The walled model leads top-1 by 0.091 at 1,500. Renormalised top-2 gates give the experts full weight from the first step, while a top-1 expert's output is scaled by its gate, about 1/32 at the start, so early curves can differ. The registered final comparison decides. The run takes 520 s per 500 steps against 170 s for top-1, with the GPU shared with another job; memory is flat at 9.9 GB.
 
 **Commit when confident, registered 12-10 07:16 before running.** The fixed blend commits every document at token n. On Wikipedia at n 16 that failed: 2–4% of articles commit wrong, and a wrong language costs 11 to 12 times the gain. Instead each document commits at the first token where one model holds weight τ or more, or at token n_max. Easy documents stop early and ambiguous ones keep blending. Same scores, no new runs (`softdoc_adapt.py`). β, the generalist prior, τ and n_max are picked on even documents under a compute budget, and reported on odd ones. The budgets are the fixed blend's own compute at n 16 and n 32.
 
