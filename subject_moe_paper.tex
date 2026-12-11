@@ -19,14 +19,14 @@ CS 2420, Group 9 \quad December 2026
 \end{center}
 
 \begin{abstract}
-A per-token mixture-of-experts (MoE) chooses experts for each token. A subject-level MoE also uses the subject of the document. We test when the subject helps. At 104M parameters on five arXiv subjects, a loss that separates routing by subject lowers validation loss by 0.0098 nats per token, and residual experts grouped by topic beat the same experts on shuffled groups by 0.0053 nats on every seed. Two settings give subject-level experts a large win over a per-token MoE that is told the subject. When subjects disagree about what comes next, walled subject experts win by 0.046 nats on 3 of 3 seeds. When a new subject arrives, keeping the old model and adding a copy for the new subject wins by 0.04 nats on the old subjects and 0.10 on the new one.
+A per-token mixture-of-experts (MoE) chooses experts for each token. A subject-level MoE also uses the subject of the document. We test when the subject helps. At 104M parameters on five arXiv subjects, a loss that separates routing by subject lowers validation loss by 0.0098 nats per token, and residual experts grouped by topic beat the same experts on shuffled groups by 0.0053 nats on every seed. Two settings favor subject-level experts over a per-token MoE that is told the subject. When subjects disagree about what comes next, walled subject experts win by 0.046 nats on 3 of 3 seeds; a top-2 per-token MoE with the same two expert passes recovers four fifths of that, leaving the walls 0.009 nats ahead. When a new subject arrives, keeping the old model and adding a copy for the new subject wins by 0.04 nats on the old subjects and 0.10 on the new one.
 \end{abstract}
 
 \section{Introduction}
 
 Mixture-of-experts layers raise capacity without raising compute per token: a router sends each token to one or a few of many feed-forward experts~\cite{shazeer2017,fedus2022}. The router sees one token at a time. Documents also carry a subject, and earlier work trains separate experts per domain~\cite{gururangan2022,li2022}. We ask when routing by subject beats routing by token at equal weights, compute and training steps.
 
-Section~\ref{sec:scale} shows that subject structure helps a 104M-parameter MoE. Section~\ref{sec:conflict} shows where hard subject experts win outright: subjects that disagree. Section~\ref{sec:add} shows a practical advantage: a new subject is added without touching the old ones. All losses are validation cross-entropy in nats per token. A positive gap means the subject-level design is better.
+Section~\ref{sec:scale} shows that subject structure helps a 104M-parameter MoE. Section~\ref{sec:conflict} tests subjects that disagree: walls beat a top-1 per-token MoE, and a top-2 one closes most of the gap. Section~\ref{sec:add} shows a practical advantage: a new subject is added without touching the old ones. All losses are validation cross-entropy in nats per token. A positive gap means the subject-level design is better.
 
 \section{Subject structure improves a 104M-parameter MoE}
 \label{sec:scale}
@@ -69,15 +69,16 @@ TOKEN-4, wider shared expert & 3.0882 & $+0.0066$ & 3 of 3 \\
 \label{tab:gcsr}
 \end{table}
 
-\section{When subjects disagree, subject experts win by 0.046 nats}
+\section{When subjects disagree, walls win by 0.046 nats over top-1 routing and 0.009 over top-2}
 \label{sec:conflict}
 
 \paragraph{Data.} Stack Exchange question--answer pairs from eight sites (math, physics, biology, chemistry, cs, law, history, cooking), 8.8M to 12M training tokens each, with a 4,096-token BPE tokenizer. To make the subjects disagree, each subject gets its own fixed permutation of token ids 300 to 4,095: 3,796 ids and 62\% of tokens, in training and validation alike. The same context then calls for a different next token in each subject.
 
-\paragraph{Models.} Every arm has 2 layers, width 256, and 32 experts of hidden size 512 with top-1 routing, trains 9,000 steps with the same optimizer, and adds an embedding of the subject label to every token. For a given seed every arm sees the same batches, and all are scored on the same 1,024 validation windows (Appendix~\ref{app:conflict}). The three arms are:
+\paragraph{Models.} Every arm has 2 layers, width 256, and 32 experts of hidden size 512 with top-1 routing (the top-2 arm: 33 experts, top-2), trains 9,000 steps with the same optimizer, and adds an embedding of the subject label to every token. For a given seed every arm sees the same batches, and all are scored on the same 1,024 validation windows (Appendix~\ref{app:conflict}). The four arms are:
 \begin{itemize}[nosep,leftmargin=1.2em]
 \item \textbf{Per-token MoE:} the router picks any of the 32 experts. 18.50M weights, one expert pass.
 \item \textbf{Per-token MoE + shared expert:} adds an always-on feed-forward layer of hidden size 512. 19.03M weights, two passes.
+\item \textbf{Top-2 per-token MoE:} 33 experts, each token sent to its two highest-scoring experts with their router weights renormalized. 19.03M weights, two passes.
 \item \textbf{Walled subject experts + shared expert:} the label picks a group of 4 private experts and the router picks one inside it, plus the same shared expert. 19.03M weights, two passes.
 \end{itemize}
 
@@ -85,23 +86,24 @@ TOKEN-4, wider shared expert & 3.0882 & $+0.0066$ & 3 of 3 \\
 \centering\small
 \begin{tabular}{lccc}
 \toprule
-Seed & vs per-token MoE & vs per-token MoE + shared expert & Subjects won \\
+Seed & vs per-token MoE & vs per-token MoE + shared expert & vs top-2 per-token MoE \\
 \midrule
-0 & $+0.039$ & $+0.067$ & 8 of 8 \\
-1 & $+0.040$ & $+0.066$ & 8 of 8 \\
-2 & $+0.059$ & $+0.087$ & 8 of 8 \\
+0 & $+0.039$ & $+0.067$ & $+0.017$ \\
+1 & $+0.040$ & $+0.066$ & $-0.001$ \\
+2 & $+0.059$ & $+0.087$ & $+0.011$ \\
 \midrule
-Mean & $\mathbf{+0.046}$ & $\mathbf{+0.073}$ & 24 of 24 \\
-95\% interval & $[+0.018, +0.074]$ & $[+0.043, +0.102]$ & \\
+Mean & $\mathbf{+0.046}$ & $\mathbf{+0.073}$ & $\mathbf{+0.009}$ \\
+95\% interval & $[+0.018, +0.074]$ & $[+0.043, +0.102]$ & $[-0.014, +0.031]$ \\
+Subjects won & 24 of 24 & 24 of 24 & 19 of 24 \\
 \bottomrule
 \end{tabular}
 \caption{Gain of walled subject experts on conflict data. Standard error within a seed: 0.002.}
 \label{tab:conflict}
 \end{table}
 
-The walled model wins every subject on every seed (Table~\ref{tab:conflict}; $p = 0.02$ against the per-token MoE, $p = 0.009$ against the matched rival). Its prediction was registered before seeds 1 and 2 ran.
+Against the two top-1 rivals the walled model wins every subject on every seed (Table~\ref{tab:conflict}; $p = 0.02$ and $p = 0.009$). That prediction was registered before seeds 1 and 2 ran. The top-2 per-token MoE matches the walled model in weights and in expert passes per token, and it beats the plain per-token MoE by 0.037 nats. Against it the walls lead by 0.009 nats ($p = 0.24$), and on seed 1 they trail. We had registered a lead of at least 0.015 on every seed, and it failed. Four fifths of the walls' gain over the per-token MoE therefore comes from the second expert pass, and the subject walls add 0.009 on top.
 
-\paragraph{The gain is subject knowledge.} On targets not yet seen in the window the walls gain 0.101 nats. On repeated targets, which can be copied from context, they give back 0.027. Without the shared expert the walls lose by 0.053, because each subject must relearn copying from an eighth of the data. The shared expert carries copying, and the walls carry the subject.
+\paragraph{The gain is on new targets.} Against the per-token MoE, on targets not yet seen in the window the walls gain 0.101 nats. On repeated targets, which can be copied from context, they give back 0.027. Against the top-2 MoE the split is 0.011 and 0.002. Without the shared expert the walls lose by 0.053, because each subject must relearn copying from an eighth of the data. The shared expert carries copying, and the walls carry the subject.
 
 \paragraph{The gain grows with the disagreement.} On a smaller model, walled groups lose to the per-token MoE on unshuffled text and win once enough ids are shuffled (Table~\ref{tab:dose}).
 
@@ -145,7 +147,7 @@ Keep-and-add beats the best single model, half replay, by 0.036 and 0.040 on the
 
 \section{Conclusion}
 
-Subject structure is real at scale. A subject-level routing loss lowers the loss of a 104M-parameter MoE by 0.0098 nats, and topic-grouped residual experts beat shuffled ones by 0.0053 nats on every seed. Two settings turn subject structure into a large win over a per-token MoE told the subject. When subjects disagree, walled subject experts win by 0.046 nats at equal steps, and the win grows with the disagreement. When subjects arrive over time, a copy for the new subject beats every single-model update on old and new subjects alike. On ordinary text at equal weights the per-token router already captures most of what the subject offers. Conflicting subjects and growing subject lists are where subject-level experts earn their place.
+Subject structure is real at scale. A subject-level routing loss lowers the loss of a 104M-parameter MoE by 0.0098 nats, and topic-grouped residual experts beat shuffled ones by 0.0053 nats on every seed. Two settings turn subject structure into a win over a per-token MoE told the subject. When subjects disagree, walled subject experts beat a per-token MoE by 0.046 nats at equal steps, and the win grows with the disagreement; a top-2 per-token MoE with the same two expert passes recovers four fifths of it. When subjects arrive over time, a copy for the new subject beats every single-model update on old and new subjects alike. On ordinary text at equal weights the per-token router already captures most of what the subject offers. Growing subject lists are where subject-level experts earn their place most clearly.
 
 \begin{thebibliography}{9}\small
 \bibitem{shazeer2017} N. Shazeer, A. Mirhoseini, K. Maziarz, A. Davis, Q. Le, G. Hinton, and J. Dean. Outrageously large neural networks: The sparsely-gated mixture-of-experts layer. \emph{ICLR}, 2017.
@@ -192,7 +194,7 @@ Setting & Value \\
 \midrule
 Layers, width, heads & 2, 256, 4 \\
 Context, batch & 256, 24 \\
-Experts & 32, hidden 512, top-1 \\
+Experts & 32, hidden 512, top-1; top-2 rival: 33, top-2 \\
 Shared expert & 1 feed-forward layer, hidden 512, on every token \\
 Walled groups & 8 groups of 4 experts, group picked by the subject label \\
 Subject label & Learned embedding added to every token, all arms \\

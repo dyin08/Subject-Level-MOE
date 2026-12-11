@@ -1,4 +1,4 @@
-# Replication: subject experts beat a per-token MoE by +0.046 nats when subjects disagree (3 of 3 seeds)
+# Replication: subject experts beat a per-token MoE by +0.046 nats when subjects disagree (3 of 3 seeds), and a top-2 per-token MoE by +0.009
 
 Davin Yin, 2026-12-10. Repo `dyin08/Subject-Level-MOE`, verified at commit `3f2f994`. All paths below are inside `subj/`.
 
@@ -21,6 +21,19 @@ Validation loss in nats per token, lower is better. Gaps are rival minus subject
 Within a seed the standard error of a gap is 0.002 to 0.003 (1,024 paired windows).
 
 Prediction, written in `plan4_q.sh` before seeds 1 and 2 ran: the walled model beats the per-token MoE + shared expert on every seed, mean +0.05 ± 0.02. It did on every seed, and the mean landed 0.003 above the band.
+
+## Top-2 rival: +0.009, four fifths of the gain is the second expert pass
+
+Plan 14 (registered 12-10 20:06, `conflict_rep_an.py`, `runs/plan14_an.log`) adds a per-token MoE with 33 experts and top-2 routing: 19,026,432 weights against the walls' 19,026,944, two expert passes per token each. Same data, batches and windows. These runs use `BUCKET=1` (fixed expert shapes, same arithmetic; `test_top2.py`).
+
+| Seed | Top-2 per-token MoE | Walls + shared expert | Gap | Subjects won | New targets | Repeated targets |
+|---|---|---|---|---|---|---|
+| 0 | 3.850 | 3.833 | +0.017 | 8 of 8 | +0.023 | +0.005 |
+| 1 | 3.859 | 3.860 | −0.001 | 5 of 8 | +0.018 | −0.028 |
+| 2 | 3.833 | 3.822 | +0.011 | 6 of 8 | −0.007 | +0.030 |
+| Mean | 3.847 | 3.838 | +0.009 | 19 of 24 | +0.011 | +0.002 |
+
+Seed s.d. 0.009, t = 1.64 on 2 df, p = 0.24, 95% interval −0.014 to +0.031. Registered: walls beat top-2 on every seed by +0.015 to +0.05. Failed. Top-2 beats the plain per-token MoE by +0.037.
 
 ## Three arms, one model, one label
 
