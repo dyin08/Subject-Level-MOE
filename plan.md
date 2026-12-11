@@ -476,6 +476,11 @@ Result, 12-10 06:45 (`runs/wdoc_an.log`). 1,024 articles, 719 tokens on average.
 - Failed: plain label row within 0.05 of GCSR's. GCSR's label row gains 0.087 and 0.057 more.
 - The GCSR model trained 3,000 steps longer than the plain and walled models (old subjects 3.869 against 3.927 and 3.961). Gains are measured against each model's own start.
 
+**Plan 18, registered 12-11 14:58 before running: plan 17's adding test at equal training.** In plan 17 the GCSR model had 3,000 more steps than the plain and walled models. Here the plain model and the walls get the same 3,000 steps (lr 3e-4, same data, no GCSR), then the same additions: plain label row, plain 6 new experts, walls new private group (1,500 steps on philosophy, lr 1e-3, rest frozen). 2 seeds, same 128 windows per subject, gain against each model's own start.
+
+- Predictions, both seeds: GCSR's new module (+0.440, +0.379) still beats plain new experts by at least 0.05; GCSR's label row (+0.375, +0.308) still beats the plain label row by at least 0.03; walls' new group lands within 0.05 of GCSR's new module; plain new experts still make the old subjects worse (above +0.001).
+- If plain new experts come within 0.05 of GCSR's new module on either seed, plan 17's lead over plain new experts came from the extra training.
+
 **Commit when confident, registered 12-10 07:16 before running.** The fixed blend commits every document at token n. On Wikipedia at n 16 that failed: 2–4% of articles commit wrong, and a wrong language costs 11 to 12 times the gain. Instead each document commits at the first token where one model holds weight τ or more, or at token n_max. Easy documents stop early and ambiguous ones keep blending. Same scores, no new runs (`softdoc_adapt.py`). β, the generalist prior, τ and n_max are picked on even documents under a compute budget, and reported on odd ones. The budgets are the fixed blend's own compute at n 16 and n 32.
 
 - At the n 32 budget I predict the confident commit keeps at least 97% on all four tiny cases: Stack Exchange and Wikipedia, both seeds.
