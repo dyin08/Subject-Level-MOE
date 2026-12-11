@@ -240,6 +240,17 @@ class MoE(nn.Module):
         _sx = int(os.environ.get("SHEXP", "0"))  # SHEXP=n: one shared FFN (hidden n) on every token, added to the routed expert's output (DeepSeekMoE-style shared expert)
         if _sx: s.shw1 = nn.Parameter(torch.randn(d, _sx) / math.sqrt(d)); s.shw2 = nn.Parameter(torch.randn(_sx, d) / math.sqrt(_sx))
         if os.environ.get("GBIAS"): s.gbias = nn.Parameter(torch.zeros(NCL, E))  # learned per-subject router bias on top of the GSOFT prior
+        # GCSR=1: the team's GCSR residual beside the MoE: a generic low-rank residual (rank 28) plus K subject deviations (rank 22)
+        # centered on their mean, mixed by a soft router with a null choice and a sigmoid gate; the subject label is the group, with a
+        # router prior in the first 30% of steps and a persistent router loss (0.0095). GCSR=gen: the generic residual alone, rank 28 + 22K.
+        # Output weights start at zero, so a model continued from a checkpoint starts unchanged.
+        _gc = os.environ.get("GCSR")
+        if _gc:
+            K = int(os.environ.get("GCSR_K", "8")); s.gK = K; rg = 28 + (22 * K if _gc == "gen" else 0)
+            s.gA = nn.Parameter(torch.randn(d, rg) / math.sqrt(d)); s.gB = nn.Parameter(torch.zeros(rg, d))
+            if _gc != "gen":
+                s.sA = nn.Parameter(torch.randn(K, d, 22) / math.sqrt(d)); s.sB = nn.Parameter(torch.zeros(K, 22, d))
+                s.cr = nn.Linear(d, K + 1, bias=False); nn.init.zeros_(s.cr.weight); s.cg = nn.Linear(d, 1)
         s.force = None   # LongTensor [B,T] of expert ids to use instead of the router's choice
         s.ban = None     # list of expert ids the router may not pick
 
@@ -332,8 +343,22 @@ class MoE(nn.Module):
             aux = aux + (args.edl / args.aux) * edl_loss(probs, s.dom)
         if args.nudge > 0:
             aux = aux + (args.nudge / args.aux) * F.cross_entropy(logits.reshape(-1, args.experts), labels.reshape(-1))
-        if hasattr(s, "shw1"): return out * gate + F.gelu(h @ s.shw1) @ s.shw2, aux, idx
-        return out * gate, aux, idx
+        res = out * gate
+        if hasattr(s, "shw1"): res = res + F.gelu(h @ s.shw1) @ s.shw2
+        if hasattr(s, "gA"):
+            res = res + F.gelu(h @ s.gA) @ s.gB
+            if hasattr(s, "sA"):
+                K = s.gK; keep = torch.ones(K, device=h.device, dtype=h.dtype)
+                _dr = os.environ.get("GCSR_DROP")  # GCSR_DROP=c: remove subject c's deviation (and its router choice); centering over the rest
+                if _dr: keep[int(_dr)] = 0
+                Sx = torch.einsum("btkr,krd->btkd", F.gelu(torch.einsum("btd,kdr->btkr", h, s.sA)), s.sB) * keep[:, None]
+                Dv = Sx - torch.einsum("k,btkd->btd", keep / keep.sum(), Sx)[:, :, None]
+                cl = s.cr(h); lab = labels.clamp(max=K - 1)
+                if s.training and PROGRESS < 0.3: cl = cl + 2.0 * F.one_hot(lab, K + 1).to(cl.dtype)
+                if _dr: cl = cl.masked_fill(F.one_hot(torch.tensor(int(_dr), device=h.device), K + 1).bool(), float("-inf"))
+                res = res + torch.sigmoid(s.cg(h)) * torch.einsum("btk,btkd->btd", cl.softmax(-1)[..., :K], Dv)
+                if s.training: aux = aux + (0.0095 / args.aux) * F.cross_entropy(cl.reshape(-1, K + 1), lab.reshape(-1))
+        return res, aux, idx
 
 
 def dispatch(h, idx, w1, w2, E):  # top-1 batched dispatch: each token through expert idx
@@ -1170,7 +1195,7 @@ def nmi(a, b, na, nb):
 
 
 res = dict(vars(args)); res.update(params=nparam, train_secs=round(train_secs, 1), log=log)
-res.update(trainable=int(ntrain), env={k_: os.environ[k_] for k_ in ("TRAINONLY", "FFSLICE", "OUTBIAS", "SPECSEL", "CONFLICT", "DATADIR", "SHELFMIX", "SHELFR", "REPLAY", "SHEXP", "TOPK", "BUCKET") if os.environ.get(k_)})
+res.update(trainable=int(ntrain), env={k_: os.environ[k_] for k_ in ("TRAINONLY", "FFSLICE", "OUTBIAS", "SPECSEL", "CONFLICT", "DATADIR", "SHELFMIX", "SHELFR", "REPLAY", "SHEXP", "TOPK", "BUCKET", "GCSR") if os.environ.get(k_)})
 if _SHELF: res.update(shelf_gate=[round(float(GATE[b_]), 4) for b_ in (1, 2, 4, 5, 7, 8)], shelf_ms_per_step=round(_shelf_ms / max(1, args.steps), 2))
 if args.ffn == "abranch":
     res["split_checks"] = [getattr(b.ff, "checks", []) for b in model.blocks]
@@ -1225,6 +1250,26 @@ if args.tokloss_out:
             rows = np.flatnonzero(labels_nat[:, 0] == s_); ri = torch.as_tensor(rows, device=dev)
             L_nat[rows] = run(nat_x[ri], nat_yr[ri], ban=[[e for e in range(args.experts) if e not in k] for k in kp])[0]
         print("PRUNE", _pk, "kept per subject and layer:", _keep, flush=True)
+    _dk = os.environ.get("DROP")  # DROP=k: remove one subject at a time (ban its k most-used experts per layer), score every subject.
+    # DROP=wall: ban the removed subject's private group (GSHARE walls). DROP=gcsr: GCSR_DROP the subject's deviation. Writes DROP_OUT (json).
+    if _dk:
+        _rng = np.random.default_rng(4321); out_ = {"base": [float(L_nat[labels_nat[:, 0] == q].mean()) for q in range(S)], "drop": []}
+        for s_ in range(S):
+            if _dk == "gcsr":
+                os.environ["GCSR_DROP"] = str(s_); Ld = run(nat_x, nat_yr)[0]; del os.environ["GCSR_DROP"]
+            else:
+                if _dk == "wall":
+                    sh_ = int(os.environ.get("GSHARE", "0")); gs_ = (args.experts - sh_) // NCL; bl = list(range(sh_ + s_ * gs_, sh_ + (s_ + 1) * gs_))
+                    bans = [bl for _ in moes]
+                else:
+                    st = TRAIN[s_]; o = _rng.integers(0, len(st) - T - 1, 256)
+                    xt = torch.from_numpy(np.stack([st[i:i + T + 1] for i in o])).to(dev)
+                    _, rt = run(xt, torch.full_like(xt, s_))
+                    bans = [np.argsort(-np.bincount(r.ravel(), minlength=args.experts))[:int(_dk)].tolist() for r in rt]
+                Ld = run(nat_x, nat_yr, ban=bans)[0]
+            out_["drop"].append([float(Ld[labels_nat[:, 0] == q].mean()) for q in range(S)])
+            print("DROP", _dk, SUBJ[s_], " ".join(f"{v - b_:+.3f}" for v, b_ in zip(out_["drop"][-1], out_["base"])), flush=True)
+        json.dump(out_, open(os.environ["DROP_OUT"], "w")); print("saved", os.environ["DROP_OUT"]); raise SystemExit
     if os.environ.get("ROUTES_OUT"):  # ROUTES_OUT=file.npz: also save each token's expert per layer [L, N, T] on the same windows
         np.savez_compressed(os.environ["ROUTES_OUT"], nat=np.stack(run(nat_x, nat_yr)[1]))
     pos = []
