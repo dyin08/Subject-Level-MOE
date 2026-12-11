@@ -352,12 +352,17 @@ class MoE(nn.Module):
                 _dr = os.environ.get("GCSR_DROP")  # GCSR_DROP=c: remove subject c's deviation (and its router choice); centering over the rest
                 if _dr: keep[int(_dr)] = 0
                 Sx = torch.einsum("btkr,krd->btkd", F.gelu(torch.einsum("btd,kdr->btkr", h, s.sA)), s.sB) * keep[:, None]
-                Dv = Sx - torch.einsum("k,btkd->btd", keep / keep.sum(), Sx)[:, :, None]
-                cl = s.cr(h); lab = labels.clamp(max=K - 1)
-                if s.training and PROGRESS < 0.3: cl = cl + 2.0 * F.one_hot(lab, K + 1).to(cl.dtype)
+                # GCSR_NEW=1: the last module is a new subject's: left out of the centering and open only to that subject's tokens
+                _nw = bool(os.environ.get("GCSR_NEW")); cw = keep.clone()
+                if _nw: cw[K - 1] = 0
+                Dv = Sx - torch.einsum("k,btkd->btd", cw / cw.sum(), Sx)[:, :, None]
+                if _nw: Dv = torch.where((torch.arange(K, device=h.device) == K - 1)[:, None], Sx, Dv)
+                cl = s.cr(h); lab = labels.clamp(max=K - 1); _np = bool(os.environ.get("GCSR_NOPRIOR"))  # GCSR_NOPRIOR=1: no router prior or router loss
+                if s.training and not _np and PROGRESS < 0.3: cl = cl + 2.0 * F.one_hot(lab, K + 1).to(cl.dtype)
                 if _dr: cl = cl.masked_fill(F.one_hot(torch.tensor(int(_dr), device=h.device), K + 1).bool(), float("-inf"))
+                if _nw: cl = cl.masked_fill(((torch.arange(K + 1, device=h.device) == K - 1) & (lab != K - 1)[..., None]), float("-inf"))
                 res = res + torch.sigmoid(s.cg(h)) * torch.einsum("btk,btkd->btd", cl.softmax(-1)[..., :K], Dv)
-                if s.training: aux = aux + (0.0095 / args.aux) * F.cross_entropy(cl.reshape(-1, K + 1), lab.reshape(-1))
+                if s.training and not _np: aux = aux + (0.0095 / args.aux) * F.cross_entropy(cl.reshape(-1, K + 1), lab.reshape(-1))
         return res, aux, idx
 
 
@@ -1008,6 +1013,8 @@ if args.init:
             p_ = k_[:-len("l1.weight")]; E_ = args.experts
             _sd[p_ + "w1"] = _sd.pop(p_ + "l1.weight").t().unsqueeze(0).repeat(E_, 1, 1); _sd[p_ + "b1"] = _sd.pop(p_ + "l1.bias").unsqueeze(0).repeat(E_, 1)
             _sd[p_ + "w2"] = _sd.pop(p_ + "l2.weight").t().unsqueeze(0).repeat(E_, 1, 1); _sd[p_ + "b2"] = _sd.pop(p_ + "l2.bias").unsqueeze(0).repeat(E_, 1)
+    for k_ in [k for k in list(_sd) if k.endswith(".ff.cr.weight") and k in _cur and _sd[k].shape[0] < _cur[k].shape[0]]:  # GCSR grown by new modules: null choice stays last, new rows start at zero
+        _o, _t = _sd[k_], torch.zeros_like(_cur[k_]); _t[:_o.shape[0] - 1] = _o[:-1]; _t[-1] = _o[-1]; _sd[k_] = _t
     for k_ in list(_sd):  # GROW: checkpoint has fewer experts -> copy them into the first rows, new experts keep their fresh init
         if k_ in _cur and _sd[k_].shape != _cur[k_].shape and _sd[k_].shape[1:] == _cur[k_].shape[1:] and _sd[k_].shape[0] < _cur[k_].shape[0]:
             _n = _sd[k_].shape[0]; _t = _cur[k_].clone(); _t[:_n] = _sd[k_]; _sd[k_] = _t; _grown = _n
@@ -1019,6 +1026,17 @@ if args.init:
             elif n_ == "clemb.weight": _OLD[n_] = (p_, slice(0, S - 1), p_.data[:S - 1].clone())
             else: p_.requires_grad = False
         print("FREEZE_OLD: training only rows >=", _grown, "of", [k for k in _OLD], flush=True)
+_ROWS = []  # GCSR_TRAIN: (parameter, rows to restore, saved values), restored after every step
+_gt = os.environ.get("GCSR_TRAIN")  # new: only the last module (+ its router row); edit:c: only module c, routing frozen; emb: neither. All three also train the new subject's label row.
+if _gt:
+    for n_, p_ in model.named_parameters(): p_.requires_grad = False
+    def _only(p_, r_):
+        p_.requires_grad = True; m_ = torch.ones(p_.shape[0], dtype=torch.bool, device=p_.device); m_[r_] = False; _ROWS.append((p_, m_, p_.data[m_].clone()))
+    _only(model.clemb.weight, int(np.load(os.path.join(HERE, "clusters", f"{args.cl_embed}_{SUBJ[-1]}_train_tok.npy"), mmap_mode="r")[0]))  # the new subject's label row
+    for m_ in moes:
+        if _gt == "new": _only(m_.sA, m_.gK - 1); _only(m_.sB, m_.gK - 1); _only(m_.cr.weight, m_.gK - 1)
+        elif _gt.startswith("edit:"): _only(m_.sA, int(_gt[5:])); _only(m_.sB, int(_gt[5:]))
+    print("GCSR_TRAIN", _gt, "trainable rows in", len(_ROWS), "tensors", flush=True)
 if args.freeze_base:
     for n_, p_ in model.named_parameters(): p_.requires_grad = n_.startswith(("ow1", "ow2", "orouter"))
 # TRAINONLY=<preset>: train only these parameters, everything else stays at its loaded value.
@@ -1085,6 +1103,7 @@ for step in range(args.steps):
     for p_, m_, v_ in _MASK: p_.grad.mul_(m_)
     torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt.step(); sched.step()
     for p_, sl_, v_ in _OLD.values(): p_.data[sl_] = v_
+    for p_, m_, v_ in _ROWS: p_.data[m_] = v_
     for p_, m_, v_ in _MASK: p_.data.copy_(torch.where(m_, p_.data, v_))
     if step % 500 == 0 or step == args.steps - 1:
         log.append((step, round(loss.item(), 4), round(time.time() - t0, 1)))
@@ -1195,7 +1214,7 @@ def nmi(a, b, na, nb):
 
 
 res = dict(vars(args)); res.update(params=nparam, train_secs=round(train_secs, 1), log=log)
-res.update(trainable=int(ntrain), env={k_: os.environ[k_] for k_ in ("TRAINONLY", "FFSLICE", "OUTBIAS", "SPECSEL", "CONFLICT", "DATADIR", "SHELFMIX", "SHELFR", "REPLAY", "SHEXP", "TOPK", "BUCKET", "GCSR") if os.environ.get(k_)})
+res.update(trainable=int(ntrain), env={k_: os.environ[k_] for k_ in ("TRAINONLY", "FFSLICE", "OUTBIAS", "SPECSEL", "CONFLICT", "DATADIR", "SHELFMIX", "SHELFR", "REPLAY", "SHEXP", "TOPK", "BUCKET", "GCSR", "GCSR_K", "GCSR_NEW", "GCSR_TRAIN", "GCSR_NOPRIOR") if os.environ.get(k_)})
 if _SHELF: res.update(shelf_gate=[round(float(GATE[b_]), 4) for b_ in (1, 2, 4, 5, 7, 8)], shelf_ms_per_step=round(_shelf_ms / max(1, args.steps), 2))
 if args.ffn == "abranch":
     res["split_checks"] = [getattr(b.ff, "checks", []) for b in model.blocks]
