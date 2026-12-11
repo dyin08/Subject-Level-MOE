@@ -285,22 +285,32 @@ class MoE(nn.Module):
             idx = probs.argmax(-1)
         gate = torch.ones_like(idx, dtype=h.dtype)[..., None] if args.route in FIXED else probs.gather(-1, idx[..., None])
         if getattr(s, "upc", False): gate = 1 + gate - gate.detach()  # UPCYCLE: output x1, so the copied dense model is unchanged at the start; the router gets the usual gradient
-        # batched dispatch: sort tokens by expert, pad to the largest group, one bmm per weight
-        fh, fi = h.reshape(-1, h.shape[-1]), idx.reshape(-1)
-        order = torch.argsort(fi); ids = fi[order]
-        counts = torch.bincount(fi, minlength=args.experts)
-        rank = torch.arange(ids.numel(), device=h.device) - (torch.cumsum(counts, 0) - counts)[ids]
-        _up = float(os.environ.get("UNPAD", "0"))  # UNPAD=x: if padding would exceed x times the tokens, run each expert on its own tokens (same results, less memory)
-        if _up and args.delta_rank == 0 and not getattr(s, "upc", False) and args.experts * int(counts.max()) > _up * fi.numel():
-            xs, ends = fh[order], torch.cumsum(counts, 0).tolist()
-            ob = torch.cat([F.gelu(xs[a:b] @ s.w1[e]) @ s.w2[e] for e, (a, b) in enumerate(zip([0] + ends[:-1], ends)) if b > a])
+        # TOPK=2: each token goes through its two highest-scoring experts, outputs weighted by their router probabilities renormalised
+        # over the two (Mixtral-style). Per-token routing only. Unset: top-1, unchanged.
+        _k2 = os.environ.get("TOPK") == "2" and s.force is None and args.route not in FIXED
+        if _k2:
+            g2, i2 = probs.topk(2, -1); idx, idx2 = i2[..., 0], i2[..., 1]; g2 = g2 / g2.sum(-1, keepdim=True)
+        def disp(ix):  # batched dispatch: sort tokens by expert, pad to the largest group, one bmm per weight
+            fh, fi = h.reshape(-1, h.shape[-1]), ix.reshape(-1)
+            order = torch.argsort(fi); ids = fi[order]
+            counts = torch.bincount(fi, minlength=args.experts)
+            rank = torch.arange(ids.numel(), device=h.device) - (torch.cumsum(counts, 0) - counts)[ids]
+            _up = float(os.environ.get("UNPAD", "0"))  # UNPAD=x: if padding would exceed x times the tokens, run each expert on its own tokens (same results, less memory)
+            if _up and args.delta_rank == 0 and not getattr(s, "upc", False) and args.experts * int(counts.max()) > _up * fi.numel():
+                xs, ends = fh[order], torch.cumsum(counts, 0).tolist()
+                ob = torch.cat([F.gelu(xs[a:b] @ s.w1[e]) @ s.w2[e] for e, (a, b) in enumerate(zip([0] + ends[:-1], ends)) if b > a])
+            else:
+                buf = fh.new_zeros(args.experts, int(counts.max()), fh.shape[-1]).index_put((ids, rank), fh[order])
+                ob = s.experts(buf)[ids, rank]
+            return torch.empty_like(fh).index_put((order,), ob).view_as(h)
+        if _k2:
+            out = disp(idx) * g2[..., :1] + disp(idx2) * g2[..., 1:]; gate = torch.ones_like(gate)
         else:
-            buf = fh.new_zeros(args.experts, int(counts.max()), fh.shape[-1]).index_put((ids, rank), fh[order])
-            ob = s.experts(buf)[ids, rank]
-        out = torch.empty_like(fh).index_put((order,), ob).view_as(h)
+            out = disp(idx)
         if not s.training:
             top2 = probs.topk(2, -1).values; s.last_gm = (top2[..., 0], top2[..., 0] - top2[..., 1])
         onehot = F.one_hot(idx, args.experts).float()
+        if _k2: onehot = (onehot + F.one_hot(idx2, args.experts).float()) / 2  # balance counts both choices
         aux = args.experts * (onehot.mean((0, 1)) * probs.mean((0, 1))).sum()
         if args.edl > 0 and s.training:
             aux = aux + (args.edl / args.aux) * edl_loss(probs, s.dom)
@@ -1144,7 +1154,7 @@ def nmi(a, b, na, nb):
 
 
 res = dict(vars(args)); res.update(params=nparam, train_secs=round(train_secs, 1), log=log)
-res.update(trainable=int(ntrain), env={k_: os.environ[k_] for k_ in ("TRAINONLY", "FFSLICE", "OUTBIAS", "SPECSEL", "CONFLICT", "DATADIR", "SHELFMIX", "SHELFR", "REPLAY") if os.environ.get(k_)})
+res.update(trainable=int(ntrain), env={k_: os.environ[k_] for k_ in ("TRAINONLY", "FFSLICE", "OUTBIAS", "SPECSEL", "CONFLICT", "DATADIR", "SHELFMIX", "SHELFR", "REPLAY", "SHEXP", "TOPK") if os.environ.get(k_)})
 if _SHELF: res.update(shelf_gate=[round(float(GATE[b_]), 4) for b_ in (1, 2, 4, 5, 7, 8)], shelf_ms_per_step=round(_shelf_ms / max(1, args.steps), 2))
 if args.ffn == "abranch":
     res["split_checks"] = [getattr(b.ff, "checks", []) for b in model.blocks]

@@ -63,6 +63,7 @@ The last two findings point at one untested design. On a large per-token MoE, a 
 | 3b | Full width, seed 1 (plan 11) | 7 | done 12-10 01:14 |
 | 3c | Wikipedia, seed 1 (plan 12) | 4 | done 12-10 06:30 |
 | 3d | Wikipedia, equal disk (plan 13) | 5 | 12-10 22:35 at the 19:42 pace (step 32,000 of 60,000; restarted 07:37 after a reset; slowed by a shared GPU) |
+| 3e | Conflict data, top-2 rival (plan 14) | 3 | 12-11 about 02:00 |
 | 4 | Report section | 0 | 12-10 18:00 |
 
 Two runs at a time saturate the M3 GPU. Together they do about 10 MoE-8 steps per second, measured on 12-07. Finish times were revised 12-08 09:30 and assume an open lid. Plan 6 finished at 09:21 instead of 04:30 because the machine slept for parts of the night. Each night asleep adds about 8 hours. The failed gate (12-08 19:44) replaced plan 9's 20 hours of equal-disk rivals with 11 hours on Wikipedia.
@@ -340,6 +341,13 @@ Result, 12-10 06:45 (`runs/wdoc_an.log`). 1,024 articles, 719 tokens on average.
 - An equal-disk win needs at least +0.03 on 7 of 8 languages on both seeds. Below that on either seed, the tie holds on languages too.
 - About 8.5 hours for both seeds side by side, 0.34 s per step (`runq.py`, `plan13_an.py`).
 - Second prediction, added 12-10 17:34 with the generalists at step 9,500 of 60,000 and no plan 13 score yet. On Stack Exchange the per-subject gap to MoE 88 follows the subject's distinctiveness (KL of its word frequencies from the 8-subject average): gap = −0.071 + 0.331 × distinctiveness on windows, r = 0.87, same pattern on both seeds (`distinct_an.py`, not registered). Wikipedia's mean distinctiveness is 0.49, twice the largest Stack Exchange value, so the line gives +0.093. It is an extrapolation; I keep the +0.02 to +0.10 band and move the bet to +0.07.
+
+**Plan 14, registered 12-10 20:06 before running: the conflict-data win against a top-2 per-token MoE.** On conflict data the walled model with a shared expert beats the plain per-token MoE by +0.046 on 3 seeds. It also runs two expert passes per token against one, and carries 2.8% more weights. The rival that matched it exactly, the per-token MoE with the same shared expert, lost 0.027 to the plain one, so that match is weak. Plan 14 adds the standard way to spend a second pass: a per-token MoE with 33 experts and top-2 routing, gates renormalised over the two (`TOPK=2`), no shared expert. It matches the walled model in weights (19,026,944 against 19,026,432) and in expert passes per token. Everything else as before: full width, 2 layers, CONFLICT=3796, 9,000 steps, told the subject, seeds 0–2, the same 1,024 validation windows. The top-1 code path is unchanged: a 20-step check gives bit-identical losses before and after the change.
+
+- I predict top-2 beats the plain per-token MoE by 0 to +0.03 (bet +0.015).
+- I predict the walled model beats top-2 on every seed, with a 3-seed mean of +0.015 to +0.05 (bet +0.03).
+- A fair win at equal weights and equal compute needs all 3 seeds above zero and a 3-seed 95% interval above zero. All seeds above zero with the interval reaching zero is a lean. A mean below +0.01 or any seed below zero means the +0.046 came from the second expert pass, and the report will say so.
+- One run at a time after plan 13, to stay under 10 GB; about an hour each (`runq.py`, `conflict_rep_an.py`).
 
 **Commit when confident, registered 12-10 07:16 before running.** The fixed blend commits every document at token n. On Wikipedia at n 16 that failed: 2–4% of articles commit wrong, and a wrong language costs 11 to 12 times the gain. Instead each document commits at the first token where one model holds weight τ or more, or at token n_max. Easy documents stop early and ambiguous ones keep blending. Same scores, no new runs (`softdoc_adapt.py`). β, the generalist prior, τ and n_max are picked on even documents under a compute budget, and reported on odd ones. The budgets are the fixed blend's own compute at n 16 and n 32.
 

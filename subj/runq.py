@@ -205,6 +205,18 @@ for sd in (0, 1):
 script("an:plan13", f"{PY} plan13_an.py > runs/plan13_an.log 2>&1 && touch runs/plan13_done", "runs/plan13_done",
        ["tokloss/p13w_m88gen_s0.npz", "tokloss/p13w_m88gen_s1.npz"], 65)
 
+# ---- plan 14 (plan.md, registered 12-10 20:06): conflict data, walls + shared expert against a top-2 per-token MoE of equal weights and
+#      expert passes (33 experts, TOPK=2, no shared expert), seeds 0-2. One run at a time, after plan 13, to stay under 10 GB. ----
+M14 = "--layers 2 --d 256 --T 256 --bs 24 --hid 512 --heads 4 --ffn moe --experts 33 --cl_embed lab8".split()
+CE14 = {"CONFLICT": "3796", "UNPAD": "3", "TOPK": "2"}
+prev14 = ["tokloss/p13w_m88gen_s0.npz", "tokloss/p13w_m88gen_s1.npz"]
+for sd in (0, 1, 2):
+    pair_tf(f"FX33L2K2_flat_c3796_s{sd}", M14 + ["--steps", "9000", "--seed", str(sd), "--out", "runs/conf.jsonl"], f"fx33l2k2_flat_c3796_s{sd}",
+            M14 + "--eval_seqs 128 --out runs/_test.jsonl --tag _tl".split(), 33, 70, env=CE14, big=True, deps=prev14)
+    prev14 = [f"tokloss/fx33l2k2_flat_c3796_s{sd}.npz"]
+script("an:plan14", f"{PY} conflict_rep_an.py > runs/plan14_an.log 2>&1 && touch runs/plan14_done", "runs/plan14_done",
+       [f"tokloss/fx33l2k2_flat_c3796_s{sd}.npz" for sd in range(3)], 71)
+
 # ---- scheduler ----
 def ps():
     out = subprocess.run(["ps", "-Ao", "pid=,command="], capture_output=True, text=True).stdout.splitlines()
