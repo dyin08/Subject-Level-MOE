@@ -19,7 +19,7 @@ T = "--d 128 --layers 2 --heads 4 --T 128 --bs 16 --cl_embed lab8 --hid 384 --ff
 C = T + "--eval_seqs 128 --out runs/_test.jsonl --tag _tl".split()
 FW = "--layers 2 --d 256 --T 256 --bs 24 --hid 512 --heads 4 --ffn moe --experts 8 --cl_embed lab8".split()
 CF = FW + "--eval_seqs 128 --out runs/_test.jsonl --tag _tl".split()
-WM = [("0.15", "0.12"), ("0.2", "0.16"), ("0.2", "0.16")]  # GPU memory allowance by attempt (x 17.8 GB); two slots stay under 10 GB
+WM = [("0.12", "0.10")] * 3  # GPU memory allowance by attempt (x 17.8 GB). Was 0.15/0.2; lowered 12-10 23:25 after one top-2 run reached 10.2 GB
 DRY = "--dry" in sys.argv
 
 def log(msg):
@@ -212,7 +212,7 @@ CE14 = {"CONFLICT": "3796", "UNPAD": "3", "TOPK": "2"}
 prev14 = ["tokloss/p13w_m88gen_s0.npz", "tokloss/p13w_m88gen_s1.npz"]
 for sd in (0, 1, 2):
     pair_tf(f"FX33L2K2_flat_c3796_s{sd}", M14 + ["--steps", "9000", "--seed", str(sd), "--out", "runs/conf.jsonl"], f"fx33l2k2_flat_c3796_s{sd}",
-            M14 + "--eval_seqs 128 --out runs/_test.jsonl --tag _tl".split(), 33, 70, env=CE14, big=True, deps=prev14)
+            M14 + "--eval_seqs 128 --out runs/_test.jsonl --tag _tl".split(), 33, 70, env=CE14, deps=prev14)
     prev14 = [f"tokloss/fx33l2k2_flat_c3796_s{sd}.npz"]
 script("an:plan14", f"{PY} conflict_rep_an.py > runs/plan14_an.log 2>&1 && touch runs/plan14_done", "runs/plan14_done",
        [f"tokloss/fx33l2k2_flat_c3796_s{sd}.npz" for sd in range(3)], 71)
