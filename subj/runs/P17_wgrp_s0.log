@@ -1,0 +1,7 @@
+init: <All keys matched successfully> grown from 88
+FREEZE_OLD: training only rows >= 88 of ['blocks.0.ff.w1', 'blocks.0.ff.w2', 'blocks.0.ff.router.weight', 'blocks.1.ff.w1', 'blocks.1.ff.w2', 'blocks.1.ff.router.weight', 'clemb.weight']
+step 0 loss 4.9481 t 0.9
+step 500 loss 4.5477 t 89.8
+step 1000 loss 4.4504 t 153.8
+step 1499 loss 4.3615 t 226.3
+RESULT P17_wgrp_s0 {"loss_nat": 4.001, "loss_spliced": 4.1186, "loss_sp_near": 4.2799, "loss_sp_far": 4.0438, "L1_nmi": 0.2049, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.0487, "removal_other": 0.0016, "removal_specificity": 45.5429, "swap_other_minus_own": 0.1663, "train_secs": 226.3}

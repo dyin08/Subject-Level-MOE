@@ -1,0 +1,39 @@
+17a, deleting a subject [predicted: plain 6 banned selectivity <= 3.3; plain 1 banned <= 5; walls others exactly 0, own +0.05 to +0.15; walls > GCSR > plain; GCSR own rise smallest]
+  seed 0:
+    plain MoE, 6 experts banned    own rise +0.2492 (range +0.1552 to +0.3249) | others +0.14373 (largest 2.6e-01) | selectivity 1.7x
+    plain MoE, 1 expert banned     own rise +0.0443 (range +0.0211 to +0.0638) | others +0.02152 (largest 6.4e-02) | selectivity 2.1x
+    walls, private group banned    own rise +0.1145 (range +0.0496 to +0.1872) | others +0.00000 (largest 0.0e+00) | selectivity infx
+    GCSR, module deleted           own rise +0.0032 (range +0.0018 to +0.0051) | others +0.00006 (largest 4.9e-04) | selectivity 50.4x
+  seed 1:
+    plain MoE, 6 experts banned    own rise +0.3064 (range +0.1293 to +0.4230) | others +0.20082 (largest 4.1e-01) | selectivity 1.5x
+    plain MoE, 1 expert banned     own rise +0.0622 (range +0.0312 to +0.1079) | others +0.02598 (largest 7.1e-02) | selectivity 2.4x
+    walls, private group banned    own rise +0.1087 (range +0.0480 to +0.1643) | others +0.00000 (largest 0.0e+00) | selectivity infx
+    GCSR, module deleted           own rise +0.0037 (range +0.0021 to +0.0051) | others +0.00011 (largest 5.1e-04) | selectivity 33.2x
+
+17b, adding philosophy [predicted: plain new experts forget +0.002 to +0.05; GCSR new module and walls new group 0; plain fine-tune >= +0.10; plain replay +0.01 to +0.05; plain new experts and walls new group end below GCSR new module on philosophy; plain label row within 0.05 of GCSR's]
+  seed 0:
+    GCSR: before: old 3.8694, philosophy 4.8461
+      label row                      weights    128 | philosophy after 4.4714, gain +0.3748 ± 0.0158 | old subjects +0.00000 ± 0.00000 (largest token change 0.0e+00) | biology +0.0000
+      new module                     weights 11,648 | philosophy after 4.4059, gain +0.4403 ± 0.0171 | old subjects +0.00000 ± 0.00000 (largest token change 5.2e-06) | biology +0.0000
+      edit biology's module          weights 11,392 | philosophy after 4.4364, gain +0.4098 ± 0.0170 | old subjects +0.05044 ± 0.00307 (largest token change 8.3e+00) | biology +0.2836
+      half replay                    weights    all | philosophy after 4.0514, gain +0.7948 ± 0.0318 | old subjects +0.03411 ± 0.00207 (largest token change 8.5e+00) | biology +0.0333
+    plain MoE: before: old 3.9271, philosophy 4.8193
+      label row                      weights    128 | philosophy after 4.5310, gain +0.2884 ± 0.0130 | old subjects +0.00000 ± 0.00000 (largest token change 0.0e+00) | biology +0.0000
+      6 new experts                  weights  1.19M | philosophy after 4.5070, gain +0.3123 ± 0.0138 | old subjects +0.00226 ± 0.00031 (largest token change 7.5e+00) | biology +0.0027
+      whole model, philosophy only   weights    all | philosophy after 3.9946, gain +0.8247 ± 0.0375 | old subjects +0.59484 ± 0.01925 (largest token change 1.3e+01) | biology +0.3162
+      half replay                    weights    all | philosophy after 4.0912, gain +0.7281 ± 0.0295 | old subjects +0.02031 ± 0.00223 (largest token change 1.0e+01) | biology +0.0238
+    walls: before: old 3.9610, philosophy 4.9161
+      new private group              weights  1.19M | philosophy after 4.4757, gain +0.4404 ± 0.0166 | old subjects +0.00000 ± 0.00000 (largest token change 0.0e+00) | biology +0.0000
+  seed 1:
+    GCSR: before: old 3.8717, philosophy 4.7920
+      label row                      weights    128 | philosophy after 4.4838, gain +0.3082 ± 0.0096 | old subjects +0.00000 ± 0.00000 (largest token change 0.0e+00) | biology +0.0000
+      new module                     weights 11,648 | philosophy after 4.4135, gain +0.3785 ± 0.0123 | old subjects -0.00000 ± 0.00000 (largest token change 6.2e-06) | biology -0.0000
+      edit biology's module          weights 11,392 | philosophy after 4.4413, gain +0.3507 ± 0.0105 | old subjects +0.06207 ± 0.00357 (largest token change 8.0e+00) | biology +0.3390
+      half replay                    weights    all | philosophy after 4.0522, gain +0.7398 ± 0.0290 | old subjects +0.03289 ± 0.00192 (largest token change 7.8e+00) | biology +0.0292
+    plain MoE: before: old 3.9344, philosophy 4.7855
+      label row                      weights    128 | philosophy after 4.5347, gain +0.2508 ± 0.0088 | old subjects +0.00000 ± 0.00000 (largest token change 0.0e+00) | biology +0.0000
+      6 new experts                  weights  1.19M | philosophy after 4.5213, gain +0.2642 ± 0.0090 | old subjects +0.00468 ± 0.00037 (largest token change 7.4e+00) | biology +0.0035
+      whole model, philosophy only   weights    all | philosophy after 3.9925, gain +0.7931 ± 0.0366 | old subjects +0.63622 ± 0.02105 (largest token change 1.4e+01) | biology +0.3200
+      half replay                    weights    all | philosophy after 4.0949, gain +0.6907 ± 0.0286 | old subjects +0.01877 ± 0.00202 (largest token change 7.5e+00) | biology +0.0173
+    walls: before: old 3.9669, philosophy 4.8338
+      new private group              weights  1.19M | philosophy after 4.4860, gain +0.3478 ± 0.0134 | old subjects +0.00000 ± 0.00000 (largest token change 0.0e+00) | biology +0.0000

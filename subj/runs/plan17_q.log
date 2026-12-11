@@ -1,0 +1,65 @@
+12-11 13:32 queue started
+12-11 13:32 start P17_newexp_s0
+12-11 13:47 start P17_wgrp_s0
+12-11 13:56 start P17_emb_s0
+12-11 13:57 restart: walls jobs at GPU allowance 0.15 after P17_wgrp_s0 ran out of memory at 0.09
+12-11 13:57 P17_newexp_s0 already running; left to finish on its own
+12-11 13:57 P17_emb_s0 already running; left to finish on its own
+12-11 13:57 queue started
+12-11 13:58 start P17_wgrp_s0
+12-11 13:59 start sc17_emb_s0
+12-11 14:01 start P17_wbefore_s0
+12-11 14:02 done P17_wgrp_s0
+12-11 14:02 done sc17_emb_s0
+12-11 14:02 done P17_wbefore_s0
+12-11 14:02 start sc17_newexp_s0
+12-11 14:04 start sc17_wgrp_s0
+12-11 14:05 start sc17_wbefore_s0
+12-11 14:07 done sc17_newexp_s0
+12-11 14:07 done sc17_wgrp_s0
+12-11 14:07 done sc17_wbefore_s0
+12-11 14:07 start sc17_flat9_s0
+12-11 14:09 start sc17_phonly_s0
+12-11 14:10 start sc17_phrep_s0
+12-11 14:12 done sc17_flat9_s0
+12-11 14:12 done sc17_phonly_s0
+12-11 14:12 done sc17_phrep_s0
+12-11 14:12 start sc17_dflat6_s0
+12-11 14:14 start sc17_dflat1_s0
+12-11 14:15 start sc17_dwall_s0
+12-11 14:17 done sc17_dflat6_s0
+12-11 14:17 done sc17_dflat1_s0
+12-11 14:17 done sc17_dwall_s0
+12-11 14:17 start P17_newexp_s1
+12-11 14:18 start P17_wgrp_s1
+12-11 14:20 start P17_emb_s1
+12-11 14:26 FAILED P17_newexp_s1 (exit 1); see runs/P17_newexp_s1.log
+12-11 14:26 start sc17_newexp_s1
+12-11 14:28 done P17_emb_s1
+12-11 14:28 done sc17_newexp_s1
+12-11 14:28 start sc17_wgrp_s1
+12-11 14:30 start sc17_emb_s1
+12-11 14:32 done P17_wgrp_s1
+12-11 14:32 done sc17_wgrp_s1
+12-11 14:32 done sc17_emb_s1
+12-11 14:32 start P17_wbefore_s1
+12-11 14:33 start sc17_wbefore_s1
+12-11 14:35 start sc17_flat9_s1
+12-11 14:36 done P17_wbefore_s1
+12-11 14:36 done sc17_wbefore_s1
+12-11 14:36 done sc17_flat9_s1
+12-11 14:36 start PH_only_s1
+12-11 14:38 start PH_rep_s1
+12-11 14:39 start sc17_dflat6_s1
+12-11 14:43 done sc17_dflat6_s1
+12-11 14:43 start sc17_dflat1_s1
+12-11 14:46 FAILED PH_only_s1 (exit 1); see runs/PH_only_s1.log
+12-11 14:46 done sc17_dflat1_s1
+12-11 14:46 start sc17_phonly_s1
+12-11 14:48 start sc17_phrep_s1
+12-11 14:50 FAILED PH_rep_s1 (exit 1); see runs/PH_rep_s1.log
+12-11 14:50 done sc17_phonly_s1
+12-11 14:50 done sc17_phrep_s1
+12-11 14:50 start sc17_dwall_s1
+12-11 14:52 done sc17_dwall_s1
+12-11 14:52 queue finished

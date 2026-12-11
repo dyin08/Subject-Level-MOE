@@ -443,6 +443,39 @@ Result, 12-10 06:45 (`runs/wdoc_an.log`). 1,024 articles, 719 tokens on average.
 - **17a, deleting a subject.** Plain MoE: ban the subject's 6 most-used experts per layer, and separately its 1 most-used. Walls: ban its 6 private experts. Selectivity = own rise over the other subjects' mean rise. Predictions, both seeds: plain MoE with 6 banned has others at 30% or more of own (selectivity 3.3 or less, as registered for 15b at 11:02); 1 banned, selectivity 5 or less; walls leave others exactly unchanged and raise own by +0.05 to +0.15; selectivity ranks walls above GCSR (50×, 33×) above plain MoE; GCSR's own rise (+0.003) is the smallest of the four.
 - **17b, adding philosophy.** 1,500 steps on philosophy only unless stated. Plain MoE: label row only (lr 1e-3, rest frozen); 6 new experts open to every token, plus their router rows and the label row (lr 1e-3, rest frozen); whole model on philosophy only (lr 3e-4); half replay (lr 3e-4). Walls: a new private group of 6 experts for philosophy, plus router rows and label row (lr 1e-3, rest frozen). Gain is measured against each model's own start (walls: the grown model before training). Predictions, both seeds: plain new experts make the old subjects worse by +0.002 to +0.05, because old tokens can route to them; GCSR new module and walls new group change them by 0; plain whole-model fine-tune makes them worse by +0.10 or more; plain replay by +0.01 to +0.05; plain new experts and walls new group (1.19M weights each) end at a lower philosophy loss than GCSR's new module (11.6K); the plain label row gain is within 0.05 of GCSR's. If plain new experts also leave the old subjects unchanged (under 0.001 on both seeds), GCSR's no-forgetting is not distinctive against a per-token MoE.
 
+**Plan 17 result (12-11 14:55, `subj/plan17_an.py`, `runs/plan17_an.log`): GCSR adds a subject as well as walls at a hundredth of the weights, with no forgetting; for deleting, walls are clean and GCSR's module holds little of its subject.** Three training runs (`P17_newexp_s1`, `PH_only_s1`, `PH_rep_s1`) finished all 1,500 steps and saved, then ran out of memory in the extra evaluation after training; the saved checkpoints were scored.
+
+17a, deleting a subject (mean over the 8 subjects, seed 0 / seed 1):
+
+| Model, what is removed | Own rise | Others' rise | Selectivity |
+|---|---|---|---|
+| Plain MoE, 6 experts | +0.249 / +0.306 | +0.144 / +0.201 | 1.7× / 1.5× |
+| Plain MoE, 1 expert | +0.044 / +0.062 | +0.022 / +0.026 | 2.1× / 2.4× |
+| Walls, private group | +0.115 / +0.109 | 0 / 0 | ∞ |
+| GCSR, module | +0.003 / +0.004 | +0.0001 / +0.0001 | 50× / 33× |
+
+- All five deletion predictions held: plain 6 at 3.3× or less, plain 1 at 5× or less, walls exactly 0 for others with own in +0.05 to +0.15, walls above GCSR above plain, GCSR's own rise the smallest.
+- A GCSR module is 20 to 30 times more selective than a plain MoE's experts. But deleting it removes a thirtieth of what deleting a subject's walls removes.
+
+17b, adding philosophy (gain against each model's own start; old subjects = mean change on the 8 trained subjects; seed 0 / seed 1):
+
+| Model, arm | Weights trained | Philosophy gain | Old subjects |
+|---|---|---|---|
+| GCSR, label row | 128 | +0.375 / +0.308 | 0 / 0 |
+| GCSR, new module | 11,648 | +0.440 / +0.379 | 0 / 0 |
+| GCSR, edit biology's module | 11,392 | +0.410 / +0.351 | +0.050 / +0.062 |
+| GCSR, half replay | all | +0.795 / +0.740 | +0.034 / +0.033 |
+| Plain MoE, label row | 128 | +0.288 / +0.251 | 0 / 0 |
+| Plain MoE, 6 new experts | 1.19M | +0.312 / +0.264 | +0.002 / +0.005 |
+| Plain MoE, whole model on philosophy | all | +0.825 / +0.793 | +0.595 / +0.636 |
+| Plain MoE, half replay | all | +0.728 / +0.691 | +0.020 / +0.019 |
+| Walls, new private group | 1.19M | +0.440 / +0.348 | 0 / 0 |
+
+- Held: plain new experts make old subjects worse, +0.0023 and +0.0047 (band +0.002 to +0.05); GCSR new module and walls new group change them by 0; whole-model fine-tune +0.59 and +0.64 (at least +0.10); plain replay +0.020 and +0.019 (+0.01 to +0.05).
+- Failed: plain new experts and walls new group end at a lower philosophy loss than GCSR's new module. They end higher: 4.507 / 4.521 and 4.476 / 4.486, against 4.406 / 4.414. The 11.6K-weight module gains as much as the walls' 1.19M-weight group and 0.12 more than the plain MoE's new experts.
+- Failed: plain label row within 0.05 of GCSR's. GCSR's label row gains 0.087 and 0.057 more.
+- The GCSR model trained 3,000 steps longer than the plain and walled models (old subjects 3.869 against 3.927 and 3.961). Gains are measured against each model's own start.
+
 **Commit when confident, registered 12-10 07:16 before running.** The fixed blend commits every document at token n. On Wikipedia at n 16 that failed: 2–4% of articles commit wrong, and a wrong language costs 11 to 12 times the gain. Instead each document commits at the first token where one model holds weight τ or more, or at token n_max. Easy documents stop early and ambiguous ones keep blending. Same scores, no new runs (`softdoc_adapt.py`). β, the generalist prior, τ and n_max are picked on even documents under a compute budget, and reported on odd ones. The budgets are the fixed blend's own compute at n 16 and n 32.
 
 - At the n 32 budget I predict the confident commit keeps at least 97% on all four tiny cases: Stack Exchange and Wikipedia, both seeds.

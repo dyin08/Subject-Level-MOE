@@ -1,0 +1,7 @@
+init: <All keys matched successfully> grown from 0
+GCSR_TRAIN emb trainable rows in 1 tensors
+step 0 loss 4.7593 t 0.9
+step 500 loss 4.5741 t 108.3
+step 1000 loss 4.4195 t 214.0
+step 1499 loss 4.4884 t 319.2
+RESULT P17_emb_s1 {"loss_nat": 3.9806, "loss_spliced": 4.1042, "loss_sp_near": 4.2829, "loss_sp_far": 4.0231, "L1_nmi": 0.0495, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.0612, "removal_other": 0.0284, "removal_specificity": 3.0543, "swap_other_minus_own": 0.0766, "train_secs": 319.2}
