@@ -145,6 +145,52 @@ New experts only & 3.915 & 4.757 & 3.921 & 4.781 \\
 
 Keep-and-add beats the best single model, half replay, by 0.036 and 0.040 on the old subjects and by 0.109 and 0.094 on music (Table~\ref{tab:add}). Training on music alone forgets the old subjects by 0.65 nats. Training only the new experts protects them but learns music 0.74 to 0.76 nats worse. Keep-and-add uses the same update steps and loads no more weights per document than any single-model arm. It stores two models, and the old subjects cannot get worse because their model never changes.
 
+\section{GCSR modules against per-token and walled experts}
+\label{sec:gcsr-mod}
+
+We compare GCSR's modularity with two alternatives on eight Stack Exchange subjects, using small models told the subject (width 128, 2 layers, vocabulary 4,096). The \emph{plain} model is a per-token MoE with 88 experts (18M weights). \emph{Walls} has 40 shared experts plus 6 private experts per subject that no other subject can reach. \emph{GCSR} continues the plain model for 3,000 steps with the GCSR residual: a generic part of rank 28 and eight centered subject modules of rank 22, each module 11K weights, with a soft router that has a null choice and a sigmoid gate, as in Section~\ref{sec:scale}. The router's early prior uses the subject label, so each module serves one subject. Losses are means over subjects, 128 windows per subject, on 2 seeds; every change is measured from each model's own start.
+
+\paragraph{Adding a subject: GCSR matches walls at 1\% of the weights, with zero forgetting.} Philosophy never appears in training. Each arm trains for 1,500 steps on philosophy alone, all other weights frozen, unless it says otherwise (Table~\ref{tab:gcsr-add}). GCSR's new module is a ninth module, routed only from philosophy tokens and left out of the centering, trained with its router row and philosophy's label row. It gains 0.440 and 0.379 nats and moves no old-subject token by more than $6\times10^{-6}$ nats. A new private group in the walled model gains the same, 0.440 and 0.348, with 100 times the weights. Six new experts in the plain MoE gain less, 0.312 and 0.264, and make the old subjects worse, because their tokens can route to the new experts. Editing biology's GCSR module, the subject closest to philosophy, gains less than a new module and makes biology worse by 0.28 and 0.34 nats. Retraining the whole model gains the most: on philosophy alone it destroys the old subjects (0.59 and 0.64 nats), and with half old-subject replay it still costs 0.02 to 0.03 nats on every old subject.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{llccc}
+\toprule
+Model & Arm & Weights trained & Philosophy gain & Forgetting \\
+\midrule
+GCSR & Label row & 128 & 0.375 / 0.308 & 0 / 0 \\
+GCSR & New module & 11,648 & \textbf{0.440 / 0.379} & \textbf{0 / 0} \\
+GCSR & Edit biology's module & 11,392 & 0.410 / 0.351 & 0.050 / 0.062 \\
+GCSR & Half replay & all & 0.795 / 0.740 & 0.034 / 0.033 \\
+Walls & New private group & 1.19M & 0.440 / 0.348 & 0 / 0 \\
+Plain & Label row & 128 & 0.288 / 0.251 & 0 / 0 \\
+Plain & 6 new experts & 1.19M & 0.312 / 0.264 & 0.002 / 0.005 \\
+Plain & Whole model, philosophy only & all & 0.825 / 0.793 & 0.595 / 0.636 \\
+Plain & Half replay & all & 0.728 / 0.691 & 0.020 / 0.019 \\
+\bottomrule
+\end{tabular}
+\caption{Adding philosophy, seed 0 / seed 1. Gain is the drop in philosophy loss; forgetting is the mean rise in loss on the eight trained subjects (nats per token).}
+\label{tab:gcsr-add}
+\end{table}
+
+\paragraph{Deleting a subject: GCSR is $20$--$30\times$ more selective than a per-token MoE.} We remove one subject at a time and score all eight (Table~\ref{tab:gcsr-del}). In the plain MoE, banning the subject's most-used experts hurts the other subjects 42 to 66\% as much as the subject itself: selectivity 1.5 to $2.4\times$. Deleting a GCSR module raises its subject's loss by 0.003 to 0.004 nats and the others' by 0.0001: selectivity $50\times$ and $33\times$. Walls are fully selective: banning a subject's private group leaves every other subject exactly unchanged and raises its own loss by 0.11 nats. A GCSR module holds a thirtieth of that. Split by word type, deleting a module makes the subject's over-used words (at least twice as frequent as in the pool) worse by 0.040 and 0.048 nats and its under-used words (under half) better by 0.034: a module raises its subject's own vocabulary and lowers other subjects' vocabulary.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{llccc}
+\toprule
+Model & Removed & Own subject & Other subjects & Selectivity \\
+\midrule
+Plain & 6 most-used experts & 0.249 / 0.306 & 0.144 / 0.201 & $1.7\times$ / $1.5\times$ \\
+Plain & 1 most-used expert & 0.044 / 0.062 & 0.022 / 0.026 & $2.1\times$ / $2.4\times$ \\
+Walls & Private group & 0.115 / 0.109 & 0 / 0 & $\infty$ \\
+GCSR & Module & 0.003 / 0.004 & 0.0001 / 0.0001 & $50\times$ / $33\times$ \\
+\bottomrule
+\end{tabular}
+\caption{Deleting one subject, seed 0 / seed 1: rise in loss (nats per token), mean over the eight subjects. Selectivity is the own rise over the other subjects' rise.}
+\label{tab:gcsr-del}
+\end{table}
+
 \section{Conclusion}
 
 Subject structure is real at scale. A subject-level routing loss lowers the loss of a 104M-parameter MoE by 0.0098 nats, and topic-grouped residual experts beat shuffled ones by 0.0053 nats on every seed. Two settings turn subject structure into a win over a per-token MoE told the subject. When subjects disagree, walled subject experts beat a per-token MoE by 0.046 nats at equal steps, and the win grows with the disagreement; a top-2 per-token MoE with the same two expert passes recovers four fifths of it. When subjects arrive over time, a copy for the new subject beats every single-model update on old and new subjects alike. On ordinary text at equal weights the per-token router already captures most of what the subject offers. Growing subject lists are where subject-level experts earn their place most clearly.
