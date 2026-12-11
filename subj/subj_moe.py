@@ -296,11 +296,27 @@ class MoE(nn.Module):
             counts = torch.bincount(fi, minlength=args.experts)
             rank = torch.arange(ids.numel(), device=h.device) - (torch.cumsum(counts, 0) - counts)[ids]
             _up = float(os.environ.get("UNPAD", "0"))  # UNPAD=x: if padding would exceed x times the tokens, run each expert on its own tokens (same results, less memory)
+            # BUCKET=1: group sizes rounded up to a few fixed sizes, so MPS builds a bounded set of shapes (same results; UNPAD's
+            # varying shapes grew host memory without limit). Unpadded: each expert runs on a window of its rounded size over a
+            # zero-extended copy, and rows past its own tokens are masked to zero.
+            _bk = os.environ.get("BUCKET") == "1"
+            _rnd = lambda m: -(-m // max(16, 1 << max(0, m.bit_length() - 3))) * max(16, 1 << max(0, m.bit_length() - 3))
             if _up and args.delta_rank == 0 and not getattr(s, "upc", False) and args.experts * int(counts.max()) > _up * fi.numel():
                 xs, ends = fh[order], torch.cumsum(counts, 0).tolist()
-                ob = torch.cat([F.gelu(xs[a:b] @ s.w1[e]) @ s.w2[e] for e, (a, b) in enumerate(zip([0] + ends[:-1], ends)) if b > a])
+                if _bk:
+                    n_ = xs.shape[0]; xe = torch.cat([xs, xs.new_zeros(n_ + 16, xs.shape[1])]); ob = xs.new_zeros(2 * n_ + 16, xs.shape[1])
+                    ar = torch.arange(2 * n_ + 16, device=xs.device)
+                    for e, (a, b) in enumerate(zip([0] + ends[:-1], ends)):
+                        if b > a:
+                            M = _rnd(b - a); y = F.gelu(xe[a:a + M] @ s.w1[e]) @ s.w2[e]
+                            ob[a:a + M] += y * (ar[:M] < b - a).to(y.dtype)[:, None]
+                    ob = ob[:n_]
+                else:
+                    ob = torch.cat([F.gelu(xs[a:b] @ s.w1[e]) @ s.w2[e] for e, (a, b) in enumerate(zip([0] + ends[:-1], ends)) if b > a])
             else:
-                buf = fh.new_zeros(args.experts, int(counts.max()), fh.shape[-1]).index_put((ids, rank), fh[order])
+                mx = int(counts.max())
+                if _bk: mx = _rnd(mx)
+                buf = fh.new_zeros(args.experts, mx, fh.shape[-1]).index_put((ids, rank), fh[order])
                 ob = s.experts(buf)[ids, rank]
             return torch.empty_like(fh).index_put((order,), ob).view_as(h)
         if _k2:
@@ -1154,7 +1170,7 @@ def nmi(a, b, na, nb):
 
 
 res = dict(vars(args)); res.update(params=nparam, train_secs=round(train_secs, 1), log=log)
-res.update(trainable=int(ntrain), env={k_: os.environ[k_] for k_ in ("TRAINONLY", "FFSLICE", "OUTBIAS", "SPECSEL", "CONFLICT", "DATADIR", "SHELFMIX", "SHELFR", "REPLAY", "SHEXP", "TOPK") if os.environ.get(k_)})
+res.update(trainable=int(ntrain), env={k_: os.environ[k_] for k_ in ("TRAINONLY", "FFSLICE", "OUTBIAS", "SPECSEL", "CONFLICT", "DATADIR", "SHELFMIX", "SHELFR", "REPLAY", "SHEXP", "TOPK", "BUCKET") if os.environ.get(k_)})
 if _SHELF: res.update(shelf_gate=[round(float(GATE[b_]), 4) for b_ in (1, 2, 4, 5, 7, 8)], shelf_ms_per_step=round(_shelf_ms / max(1, args.steps), 2))
 if args.ffn == "abranch":
     res["split_checks"] = [getattr(b.ff, "checks", []) for b in model.blocks]

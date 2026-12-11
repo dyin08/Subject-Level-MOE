@@ -16,8 +16,8 @@ def manual(m, h, k):
                 e = i[b, t, j]; out[b, t] += v[b, t, j] * (F.gelu(h[b, t] @ m.w1[e]) @ m.w2[e])
     return out
 torch.manual_seed(0); ok = True
-for unpad in ("0", "3"):
-    os.environ["UNPAD"] = unpad
+for unpad, bucket in (("0", "0"), ("3", "0"), ("3", "1")):
+    os.environ["UNPAD"], os.environ["BUCKET"] = unpad, bucket
     for k in (1, 2):
         if k == 2: os.environ["TOPK"] = "2"
         else: os.environ.pop("TOPK", None)
@@ -30,10 +30,10 @@ for unpad in ("0", "3"):
         g1 = m.w1.grad.abs().sum((1, 2))
         miss = [e for e in used if g1[e] == 0]; unused_grad = [e for e in range(33) if e not in used and g1[e] != 0]
         rg = m.router.weight.grad.abs().sum().item()
-        print(f"UNPAD={unpad} top-{k}: max |out - hand| {err:.2e} | experts used {len(used)}, used with zero grad {miss}, unused with grad {unused_grad} | router grad {rg:.3f} | aux {aux.item():.4f}")
+        print(f"UNPAD={unpad} BUCKET={bucket} top-{k}: max |out - hand| {err:.2e} | experts used {len(used)}, used with zero grad {miss}, unused with grad {unused_grad} | router grad {rg:.3f} | aux {aux.item():.4f}")
         ok &= err < 1e-5 and not miss and not unused_grad and rg > 0
 # balance term: with top-2, counts average both choices, so they sum to 1
-os.environ["TOPK"] = "2"; torch.manual_seed(2); m = MoE(); h = torch.randn(4, 50, 16)
+os.environ["TOPK"], os.environ["BUCKET"] = "2", "0"; torch.manual_seed(2); m = MoE(); h = torch.randn(4, 50, 16)
 p = m.router(h).softmax(-1); i2 = p.topk(2, -1).indices
 f = (F.one_hot(i2[..., 0], 33).float() + F.one_hot(i2[..., 1], 33).float()).mean((0, 1)) / 2
 _, aux, _ = m(h, None); want = 33 * (f * p.mean((0, 1))).sum()
