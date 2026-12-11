@@ -399,13 +399,42 @@ Result, 12-10 06:45 (`runs/wdoc_an.log`). 1,024 articles, 719 tokens on average.
 - Not falsified: the specific-target gap is positive on both Stack Exchange seeds and on Wikipedia, every subject every time. The size missed my band: +0.24 and +0.26 against +0.02 to +0.10.
 - A copy is far better on words its subject over-uses and far worse on words its subject under-uses (another subject's vocabulary showing up). The shared majority sits slightly against the copies. These three cancel to the tie.
 
-- Plan 15a, 15b and 15d stopped 12-11 11:20 at the team's request, before any were scored: the paper's model is GCSR, which needs no new accuracy check. Two philosophy runs (`PH_only_s0`, `PH_rep_s0`) finished and stay unscored. Plan 16 replaces them.
+- Plan 15a, 15b and 15d stopped 12-11 11:22 at the team's request, before any were scored: the paper's model is GCSR, which needs no new accuracy check. Two philosophy runs (`PH_only_s0`, `PH_rep_s0`) finished and stay unscored. Plan 16 replaces them.
 
 **Plan 16, registered 12-11 11:37 before running: two additions to the GCSR paper, on a small GCSR model.** The team's GCSR summary already covers deleting, swapping and editing a module. This plan adds (a) what a deleted module takes with it, and (b) adding a new subject as a new module instead of editing an old one, which answers the summary's weakness that editing overwrites the module's original subject (Catalan +1.12).
 
 - Model: the tiny MoE 88 (`A_flat_s0`, `A_flat_s1`), continued 3,000 steps at lr 3e-4 with the GCSR residual from `subj_moe.py` (generic residual rank 28, 8 centered subject modules rank 22, soft router with a null choice, sigmoid gate, router prior in the first 30% of steps, router loss 0.0095). Differences from the team's K10: the prior uses the subject label, not label-free clusters, so modules map one-to-one to subjects (a best case for modularity); width 128, 2 layers; a module is 11K weights. Scoring on 128 windows per subject.
 - **16a, deletion by word type.** Drop subject k's module (its router choice masked, centering over the rest) and score all 8 subjects. Word types per subject as in 15c (over-used at least 2x, shared, under-used below half). Predictions: the own subject rises +0.005 to +0.05 and the other subjects' mean rise is under a tenth of that (selectivity at least 10; the team's Stack Exchange value is 60x), both seeds; the own rise on over-used words is at least twice the rise on shared words, both seeds. Falsified if selectivity is under 10 or the word-type ratio under 2 on either seed.
 - **16b, adding philosophy.** Philosophy never seen in training (label row starts at zero). 1,500 steps on philosophy only, lr 1e-3, no router prior or router loss, everything else frozen, in three arms: label only (the philosophy label row); new module (a 9th module, open only to philosophy tokens and left out of the centering, plus its router row and the label row); edit (biology's module, the subject closest to philosophy in word use, plus the label row; routing frozen). Reference: half replay of the whole model (9th module, half philosophy and half old subjects, lr 3e-4). Gain = loss before (the base with a zero label row) minus loss after, on philosophy. Forgetting = mean change on the old 8 subjects. Predictions, both seeds: the new module leaves the old subjects unchanged (by construction; the smoke test moved no token by more than 2e-6); its philosophy gain is above the label-only gain and at least half the edit arm's; the edit arm raises biology by at least +0.005. Falsified if the new module's gain is under half the edit arm's on either seed.
+
+**Plan 16 result (12-11 13:00, `subj/plan16_an.py`, `runs/plan16_an.log`): adding a subject as a new module beats editing an old one and forgets nothing; deleting a module removes its subject's words and gives back other subjects' words.** Three training runs (`GC_gcsr_s0`, `AD_rep_s0`, `AD_rep_s1`) ran out of memory in the extra evaluation after training. Each had saved its checkpoint first, and the checkpoints were scored separately.
+
+16a, deleting one subject's module (mean over the 8 subjects):
+
+| Seed | Own rise | Others' rise | Selectivity | Over-used words | Shared words | Under-used words |
+|---|---|---|---|---|---|---|
+| 0 | +0.0032 | +0.00006 | 50× | +0.040 | −0.003 | −0.034 |
+| 1 | +0.0037 | +0.00011 | 33× | +0.048 | −0.003 | −0.034 |
+
+- Own rise: failed on the small side. +0.0032 and +0.0037 against +0.005 to +0.05; per subject +0.0018 to +0.0051.
+- Selectivity at least 10: held, 50× and 33× (team, Stack Exchange: 60×).
+- Over-used rise at least twice the shared rise: held on both seeds. The ratio itself is negative, since shared words get slightly better.
+- A module raises its subject's over-used words and lowers words the subject under-uses. Deleting it costs +0.04 on the first and gives back 0.034 on the second. The two cancel to the small net rise.
+
+16b, adding philosophy (gain = loss before minus loss after; old subjects = mean change on the 8 trained subjects):
+
+| Arm | Weights trained | Philosophy gain, s0 / s1 | Old subjects, s0 / s1 | Biology, s0 / s1 |
+|---|---|---|---|---|
+| Label row only | 128 | +0.375 / +0.308 | 0 / 0 | 0 / 0 |
+| New module | 11,648 | +0.440 / +0.379 | 0 / 0 | 0 / 0 |
+| Edit biology's module | 11,392 | +0.410 / +0.351 | +0.050 / +0.062 | +0.284 / +0.339 |
+| Half replay, whole model | 18M | +0.795 / +0.740 | +0.034 / +0.033 | +0.033 / +0.029 |
+
+- New module leaves old subjects unchanged: held. Largest token change 5e-6 and 6e-6.
+- New module above label only: held, +0.066 and +0.070.
+- New module at least half the edit arm's gain: held. It beats the edit arm by +0.031 and +0.028 at the same size.
+- Edit raises biology at least +0.005: held, +0.28 and +0.34. Gain / forgetting 8.1 and 5.7 (team, French edit: 5.2).
+- Half replay gains about twice as much on philosophy and moves every old subject by +0.03.
 
 **Commit when confident, registered 12-10 07:16 before running.** The fixed blend commits every document at token n. On Wikipedia at n 16 that failed: 2–4% of articles commit wrong, and a wrong language costs 11 to 12 times the gain. Instead each document commits at the first token where one model holds weight τ or more, or at token n_max. Easy documents stop early and ambiguous ones keep blending. Same scores, no new runs (`softdoc_adapt.py`). β, the generalist prior, τ and n_max are picked on even documents under a compute budget, and reported on odd ones. The budgets are the fixed blend's own compute at n 16 and n 32.
 

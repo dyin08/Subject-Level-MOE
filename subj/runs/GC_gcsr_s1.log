@@ -1,0 +1,9 @@
+init: _IncompatibleKeys(missing_keys=['blocks.0.ff.gA', 'blocks.0.ff.gB', 'blocks.0.ff.sA', 'blocks.0.ff.sB', 'blocks.0.ff.cr.weight', 'blocks.0.ff.cg.weight', 'blocks.0.ff.cg.bias', 'blocks.1.ff.gA', 'blocks.1.ff.gB', 'blocks.1.ff.sA', 'blocks.1.ff.sB', 'blocks.1.ff.cr.weight', 'blocks.1.ff.cg.weight', 'blocks.1.ff.cg.bias'], unexpected_keys=[]) grown from 0
+step 0 loss 3.8999 t 3.5
+step 500 loss 4.1685 t 199.8
+step 1000 loss 3.6772 t 415.5
+step 1500 loss 4.132 t 621.7
+step 2000 loss 4.0653 t 842.2
+step 2500 loss 3.8413 t 1045.7
+step 2999 loss 3.7993 t 1221.4
+RESULT GC_gcsr_s1 {"loss_nat": 3.8543, "loss_spliced": 3.9675, "loss_sp_near": 4.1532, "loss_sp_far": 3.8757, "L1_nmi": 0.0526, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.0711, "removal_other": 0.0273, "removal_specificity": 3.2075, "swap_other_minus_own": 0.0805, "train_secs": 1221.4}

@@ -1,0 +1,49 @@
+init: <All keys matched successfully> grown from 8
+step 0 loss 4.0823 t 1.2
+step 500 loss 4.3132 t 185.3
+step 1000 loss 4.0203 t 357.2
+step 1499 loss 4.1269 t 522.3
+Traceback (most recent call last):
+  File "/Users/davinyin1/Downloads/CS2420/CS2420 Projects/subj/subj_moe.py", line 1395, in <module>
+    Ls, _ = run(xt, yt, force=[int(m[s]) for m in match])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/davinyin1/Downloads/CS2420/CS2420 Projects/subj/subj_moe.py", line 1151, in run
+    lg, _, idxs = model(xb[:, :-1], yb[:, :-1])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/davinyin1/Downloads/CS2420/CS2420 Projects/subj/subj_moe.py", line 937, in forward
+    h, a, i = b(h, labels); aux = aux + a; idxs.append(i)
+              ^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/davinyin1/Downloads/CS2420/CS2420 Projects/subj/subj_moe.py", line 772, in forward
+    y, aux, idx = s.ff(s.ln2(h), labels)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/davinyin1/Downloads/CS2420/CS2420 Projects/subj/subj_moe.py", line 336, in forward
+    out = disp(idx)
+          ^^^^^^^^^
+  File "/Users/davinyin1/Downloads/CS2420/CS2420 Projects/subj/subj_moe.py", line 331, in disp
+    ob = s.experts(buf)[ids, rank]
+         ^^^^^^^^^^^^^^
+  File "/Users/davinyin1/Downloads/CS2420/CS2420 Projects/subj/subj_moe.py", line 262, in experts
+    return torch.bmm(F.gelu(torch.bmm(buf, s.w1)), s.w2)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: MPS backend out of memory (MPS allocated: 2.10 GiB, other allocations: 10.22 MiB, max allowed: 1.60 GiB). Tried to allocate 44.00 MiB on shared pool. Use PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.0 to disable upper limit for memory allocations (may cause system failure).

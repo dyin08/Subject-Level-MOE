@@ -1,0 +1,19 @@
+16a, deleting one subject's GCSR module [predicted: own +0.005 to +0.05; selectivity >= 10; over-used / shared rise >= 2]
+  seed 0: own rise +0.0032 (range +0.0018 to +0.0051) | others +0.00006 | selectivity 50x (per subject 39x median)
+    own rise by word type: over-used +0.0403 | shared -0.0027 | under-used -0.0340 | over-used / shared -15.1
+    per subject own rise: math +0.0018, physics +0.0025, biology +0.0036, chemistry +0.0029, cs +0.0018, law +0.0026, history +0.0051, cooking +0.0049
+  seed 1: own rise +0.0037 (range +0.0021 to +0.0051) | others +0.00011 | selectivity 33x (per subject 30x median)
+    own rise by word type: over-used +0.0482 | shared -0.0029 | under-used -0.0340 | over-used / shared -16.3
+    per subject own rise: math +0.0041, physics +0.0021, biology +0.0044, chemistry +0.0029, cs +0.0024, law +0.0038, history +0.0050, cooking +0.0051
+
+16b, adding philosophy [predicted: new module leaves old subjects unchanged; its gain > label-only and >= half the edit arm's; edit raises biology >= +0.005]
+  seed 0: before: old 3.8694, philosophy 4.8461
+    label row only             philosophy gain +0.3748 ± 0.0158 | old subjects +0.00000 ± 0.00000 (largest token change 0.0e+00) | biology +0.0000 | gain / forgetting inf
+    new module                 philosophy gain +0.4403 ± 0.0171 | old subjects +0.00000 ± 0.00000 (largest token change 5.2e-06) | biology +0.0000 | gain / forgetting inf
+    edit biology's module      philosophy gain +0.4098 ± 0.0170 | old subjects +0.05044 ± 0.00307 (largest token change 8.3e+00) | biology +0.2836 | gain / forgetting 8.1
+    half replay, whole model   philosophy gain +0.7948 ± 0.0318 | old subjects +0.03411 ± 0.00207 (largest token change 8.5e+00) | biology +0.0333 | gain / forgetting 23.3
+  seed 1: before: old 3.8717, philosophy 4.7920
+    label row only             philosophy gain +0.3082 ± 0.0096 | old subjects +0.00000 ± 0.00000 (largest token change 0.0e+00) | biology +0.0000 | gain / forgetting inf
+    new module                 philosophy gain +0.3785 ± 0.0123 | old subjects -0.00000 ± 0.00000 (largest token change 6.2e-06) | biology -0.0000 | gain / forgetting inf
+    edit biology's module      philosophy gain +0.3507 ± 0.0105 | old subjects +0.06207 ± 0.00357 (largest token change 8.0e+00) | biology +0.3390 | gain / forgetting 5.7
+    half replay, whole model   philosophy gain +0.7398 ± 0.0290 | old subjects +0.03289 ± 0.00192 (largest token change 7.8e+00) | biology +0.0292 | gain / forgetting 22.5

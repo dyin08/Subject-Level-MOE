@@ -1,0 +1,7 @@
+init: <All keys matched successfully> grown from 0
+GCSR_TRAIN edit:2 trainable rows in 5 tensors
+step 0 loss 4.7697 t 0.9
+step 500 loss 4.4924 t 113.5
+step 1000 loss 4.2918 t 215.9
+step 1499 loss 4.4362 t 338.0
+RESULT AD_edit_s1 {"loss_nat": 3.9715, "loss_spliced": 4.089, "loss_sp_near": 4.2692, "loss_sp_far": 3.9985, "L1_nmi": 0.0498, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.076, "removal_other": 0.0361, "removal_specificity": 3.0646, "swap_other_minus_own": 0.0733, "train_secs": 338.0}

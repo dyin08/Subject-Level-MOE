@@ -1,0 +1,7 @@
+init: <All keys matched successfully> grown from 0
+GCSR_TRAIN emb trainable rows in 1 tensors
+step 0 loss 4.7697 t 0.8
+step 500 loss 4.5195 t 89.0
+step 1000 loss 4.3379 t 179.5
+step 1499 loss 4.4658 t 288.2
+RESULT AD_emb_s1 {"loss_nat": 3.9209, "loss_spliced": 4.0478, "loss_sp_near": 4.2261, "loss_sp_far": 3.9578, "L1_nmi": 0.0491, "L3_nmi": null, "L3_matched_acc": null, "removal_own": 0.0691, "removal_other": 0.03, "removal_specificity": 3.031, "swap_other_minus_own": 0.0735, "train_secs": 288.2}

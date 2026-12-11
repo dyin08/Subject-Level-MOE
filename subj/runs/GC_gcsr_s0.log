@@ -1,0 +1,52 @@
+init: _IncompatibleKeys(missing_keys=['blocks.0.ff.gA', 'blocks.0.ff.gB', 'blocks.0.ff.sA', 'blocks.0.ff.sB', 'blocks.0.ff.cr.weight', 'blocks.0.ff.cg.weight', 'blocks.0.ff.cg.bias', 'blocks.1.ff.gA', 'blocks.1.ff.gB', 'blocks.1.ff.sA', 'blocks.1.ff.sB', 'blocks.1.ff.cr.weight', 'blocks.1.ff.cg.weight', 'blocks.1.ff.cg.bias'], unexpected_keys=[]) grown from 0
+step 0 loss 3.8228 t 1.0
+step 500 loss 3.9597 t 177.2
+step 1000 loss 4.0943 t 381.2
+step 1500 loss 3.7915 t 594.9
+step 2000 loss 4.1469 t 816.6
+step 2500 loss 4.0486 t 1022.8
+step 2999 loss 4.069 t 1216.2
+Traceback (most recent call last):
+  File "/Users/davinyin1/Downloads/CS2420/CS2420 Projects/subj/subj_moe.py", line 1395, in <module>
+    Ls, _ = run(xt, yt, force=[int(m[s]) for m in match])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/davinyin1/Downloads/CS2420/CS2420 Projects/subj/subj_moe.py", line 1151, in run
+    lg, _, idxs = model(xb[:, :-1], yb[:, :-1])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/davinyin1/Downloads/CS2420/CS2420 Projects/subj/subj_moe.py", line 937, in forward
+    h, a, i = b(h, labels); aux = aux + a; idxs.append(i)
+              ^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/davinyin1/Downloads/CS2420/CS2420 Projects/subj/subj_moe.py", line 772, in forward
+    y, aux, idx = s.ff(s.ln2(h), labels)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/davinyin1/Downloads/CS2420/CS2420 Projects/subj/subj_moe.py", line 336, in forward
+    out = disp(idx)
+          ^^^^^^^^^
+  File "/Users/davinyin1/Downloads/CS2420/CS2420 Projects/subj/subj_moe.py", line 331, in disp
+    ob = s.experts(buf)[ids, rank]
+         ^^^^^^^^^^^^^^
+  File "/Users/davinyin1/Downloads/CS2420/CS2420 Projects/subj/subj_moe.py", line 262, in experts
+    return torch.bmm(F.gelu(torch.bmm(buf, s.w1)), s.w2)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: MPS backend out of memory (MPS allocated: 2.11 GiB, other allocations: 10.20 MiB, max allowed: 1.60 GiB). Tried to allocate 44.00 MiB on shared pool. Use PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.0 to disable upper limit for memory allocations (may cause system failure).
