@@ -1250,6 +1250,17 @@ if args.tokloss_out:
             rows = np.flatnonzero(labels_nat[:, 0] == s_); ri = torch.as_tensor(rows, device=dev)
             L_nat[rows] = run(nat_x[ri], nat_yr[ri], ban=[[e for e in range(args.experts) if e not in k] for k in kp])[0]
         print("PRUNE", _pk, "kept per subject and layer:", _keep, flush=True)
+    if os.environ.get("ROUTES_OUT"):  # ROUTES_OUT=file.npz: also save each token's expert per layer [L, N, T] on the same windows
+        np.savez_compressed(os.environ["ROUTES_OUT"], nat=np.stack(run(nat_x, nat_yr)[1]))
+    pos = []
+    for s_ in ([] if os.environ.get("EVALX") else range(S)):
+        st = VAL[s_]; step = (len(st) - T - 1) // args.eval_seqs
+        e = np.flatnonzero(st == meta["eos"]); a = np.arange(len(st))
+        last = np.r_[-1, e][np.searchsorted(e, a, side="left")]  # last EOS strictly before a
+        since = a - last - 1  # tokens of the same document before a
+        pos.append(np.stack([since[i * step + 1:i * step + T + 1] for i in range(args.eval_seqs)]))
+    np.savez_compressed(args.tokloss_out, loss=L_nat, x=nat_x.cpu().numpy(), subj=labels_nat, dpos=np.concatenate(pos) if pos else np.zeros(0))
+    print("saved", args.tokloss_out)
     _dk = os.environ.get("DROP")  # DROP=k: remove one subject at a time (ban its k most-used experts per layer), score every subject.
     # DROP=wall: ban the removed subject's private group (GSHARE walls). DROP=gcsr: GCSR_DROP the subject's deviation. Writes DROP_OUT (json).
     if _dk:
@@ -1269,18 +1280,8 @@ if args.tokloss_out:
                 Ld = run(nat_x, nat_yr, ban=bans)[0]
             out_["drop"].append([float(Ld[labels_nat[:, 0] == q].mean()) for q in range(S)])
             print("DROP", _dk, SUBJ[s_], " ".join(f"{v - b_:+.3f}" for v, b_ in zip(out_["drop"][-1], out_["base"])), flush=True)
-        json.dump(out_, open(os.environ["DROP_OUT"], "w")); print("saved", os.environ["DROP_OUT"]); raise SystemExit
-    if os.environ.get("ROUTES_OUT"):  # ROUTES_OUT=file.npz: also save each token's expert per layer [L, N, T] on the same windows
-        np.savez_compressed(os.environ["ROUTES_OUT"], nat=np.stack(run(nat_x, nat_yr)[1]))
-    pos = []
-    for s_ in ([] if os.environ.get("EVALX") else range(S)):
-        st = VAL[s_]; step = (len(st) - T - 1) // args.eval_seqs
-        e = np.flatnonzero(st == meta["eos"]); a = np.arange(len(st))
-        last = np.r_[-1, e][np.searchsorted(e, a, side="left")]  # last EOS strictly before a
-        since = a - last - 1  # tokens of the same document before a
-        pos.append(np.stack([since[i * step + 1:i * step + T + 1] for i in range(args.eval_seqs)]))
-    np.savez_compressed(args.tokloss_out, loss=L_nat, x=nat_x.cpu().numpy(), subj=labels_nat, dpos=np.concatenate(pos) if pos else np.zeros(0))
-    print("saved", args.tokloss_out); raise SystemExit
+        json.dump(out_, open(os.environ["DROP_OUT"], "w")); print("saved", os.environ["DROP_OUT"])
+    raise SystemExit
 if args.swap_out:  # cluster-swap test: correct cluster vs adjustment off vs each wrong cluster
     def _pass():
         torch.manual_seed(0); Ls, Rs = [], []

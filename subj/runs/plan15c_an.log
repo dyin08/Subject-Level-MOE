@@ -1,0 +1,16 @@
+Stack Exchange seed 0: all targets -0.0102
+  specific (x2 or more)        share of targets 17.3% | gap +0.2374 ± 0.0121 | subjects won 8/8 | by subject +0.116 +0.214 +0.409 +0.175 +0.217 +0.350 +0.228 +0.189
+  shared                       share of targets 78.7% | gap -0.0298 ± 0.0053 | subjects won 1/8 | by subject +0.023 -0.054 -0.053 -0.046 -0.036 -0.038 -0.031 -0.004
+  rare in subject (under x0.5) share of targets  3.9% | gap -0.5786 ± 0.0312 | subjects won 0/8 | by subject -0.401 -0.575 -0.519 -0.682 -0.703 -0.831 -0.462 -0.455
+Stack Exchange seed 1: all targets +0.0008
+  specific (x2 or more)        share of targets 17.3% | gap +0.2630 ± 0.0108 | subjects won 8/8 | by subject +0.168 +0.247 +0.383 +0.205 +0.293 +0.309 +0.267 +0.231
+  shared                       share of targets 78.7% | gap -0.0234 ± 0.0053 | subjects won 1/8 | by subject +0.010 -0.060 -0.024 -0.054 -0.022 -0.016 -0.007 -0.013
+  rare in subject (under x0.5) share of targets  3.9% | gap -0.5852 ± 0.0308 | subjects won 0/8 | by subject -0.447 -0.637 -0.590 -0.609 -0.592 -0.881 -0.451 -0.474
+Wikipedia seed 0: all targets -0.0083
+  specific (x2 or more)        share of targets 35.7% | gap +0.1156 ± 0.0079 | subjects won 8/8 | by subject +0.127 +0.137 +0.077 +0.123 +0.128 +0.127 +0.109 +0.095
+  shared                       share of targets 58.3% | gap -0.0229 ± 0.0059 | subjects won 1/8 | by subject -0.036 -0.033 -0.069 -0.004 -0.054 -0.043 -0.015 +0.071
+  rare in subject (under x0.5) share of targets  5.9% | gap -0.6041 ± 0.0304 | subjects won 0/8 | by subject -0.485 -0.570 -0.647 -0.619 -0.753 -0.709 -0.618 -0.433
+Wikipedia seed 1: all targets +0.0192
+  specific (x2 or more)        share of targets 35.7% | gap +0.1442 ± 0.0081 | subjects won 8/8 | by subject +0.148 +0.180 +0.098 +0.163 +0.176 +0.138 +0.141 +0.110
+  shared                       share of targets 58.3% | gap +0.0005 ± 0.0059 | subjects won 2/8 | by subject -0.013 -0.012 -0.037 +0.037 -0.009 -0.024 -0.009 +0.071
+  rare in subject (under x0.5) share of targets  5.9% | gap -0.5393 ± 0.0301 | subjects won 0/8 | by subject -0.419 -0.426 -0.550 -0.712 -0.666 -0.533 -0.625 -0.384
