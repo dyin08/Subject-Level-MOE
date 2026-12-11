@@ -63,7 +63,7 @@ The last two findings point at one untested design. On a large per-token MoE, a 
 | 3b | Full width, seed 1 (plan 11) | 7 | done 12-10 01:14 |
 | 3c | Wikipedia, seed 1 (plan 12) | 4 | done 12-10 06:30 |
 | 3d | Wikipedia, equal disk (plan 13) | 5 | done 12-10 22:42 |
-| 3e | Conflict data, top-2 rival (plan 14) | 3 | started 12-10 22:42; restarted 12-11 00:37 with fixed expert shapes (`BUCKET=1`, 4.4 GB a run); seeds 0 and 1 side by side from 01:17, seed 2 after seed 0 |
+| 3e | Conflict data, top-2 rival (plan 14) | 3 | started 12-10 22:42; restarted 12-11 00:37 with fixed expert shapes (`BUCKET=1`, 4.4 GB a run); done 12-11 14:00: walls vs top-2 +0.009 (p = 0.24) |
 | 4 | Report section | 0 | 12-10 18:00 |
 
 Two runs at a time saturate the M3 GPU. Together they do about 10 MoE-8 steps per second, measured on 12-07. Finish times were revised 12-08 09:30 and assume an open lid. Plan 6 finished at 09:21 instead of 04:30 because the machine slept for parts of the night. Each night asleep adds about 8 hours. The failed gate (12-08 19:44) replaced plan 9's 20 hours of equal-disk rivals with 11 hours on Wikipedia.
@@ -368,17 +368,19 @@ Result, 12-10 06:45 (`runs/wdoc_an.log`). 1,024 articles, 719 tokens on average.
 - Second restart, 12-11 00:37. At allowance 0.12 the GPU ran out of memory at step 1, three times (`runs/FX33L2K2_flat_c3796_s0_try2.log`). The 10 GB was not the GPU: a memory map showed GPU memory flat at 2.2 GB and host memory growing. With `UNPAD=3` every expert runs on exactly its own tokens, so tensor shapes change every step, and the GPU library keeps every shape it has seen. A 600-step check of that dispatch alone grew 0.4 GB in 20 seconds. `BUCKET=1` rounds each expert's group up to one of a few fixed sizes and masks the extra rows to zero; the same check stays flat at 1.5 GB. The arithmetic is the same: `test_top2.py` matches the hand computation exactly with and without it. Plan 14 now runs with `BUCKET=1` at the old allowance (0.2). The walled and plain arms ran without it; the change touches memory use, not results.
 - Check at step 1,000 (12-11 01:16): memory flat at 4.4 GB, against 9.9 GB before. Loss 5.805 and 5.686 at steps 500 and 1,000, against 5.796 and 5.711 in the first try; rounding differences grow over steps, so the curves match but not to the bit. Seeds 0 and 1 now run side by side.
 
-**Plan 14, two of three seeds (12-11 10:55, `runs/plan14_an_2seeds.log`): the conflict-data win is the second expert pass. The registered rule is already decided.**
+**Plan 14, three seeds (12-11 14:00, `runs/plan14_an.log`; seeds 0 and 1 first reported 10:55): the conflict-data win is the second expert pass. Walls lead top-2 by +0.009, p = 0.24.**
 
 | Seed | Walls + shared vs top-2 | Subjects | New targets | Repeated targets | Top-2 vs plain |
 |---|---|---|---|---|---|
 | 0 | +0.017 ± 0.002 | 8 of 8 | +0.023 | +0.005 | +0.022 |
 | 1 | −0.001 ± 0.002 | 5 of 8 | +0.018 | −0.028 | +0.041 |
+| 2 | +0.011 ± 0.002 | 6 of 8 | −0.007 | +0.030 | +0.048 |
+| Mean | +0.009 | 19 of 24 | +0.011 | +0.002 | +0.037 |
 
-- Rule registered 12-10 20:06: any seed below zero means the +0.046 came from the second expert pass. Seed 1 is below zero, so seed 2 cannot change the verdict, only the mean.
-- Predictions: walls beat top-2 on every seed by +0.015 to +0.05: failed (mean +0.008). Top-2 beats plain by 0 to +0.03: held on seed 0, above the band on seed 1.
-- Walls still lead on new targets on both seeds (+0.023, +0.018) and give it back on repeated ones. Not registered; descriptive only.
-- Seed 2 started 10:37.
+- Rule registered 12-10 20:06: any seed below zero means the +0.046 came from the second expert pass. Seed 1 is below zero, so the verdict is set. Across 3 seeds: +0.009, seed s.d. 0.009, 95% interval −0.014 to +0.031.
+- Predictions: walls beat top-2 on every seed by +0.015 to +0.05: failed (mean +0.009; seed 1 below zero). Top-2 beats plain by 0 to +0.03: held on seed 0, above the band on seeds 1 and 2.
+- The new-target lead seen on seeds 0 and 1 (+0.023, +0.018) reverses on seed 2 (−0.007). Not registered; descriptive only.
+- Against the plain per-token MoE, walls win +0.046 (p = 0.020, 24 of 24 subjects), the number in the report; four fifths of it (+0.037) is the second expert pass.
 
 **Plan 15, registered 12-11 11:02 before running: three niche tests and the team's GCSR residual.** Tiny model (width 128, context 128, batch 16), real Stack Exchange text, told the subject, seeds 0 and 1. All scoring on 128 windows per subject (4 times the 32 used for Claim C), paired. New runs use `BUCKET=1` (same arithmetic). A smoke test on 8 windows per subject ran before this entry; it touched removal only and is noted there.
 

@@ -1,0 +1,22 @@
+seed 0: 1024 windows x 256 targets | loss: plain 3.8716, per-token + shared 3.8997, walls + shared 3.8332, top-2 3.8497
+  walls + shared expert vs plain per-token MoE           +0.0385 ± 0.0026 (8/8 subjects) | new +0.0950 ± 0.0026 | repeated -0.0351 ± 0.0039
+  walls + shared expert vs per-token MoE + shared expert +0.0665 ± 0.0020 (8/8 subjects) | new +0.0627 ± 0.0024 | repeated +0.0701 ± 0.0030
+  walls + shared expert vs top-2 per-token MoE, 33 experts +0.0166 ± 0.0020 (8/8 subjects) | new +0.0230 ± 0.0024 | repeated +0.0048 ± 0.0031
+seed 1: 1024 windows x 256 targets | loss: plain 3.9001, per-token + shared 3.9258, walls + shared 3.8602, top-2 3.8589
+  walls + shared expert vs plain per-token MoE           +0.0399 ± 0.0025 (8/8 subjects) | new +0.1113 ± 0.0028 | repeated -0.0537 ± 0.0039
+  walls + shared expert vs per-token MoE + shared expert +0.0656 ± 0.0020 (8/8 subjects) | new +0.0843 ± 0.0024 | repeated +0.0404 ± 0.0029
+  walls + shared expert vs top-2 per-token MoE, 33 experts -0.0014 ± 0.0019 (5/8 subjects) | new +0.0177 ± 0.0026 | repeated -0.0283 ± 0.0029
+seed 2: 1024 windows x 256 targets | loss: plain 3.8807, per-token + shared 3.9086, walls + shared 3.8220, top-2 3.8328
+  walls + shared expert vs plain per-token MoE           +0.0588 ± 0.0022 (8/8 subjects) | new +0.0961 ± 0.0026 | repeated +0.0067 ± 0.0034
+  walls + shared expert vs per-token MoE + shared expert +0.0866 ± 0.0022 (8/8 subjects) | new +0.0621 ± 0.0024 | repeated +0.1162 ± 0.0036
+  walls + shared expert vs top-2 per-token MoE, 33 experts +0.0109 ± 0.0021 (6/8 subjects) | new -0.0071 ± 0.0024 | repeated +0.0297 ± 0.0032
+
+3 seeds, walls + shared expert vs plain per-token MoE: mean +0.0457 | new +0.1008 | repeated -0.0274 | subjects won 24/24
+    seed s.d. 0.0113, t = 6.99 on 2 df, p = 0.020, 95% interval +0.0176 to +0.0738
+    by subject (mean over seeds): math +0.044, physics +0.050, biology +0.023, chemistry +0.041, cs +0.039, law +0.054, history +0.045, cooking +0.069
+3 seeds, walls + shared expert vs per-token MoE + shared expert: mean +0.0729 | new +0.0697 | repeated +0.0756 | subjects won 24/24
+    seed s.d. 0.0119, t = 10.63 on 2 df, p = 0.009, 95% interval +0.0434 to +0.1024
+    by subject (mean over seeds): math +0.073, physics +0.075, biology +0.079, chemistry +0.079, cs +0.074, law +0.067, history +0.064, cooking +0.072
+3 seeds, walls + shared expert vs top-2 per-token MoE, 33 experts: mean +0.0087 | new +0.0112 | repeated +0.0021 | subjects won 19/24
+    seed s.d. 0.0092, t = 1.64 on 2 df, p = 0.242, 95% interval -0.0140 to +0.0314
+    by subject (mean over seeds): math +0.006, physics +0.013, biology +0.010, chemistry +0.017, cs +0.004, law +0.001, history +0.014, cooking +0.005
