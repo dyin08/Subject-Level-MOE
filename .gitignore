@@ -21,3 +21,4 @@ __pycache__/
 !subj/tokloss/*.npy
 # Empty marker files the queue scripts touch when they finish
 subj/runs/*_done
+subj/zach_bundle/
