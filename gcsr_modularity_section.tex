@@ -1,0 +1,40 @@
+\subsection{Adding and removing subjects in a small GCSR model}
+\label{sec:gcsr-mod}
+
+We add the GCSR residual to a small per-token MoE trained on eight Stack Exchange subjects (88 experts, width 128, 2 layers, 18M weights, vocabulary 4,096) and continue training for 3,000 steps. The residual has a generic part of rank 28 and eight centered subject modules of rank 22, each module 11K weights, with a soft router that has a null choice and a sigmoid gate, as in Section~\ref{sec:scale}. The router's early prior uses the subject label, so each module serves one subject. Losses are means over subjects, 128 windows per subject, on 2 seeds.
+
+\paragraph{A new subject as a new module: $+0.44$ nats with zero forgetting.} Philosophy never appears in training. We add it in four ways, each trained on philosophy for 1,500 steps (Table~\ref{tab:gcsr-add}). Three arms freeze every other weight. \emph{Label row} trains only philosophy's label embedding. \emph{New module} adds a ninth module, routed only from philosophy tokens and left out of the centering, plus its router row and the label row. \emph{Edit} retrains biology's module, the subject closest to philosophy in word use, plus the label row, with routing frozen. \emph{Replay} retrains the whole model on half philosophy and half old-subject data. The new module gains 0.440 and 0.379 nats on philosophy and moves no old-subject token by more than $6\times10^{-6}$ nats. Editing biology's module, at the same size, gains less and makes biology worse by 0.28 and 0.34 nats. The label row alone gives most of the gain; the module adds 0.07 on top. Replay gains the most but makes every old subject worse by 0.03 nats. A new module adds a subject for 11.6K weights, with no forgetting, and beats overwriting an existing module.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lcccc}
+\toprule
+Arm & Weights & Philosophy & \multicolumn{2}{c}{Forgetting} \\
+\cmidrule(lr){4-5}
+ & trained & gain & Old subjects & Biology \\
+\midrule
+Label row & 128 & 0.375 / 0.308 & 0 / 0 & 0 / 0 \\
+New module & 11,648 & \textbf{0.440 / 0.379} & \textbf{0 / 0} & \textbf{0 / 0} \\
+Edit biology's module & 11,392 & 0.410 / 0.351 & 0.050 / 0.062 & 0.284 / 0.339 \\
+Replay, whole model & 18M & 0.795 / 0.740 & 0.034 / 0.033 & 0.033 / 0.029 \\
+\bottomrule
+\end{tabular}
+\caption{Adding philosophy to a small GCSR model, seed 0 / seed 1. Gain is the drop in philosophy loss; forgetting is the rise in loss on the eight trained subjects and on biology (nats per token).}
+\label{tab:gcsr-add}
+\end{table}
+
+\paragraph{Deleting a module: $50\times$ selectivity, paid on the subject's own words.} Removing one subject's module (masking its router choice and recentering over the rest) raises that subject's loss by 0.0032 and 0.0037 nats and the other subjects' by 0.0001 (Table~\ref{tab:gcsr-del}). Selectivity is $50\times$ and $33\times$, close to the $60\times$ of GCSR-K10 on Stack Exchange. We split each subject's target tokens by how often the subject uses the word relative to all eight subjects: over-used (at least twice), shared, and under-used (under half). Deletion makes over-used words worse by 0.040 and 0.048 nats and under-used words better by 0.034. A module raises its subject's own vocabulary and lowers other subjects' vocabulary; the two effects largely cancel in the subject's total loss.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lcccccc}
+\toprule
+Seed & Own subject & Other subjects & Selectivity & Over-used & Shared & Under-used \\
+\midrule
+0 & 0.0032 & 0.0001 & $50\times$ & 0.040 & $-0.003$ & $-0.034$ \\
+1 & 0.0037 & 0.0001 & $33\times$ & 0.048 & $-0.003$ & $-0.034$ \\
+\bottomrule
+\end{tabular}
+\caption{Deleting one subject's GCSR module: rise in loss (nats per token), mean over the eight subjects. The last three columns split the deleted subject's own tokens by word type.}
+\label{tab:gcsr-del}
+\end{table}
