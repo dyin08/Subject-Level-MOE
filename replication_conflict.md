@@ -186,13 +186,13 @@ python3 subj_moe.py $M [arm flags] --eval_seqs 128 --load rep/ckpt/NAME.pt --tok
 
 ## Two checks that cost minutes
 
-**The table from my saved losses, in seconds.** The per-token validation losses of all nine runs are in the repo (`tokloss/fx32l2*_c3796_s*.npz`). No data or training is needed:
+**The table from my saved losses, in seconds.** The per-token validation losses of all nine runs are in the repo (`tokloss/fx32l2*_c3796_s*.npz`). No data or training is needed. This checks the analysis:
 
 ```bash
 python3 conflict_rep_an.py
 ```
 
-**One training step per arm, 8 minutes per seed on CPU.** If the data, labels, code and seeds match mine, the first line of each log in `rep_smoke/logs/` shows these losses:
+**One training step per arm, 8 minutes per seed on CPU.** This checks the setup: if the data, labels, code and seeds match mine, the first line of each log in `rep_smoke/logs/` shows these losses:
 
 ```bash
 STEPS=1 EVAL=2 DEV=cpu OUT=rep_smoke SEEDS="0 1 2" bash conflict_rep.sh
@@ -235,7 +235,7 @@ seed 2: 1024 windows x 256 targets | loss: plain 3.8807, per-token + shared 3.90
     by subject (mean over seeds): math +0.073, physics +0.075, biology +0.079, chemistry +0.079, cs +0.074, law +0.067, history +0.064, cooking +0.072
 ```
 
-**A rerun replicates if** the walled model beats both rivals on every seed and the 3-seed mean against the plain per-token MoE falls inside +0.018 to +0.074. Training on a GPU is not bit-exact, so the digits will move. Identical settings rerun on the tiny model moved by about 0.004.
+**Reproduction and replication.** Seeds 0–2 reproduce my runs. Seeds 3–5 are an independent replication: `SEEDS="3 4 5" bash conflict_rep.sh`, then `python3 conflict_rep_an.py rep/tokloss`. Either passes if the walled model beats both rivals on every seed and the 3-seed 95% interval against the plain per-token MoE lies above zero. Training on a GPU is not bit-exact, so the digits will move. Identical settings rerun on the tiny model moved by about 0.004.
 
 ## Two supporting results on the same data
 
