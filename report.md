@@ -135,7 +135,7 @@ The reason is structural. A per-token MoE told the subject can already represent
 
 I make the subjects disagree. Each subject gets its own fixed shuffle of token ids 300 and up, in training and validation: 3,796 ids, 62% of tokens. The same context then needs a different answer in each subject.
 
-The subject-level model has 32 experts in walled groups, 4 private to each subject, picked by the label. One always-on shared expert sits under them. The rival is a per-token MoE with 32 experts, told the subject. Full width, 2 layers, equal steps and time.
+The subject-level model has 32 experts in walled groups, 4 private to each subject, picked by the label. One always-on shared expert sits under them. The rival is a per-token MoE with 32 experts, told the subject. Full width, 2 layers, equal steps.
 
 | Seed | vs per-token MoE | vs per-token MoE + shared expert | Subjects |
 |---|---|---|---|
@@ -144,11 +144,11 @@ The subject-level model has 32 experts in walled groups, 4 private to each subje
 | 2 | +0.059 | +0.087 | 8 of 8 |
 | Mean | +0.046 | +0.073 | 24 of 24 |
 
-Across seeds the 95% interval is +0.018 to +0.074 against the plain per-token MoE (p = 0.02) and +0.044 to +0.103 against the one with the shared expert (p = 0.009). Within a seed the standard error is 0.002. I had registered +0.05 ± 0.02 for the second column. The shared expert costs the per-token MoE 0.027, so the plain one is the stronger rival and +0.046 is the number I use. The walled model carries one expert more than it, 3% of the expert weights.
+Across seeds the 95% interval is +0.018 to +0.074 against the plain per-token MoE (p = 0.02) and +0.043 to +0.102 against the one with the shared expert (p = 0.009). Within a seed the standard error is 0.002. I had registered +0.05 ± 0.02 for the second column. The shared expert costs the per-token MoE 0.027, so the plain one is the stronger rival and +0.046 is the number I use. The rival with the shared expert matches the walled model exactly: 19.03M weights and two expert passes per token. The plain rival has 18.50M weights and one pass. Commands, data and saved losses are in `replication_conflict.md`.
 
 **Walls add subject knowledge and break copying.** Against the plain per-token MoE the walled model gains +0.101 on targets not yet seen in the window and gives back 0.027 on repeated ones. Without the shared expert the same walls lose by 0.053: repeated targets fall by 0.179. Every subject then has to relearn copying from an eighth of the data. The shared expert repairs most of it.
 
-**The gain grows with the amount of disagreement.** On the tiny model, walled groups against the per-token MoE: −0.164 with no ids shuffled, a tie at 100, +0.037 at 500, +0.057 at 1,000 and +0.077 at 2,000 (3 seeds at 2,000).
+**The gain grows with the amount of disagreement.** On the tiny model, walled groups against the per-token MoE: −0.164 with no ids shuffled, −0.054 at 100, +0.037 at 500, +0.057 at 1,000 and +0.077 at 2,000 (3 seeds at 2,000, seed 0 elsewhere).
 
 On real text the same design loses: −0.099 on Stack Exchange and −0.018 on Wikipedia at mid size. Real subjects disagree on too little. Between-subject conflict is 0.1–0.3% of the gradient conflict on Stack Exchange.
 
