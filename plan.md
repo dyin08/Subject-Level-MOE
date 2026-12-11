@@ -62,7 +62,7 @@ The last two findings point at one untested design. On a large per-token MoE, a 
 | 3 | Full width (plan 10) | 9 | done 12-09 17:56 |
 | 3b | Full width, seed 1 (plan 11) | 7 | done 12-10 01:14 |
 | 3c | Wikipedia, seed 1 (plan 12) | 4 | done 12-10 06:30 |
-| 3d | Wikipedia, equal disk (plan 13) | 5 | 12-10 12:45 (restarted 07:37 after a reset) |
+| 3d | Wikipedia, equal disk (plan 13) | 5 | 12-10 22:35 at the 19:42 pace (step 32,000 of 60,000; restarted 07:37 after a reset; slowed by a shared GPU) |
 | 4 | Report section | 0 | 12-10 18:00 |
 
 Two runs at a time saturate the M3 GPU. Together they do about 10 MoE-8 steps per second, measured on 12-07. Finish times were revised 12-08 09:30 and assume an open lid. Plan 6 finished at 09:21 instead of 04:30 because the machine slept for parts of the night. Each night asleep adds about 8 hours. The failed gate (12-08 19:44) replaced plan 9's 20 hours of equal-disk rivals with 11 hours on Wikipedia.
