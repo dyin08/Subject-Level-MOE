@@ -1,18 +1,22 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.9in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amsmath}
 \usepackage{booktabs}
 \usepackage{microtype}
+\usepackage{float}
+\usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
-
-\title{Subject-Level Experts in Mixture-of-Experts Language Models}
-\author{Zachary Pan \and Archit Tamhane \and Param Thakkar \and Davin Yin\\[2pt] \small CS 2420, Group 9}
-\date{December 2026}
+\setlength{\textfloatsep}{8pt plus 2pt}
+\setlength{\abovecaptionskip}{4pt}
 
 \begin{document}
-\maketitle
+\begin{center}
+{\LARGE Subject-Level Experts in Mixture-of-Experts Language Models\par}\vspace{8pt}
+{\large Zachary Pan \quad Archit Tamhane \quad Param Thakkar \quad Davin Yin\par}\vspace{3pt}
+CS 2420, Group 9 \quad December 2026
+\end{center}
 
 \begin{abstract}
 A per-token mixture-of-experts (MoE) chooses experts for each token. A subject-level MoE also uses the subject of the document. We test when the subject helps. At 104M parameters on five arXiv subjects, a loss that separates routing by subject lowers validation loss by 0.0098 nats per token, and residual experts grouped by topic beat the same experts on shuffled groups by 0.0053 nats on every seed. Two settings give subject-level experts a large win over a per-token MoE that is told the subject. When subjects disagree about what comes next, walled subject experts win by 0.046 nats on 3 of 3 seeds. When a new subject arrives, keeping the old model and adding a copy for the new subject wins by 0.04 nats on the old subjects and 0.10 on the new one.
@@ -31,7 +35,7 @@ Zach Pan's experiments use M2D2 arXiv~\cite{reid2022} in five subjects (cs, math
 
 \paragraph{Subject labels: $+0.0098$ nats.} Explicit-label Expert Divergence Learning (EDL) keeps unrestricted top-4 routing for every token. It adds a loss that pushes each subject's average routing distribution away from the others' (pairwise Jensen--Shannon divergence, weight $5\times10^{-3}$). Over four seeds at 245M tokens, EDL lowers validation loss from 3.0533 to 3.0435 and raises the alignment between routing and subject more than fourfold (Table~\ref{tab:edl}).
 
-\begin{table}[h]
+\begin{table}[H]
 \centering\small
 \begin{tabular}{lccc}
 \toprule
@@ -47,7 +51,7 @@ TOKEN-4 + EDL & \textbf{3.0435} & $+0.0098$ & 0.0574 \\
 
 \paragraph{Topic-grouped residual experts: $+0.0053$ nats over shuffled groups.} GCSR-SEM-K10 adds 1.2M weights of residual experts to TOKEN-4: one generic residual on every token, plus five subject deviations centered so that their weighted mean is zero. The groups come from clustering paper embeddings (BGE-small, $k$-means, $K=5$), with no labels. A soft causal router with a null choice mixes the deviations. Six arms continue from shared 50M-token checkpoints to 245M tokens with the same data order. GCSR-SEM-K10 has the lowest loss of the six (Table~\ref{tab:gcsr}). The same architecture on shuffled groups, or without the topic prior, is 0.0053 nats worse on every seed and in every subject, and removing the subject deviations costs 0.022 nats. Archit Tamhane's independent reimplementation of the team's earlier residual-specialist bank confirms the effect: specialists trained on topic clusters beat specialists on shuffled clusters by 0.0041 nats on 4 of 4 seeds.
 
-\begin{table}[h]
+\begin{table}[H]
 \centering\small
 \begin{tabular}{lccc}
 \toprule
@@ -71,13 +75,13 @@ TOKEN-4, wider shared expert & 3.0882 & $+0.0066$ & 3 of 3 \\
 \paragraph{Data.} Stack Exchange question--answer pairs from eight sites (math, physics, biology, chemistry, cs, law, history, cooking), 8.8M to 12M training tokens each, with a byte-level BPE tokenizer of 4,096 tokens. To make the subjects disagree, each subject gets its own fixed permutation of token ids 300 to 4,095: 3,796 ids and 62\% of tokens, in training and validation alike. The same context then calls for a different next token in each subject.
 
 \paragraph{Models.} Every arm has 2 layers, width 256, 4 heads, context 256, batch 24, and 32 experts of hidden size 512 with top-1 routing. Each trains 9,000 AdamW steps (learning rate $10^{-3}$, cosine schedule), and each adds an embedding of the subject label to every token. For a given seed every arm sees the same batches, and all arms are scored on the same 1,024 validation windows (128 per subject). The three arms are:
-\begin{itemize}\setlength\itemsep{0pt}
+\begin{itemize}[nosep,leftmargin=1.2em]
 \item \textbf{Per-token MoE:} the router picks any of the 32 experts. 18.50M weights, one expert pass per token.
 \item \textbf{Per-token MoE + shared expert:} adds an always-on feed-forward layer of hidden size 512. 19.03M weights, two passes.
 \item \textbf{Walled subject experts + shared expert:} the label picks a group of 4 private experts and the router picks one inside it, plus the same shared expert. 19.03M weights, two passes.
 \end{itemize}
 
-\begin{table}[h]
+\begin{table}[H]
 \centering\small
 \begin{tabular}{lccc}
 \toprule
@@ -101,7 +105,7 @@ The walled model wins every subject on every seed (Table~\ref{tab:conflict}; $p 
 
 \paragraph{The gain grows with the disagreement.} On a smaller model, walled groups against the per-token MoE move from a loss to a win as more ids are shuffled (Table~\ref{tab:dose}). Unshuffled Stack Exchange text sits at the left end of this scale.
 
-\begin{table}[h]
+\begin{table}[H]
 \centering\small
 \begin{tabular}{lccccc}
 \toprule
@@ -114,12 +118,12 @@ Walls vs per-token MoE & $-0.164$ & $-0.054$ & $+0.037$ & $+0.057$ & $+0.077$ \\
 \label{tab:dose}
 \end{table}
 
-\section{A new subject: keep-and-add wins by 0.04 on old subjects and 0.10 on the new one}
+\section{A new subject: keep-and-add wins by 0.04 old, 0.10 new}
 \label{sec:add}
 
 A per-token MoE (2 layers, width 128, context 128, 88 experts with top-1 routing, told the subject) trains 10,000 steps on the eight Stack Exchange subjects. Then music arrives. Every single-model arm adds 6 experts (94 in all) and trains 1,500 steps at learning rate $3\times10^{-4}$, in one of three ways: on music only, on half music and half old subjects (replay), or with only the new experts trainable. Keep-and-add serves the old subjects with the untouched model and music with a copy trained 1,500 steps on music only.
 
-\begin{table}[h]
+\begin{table}[H]
 \centering\small
 \begin{tabular}{lcccc}
 \toprule
