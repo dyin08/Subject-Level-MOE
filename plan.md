@@ -62,8 +62,8 @@ The last two findings point at one untested design. On a large per-token MoE, a 
 | 3 | Full width (plan 10) | 9 | done 12-09 17:56 |
 | 3b | Full width, seed 1 (plan 11) | 7 | done 12-10 01:14 |
 | 3c | Wikipedia, seed 1 (plan 12) | 4 | done 12-10 06:30 |
-| 3d | Wikipedia, equal disk (plan 13) | 5 | 12-10 22:35 at the 19:42 pace (step 32,000 of 60,000; restarted 07:37 after a reset; slowed by a shared GPU) |
-| 3e | Conflict data, top-2 rival (plan 14) | 3 | 12-11 about 02:00 |
+| 3d | Wikipedia, equal disk (plan 13) | 5 | done 12-10 22:42 |
+| 3e | Conflict data, top-2 rival (plan 14) | 3 | started 12-10 22:42; 12-11 about 02:00 |
 | 4 | Report section | 0 | 12-10 18:00 |
 
 Two runs at a time saturate the M3 GPU. Together they do about 10 MoE-8 steps per second, measured on 12-07. Finish times were revised 12-08 09:30 and assume an open lid. Plan 6 finished at 09:21 instead of 04:30 because the machine slept for parts of the night. Each night asleep adds about 8 hours. The failed gate (12-08 19:44) replaced plan 9's 20 hours of equal-disk rivals with 11 hours on Wikipedia.
@@ -342,6 +342,19 @@ Result, 12-10 06:45 (`runs/wdoc_an.log`). 1,024 articles, 719 tokens on average.
 - About 8.5 hours for both seeds side by side, 0.34 s per step (`runq.py`, `plan13_an.py`).
 - Second prediction, added 12-10 17:34 with the generalists at step 9,500 of 60,000 and no plan 13 score yet. On Stack Exchange the per-subject gap to MoE 88 follows the subject's distinctiveness (KL of its word frequencies from the 8-subject average): gap = −0.071 + 0.331 × distinctiveness on windows, r = 0.87, same pattern on both seeds (`distinct_an.py`, not registered). Wikipedia's mean distinctiveness is 0.49, twice the largest Stack Exchange value, so the line gives +0.093. It is an extrapolation; I keep the +0.02 to +0.10 band and move the bet to +0.07.
 - Fairness check, added 12-10 21:35 with no plan 13 score yet. The settings match field by field except the expert count. MoE 88 draws languages uniformly, so its 60,000 steps give each language 7,500 on average, the same as each copy. All 16 copy score files use the same 1,024 windows, and the analysis checks MoE 88's files against them. One weakness of the rival: at the 30,000-step checkpoint, 16 to 23 of the 88 second-layer experts get under a tenth of their fair share of tokens (30 to 33 under half). Stronger balancing hurt the flat 88 on conflict data (12-02) but was never tried on Wikipedia. I report the final balance with the result.
+
+**Plan 13 result (12-10 22:42, `runs/plan13_an.log`): the equal-disk tie holds on Wikipedia. My prediction failed.**
+
+| Seed | MoE 8 generalist | MoE 88 | Copies | MoE 88 vs MoE 8 | Copies vs MoE 88 | Languages at +0.03 |
+|---|---|---|---|---|---|---|
+| 0 | 3.3407 | 3.0506 | 3.0590 | +0.290 (8 of 8) | −0.008 ± 0.006 (2 of 8) | 1 of 8 |
+| 1 | 3.3392 | 3.0662 | 3.0470 | +0.273 (8 of 8) | +0.019 ± 0.006 (7 of 8) | 3 of 8 |
+
+- Copies vs MoE 88: predicted +0.02 to +0.10 per seed (bet +0.07, line +0.093). Result −0.008 and +0.019, mean +0.005. The win rule fails on both seeds, so the tie holds on languages too.
+- MoE 88 vs the MoE 8 generalist: predicted +0.18 to +0.27. Result +0.290 and +0.273. Extra per-token experts gain more on languages than I expected, and that gain cancels the copies'.
+- Swedish is the only language above +0.03 on both seeds (+0.041, +0.051). Without it the gap is −0.015 and +0.015. Spanish loses on both (−0.049, −0.018).
+- The distinctiveness line does not carry across corpora: +0.093 predicted, +0.005 measured.
+- MoE 88's balance did not even out: at the end 22 and 17 of its 88 second-layer experts get under a tenth of their fair share. The copies tie a rival that leaves a fifth of one layer idle, so a better-balanced MoE 88 would only widen its side of the tie.
 
 **Plan 14, registered 12-10 20:06 before running: the conflict-data win against a top-2 per-token MoE.** On conflict data the walled model with a shared expert beats the plain per-token MoE by +0.046 on 3 seeds. It also runs two expert passes per token against one, and carries 2.8% more weights. The rival that matched it exactly, the per-token MoE with the same shared expert, lost 0.027 to the plain one, so that match is weak. Plan 14 adds the standard way to spend a second pass: a per-token MoE with 33 experts and top-2 routing, gates renormalised over the two (`TOPK=2`), no shared expert. It matches the walled model in weights (19,026,944 against 19,026,432) and in expert passes per token. Everything else as before: full width, 2 layers, CONFLICT=3796, 9,000 steps, told the subject, seeds 0–2, the same 1,024 validation windows. The top-1 code path is unchanged: a 20-step check gives bit-identical losses before and after the change.
 

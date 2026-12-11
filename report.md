@@ -96,17 +96,18 @@ The trunk keeps 50% of the full copy's gain, against 63% on the tiny model. Per 
 
 The gain is half the tiny model's, on a generalist 0.44 nats stronger. That is the direction the gain law gives.
 
-## At equal disk subject structure buys nothing: −0.005 on windows, −0.020 on documents
+## At equal disk subject structure buys nothing: −0.005 on Stack Exchange, +0.005 on Wikipedia
 
 | Comparison | Disk | Gain | Subjects | Seeds |
 |---|---|---|---|---|
-| MoE-8 copies vs MoE 88 | 18.3M vs 18.0M | −0.005 | 2 and 5 of 8 | 2 |
+| MoE-8 copies vs MoE 88, Stack Exchange | 18.3M vs 18.0M | −0.005 | 2 and 5 of 8 | 2 |
 | Same, whole documents | 18.3M vs 18.0M | −0.026, −0.014 | 2 and 3 of 8 | 2 |
+| MoE-8 copies vs MoE 88, Wikipedia | 18.3M vs 18.0M | −0.008, +0.019 | 2 and 7 of 8 | 2 |
 | Walls from scratch vs per-token MoE | equal | −0.163 to −0.025 | 0 of 8 | 1 to 3 |
 | MoE 88 with a subject trunk vs MoE 88 | 23.0M vs 18.0M | +0.024 | 8 of 8 | 1 |
 | Team, 104M, best subject design vs per-token rival | equal | +0.0004 to +0.0015 | | 3 |
 
-Per stored weight, a subject split is worth no more than a token split. Walls that make experts private from the first step split shared knowledge eight ways and lose in all four designs I tried. A private trunk on MoE 88 gains +0.024, under the bar before any equal-disk rival is trained, so I dropped the equal-disk claim.
+Per stored weight, a subject split is worth no more than a token split, on subjects and on languages. On Wikipedia I predicted a win of +0.02 to +0.10 per seed. MoE 88 gained more over MoE 8 than I expected (+0.290 and +0.273), and the copies only tied it. Walls that make experts private from the first step split shared knowledge eight ways and lose in all four designs I tried. A private trunk on MoE 88 gains +0.024, under the bar before any equal-disk rival is trained, so I dropped the equal-disk claim.
 
 ### The tie hides a pattern: distinctive subjects win at equal disk (r = 0.87 to 0.90)
 
@@ -124,6 +125,8 @@ I measure a subject's distinctiveness as the KL divergence of its word frequenci
 | Biology | 0.136 | −0.023, −0.001 | −0.052, −0.045 |
 
 Distinctiveness predicts the gap: r = 0.87 on windows and 0.90 on documents. The copies win above about 0.21–0.24 and lose below. The per-subject gaps repeat across seeds (r = 0.85 and 0.99). Cooking wins on both protocols and both seeds. Physics, chemistry and biology lose on both; they share vocabulary with one another. I computed this from existing runs and did not register it.
+
+The line does not carry across corpora. Wikipedia's languages are twice as distinctive as the most distinctive Stack Exchange subject, and the line gave +0.093 for them. The result was +0.005. Within Wikipedia, Swedish is the only language ahead by +0.03 on both seeds.
 
 The team's five arXiv subjects are overlapping sciences, the side of this line where copies lose.
 
