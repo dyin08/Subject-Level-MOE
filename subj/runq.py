@@ -212,8 +212,8 @@ CE14 = {"CONFLICT": "3796", "UNPAD": "3", "TOPK": "2", "BUCKET": "1"}  # BUCKET=
 prev14 = ["tokloss/p13w_m88gen_s0.npz", "tokloss/p13w_m88gen_s1.npz"]
 for sd in (0, 1, 2):
     pair_tf(f"FX33L2K2_flat_c3796_s{sd}", M14 + ["--steps", "9000", "--seed", str(sd), "--out", "runs/conf.jsonl"], f"fx33l2k2_flat_c3796_s{sd}",
-            M14 + "--eval_seqs 128 --out runs/_test.jsonl --tag _tl".split(), 33, 70, env=CE14, big=True, deps=prev14)
-    prev14 = [f"tokloss/fx33l2k2_flat_c3796_s{sd}.npz"]
+            M14 + "--eval_seqs 128 --out runs/_test.jsonl --tag _tl".split(), 33, 70, env=CE14, big=True,
+            deps=prev14 if sd < 2 else ["tokloss/fx33l2k2_flat_c3796_s0.npz"])  # two at a time (12-11 01:20): BUCKET=1 runs take 4.4 GB
 script("an:plan14", f"{PY} conflict_rep_an.py > runs/plan14_an.log 2>&1 && touch runs/plan14_done", "runs/plan14_done",
        [f"tokloss/fx33l2k2_flat_c3796_s{sd}.npz" for sd in range(3)], 71)
 
