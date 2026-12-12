@@ -20,6 +20,8 @@ def mem():  # MB over all subj_moe.py processes
         v = re.match(r"([0-9.]+)([KMG])", m[0]) if m else None
         if v: t += float(v.group(1)) * {"K": 1 / 1024, "M": 1, "G": 1024}[v.group(2)]
     return t
+def nproc(): return len(subprocess.run(["pgrep", "-f", "zach_(train|eval).py"], capture_output=True, text=True).stdout.split())
+EST = {n: 11000 if n in ("add_newexp_s0", "add_tokreplay_s0") else 3500 for n, *_ in J}  # TOKEN-4 add jobs use ~11 GB: run alone
 log = open("runs/zach/q.log", "a"); run, done, order = {}, set(), []
 def say(m): log.write(time.strftime("%m-%d %H:%M ") + m + "\n"); log.flush()
 def key(a): return ("--save " + a[a.index("--save") + 1]) if "--save" in a else ("--out " + a[a.index("--out") + 1])
@@ -36,11 +38,11 @@ while len(done) < len(J):
             if p.returncode == 0: done.add(n); say(f"done {n}")
             else: say(f"FAILED {n} (exit {p.returncode}); see runs/{n}.log"); done.add(n)
     tot = mem()
-    if tot > 11200 and order:
-        n = order.pop(); run.pop(n).kill(); say(f"memory {tot:.0f}M: stopped {n}, requeued")
+    if tot > 15500 and len(order) > 1:  # never stop a job that runs alone
+        n = order.pop(); run.pop(n).kill(); EST[n] = 11000; say(f"memory {tot:.0f}M: stopped {n}, requeued to run alone")
     for n, env, a, needs in J:
-        if n in done or n in run or len(run) >= 3 or not all(os.path.exists(f) for f in needs): continue
-        if mem() + 3300 > 11000: break
+        if n in done or n in run or len(run) >= 3 or not all(os.path.exists(f) and ("--save " + f) not in subprocess.run(["ps", "-axo", "command"], capture_output=True, text=True).stdout for f in needs): continue
+        if nproc() and mem() + EST[n] > 14500: continue
         e = dict(os.environ); e.update(PYTORCH_MPS_HIGH_WATERMARK_RATIO="0.25", PYTORCH_MPS_LOW_WATERMARK_RATIO="0.2"); e.update(env)
         if "EV" in env: e.update(PYTORCH_MPS_HIGH_WATERMARK_RATIO="0.15", PYTORCH_MPS_LOW_WATERMARK_RATIO="0.1")
         run[n] = subprocess.Popen([PY, *a], stdout=open(f"runs/zach/{n}.log", "w"), stderr=subprocess.STDOUT, env=e, start_new_session=True)
